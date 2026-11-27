@@ -266,7 +266,7 @@ export function Portfolio({ initialLang }) {
       <section id="top" className="hero sticky top-0 z-0 w-full h-dvh min-h-[600px] overflow-hidden bg-[#050A16] text-white">
         <MetalShader className="absolute inset-0 w-full h-full" />
         <div aria-hidden="true" className="hero-shade absolute inset-0 pointer-events-none" />
-        <div className="hero-inner relative h-full max-w-[1240px] mx-auto px-5 pt-24 pb-6 flex flex-col justify-end gap-6 lg:pt-28 lg:gap-8 lg:px-10 lg:pb-12">
+        <div className="hero-inner relative h-full max-w-[1240px] mx-auto px-5 pt-24 pb-6 flex flex-col justify-between gap-6 lg:justify-end lg:pt-28 lg:gap-8 lg:px-10 lg:pb-12">
           <div className="flex flex-col gap-4 items-start lg:gap-5">
             <span className="py-[7px] px-[14px] rounded-full border border-white/20 bg-white/5 backdrop-blur text-[12px] font-semibold tracking-[0.18em] uppercase text-[#C9D6E8]" dir="ltr">{t.badge}</span>
             <h1 className="metal-text text-[48px] sm:text-[84px] lg:text-[128px] font-bold leading-[1.05] tracking-[-0.03em]">{t.name}</h1>
@@ -282,7 +282,7 @@ export function Portfolio({ initialLang }) {
             {t.stats.map(([n, l]) => (
               <div key={l} className="glass flex flex-col gap-[2px] py-3 px-4 rounded-[18px] lg:gap-1 lg:p-5 lg:rounded-[20px]">
                 <span className="self-start text-[22px] lg:text-[32px] font-bold text-white" dir="ltr">{n}</span>
-                <span className="text-[13px] lg:text-[14px] text-[#C9D6E8]">{l}</span>
+                <span className="text-[13px] leading-[1.5] min-h-[3em] lg:min-h-0 lg:text-[14px] text-[#C9D6E8]">{l}</span>
               </div>
             ))}
           </div>
@@ -312,7 +312,7 @@ export function Portfolio({ initialLang }) {
               const [kind, title, text] = a[lang];
               return (
                 <div key={i} data-reveal style={{ "--d": (i % 2) * 90 + "ms" }}
-                  className="tile card relative overflow-hidden flex flex-col gap-3 p-7 lg:p-9 min-h-[230px] rounded-[28px] text-white">
+                  className="tile card relative overflow-hidden flex flex-col gap-3 p-7 lg:p-9 min-h-[260px] lg:min-h-[230px] rounded-[28px] text-white">
                   <span className="tile-num absolute -bottom-6 end-4 text-[120px] lg:text-[150px] font-bold leading-none text-white/10 select-none" dir="ltr" aria-hidden="true">0{i + 1}</span>
                   <div className="flex flex-row justify-between items-start gap-3">
                     <span className="py-1 px-3 rounded-full bg-white/15 text-[12px] font-semibold">{kind}</span>
@@ -372,7 +372,7 @@ export function Portfolio({ initialLang }) {
               {S.education.map((e, i) => (
                 <div key={i} className="flex flex-col gap-[2px] py-2 border-b border-[var(--border)] last:border-0">
                   <span className="text-[15px] font-semibold">{e[lang]}</span>
-                  <span className="text-[13px] text-[var(--muted)]">{e.org} · <span dir="ltr">{e.date}</span></span>
+                  <span className="text-[13px] leading-[1.5] text-[var(--muted)]">{e.org} · <span dir="ltr">{e.date}</span></span>
                 </div>
               ))}
             </div>
@@ -406,7 +406,7 @@ export function Portfolio({ initialLang }) {
             <Carousel items={shown} t={t} render={p => {
               const [title, text] = p[lang];
               return (
-                <article className={"glass glass-card flex flex-col gap-3 p-6 lg:p-7 rounded-[26px] w-full " + (p.featured ? "is-featured" : "")}>
+                <article className={"glass glass-card flex flex-col gap-3 p-6 min-h-[400px] lg:min-h-0 lg:p-7 rounded-[26px] w-full " + (p.featured ? "is-featured" : "")}>
                   <div className="flex flex-row justify-between items-center gap-3">
                     <span className="flex flex-row flex-wrap gap-2">
                       {p.featured ? <span className="inline-flex items-center gap-1 py-1 px-[10px] rounded-full bg-white text-[#0A2F5C] text-[12px] font-bold">
