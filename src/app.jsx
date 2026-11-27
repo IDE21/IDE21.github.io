@@ -28,7 +28,7 @@ function Pill({ href, kind = "solid", children, ...rest }) {
     outline: "border border-[var(--border)] text-[var(--navy)] bg-[var(--surf)] hover:border-[var(--navy)]",
   }[kind];
   return (
-    <a href={href} {...rest} className={"ix btn arrow-link inline-flex items-center justify-center gap-[10px] py-[12px] ps-[22px] pe-[18px] rounded-full text-[15px] font-semibold " + k}>
+    <a href={href} {...rest} className={"ix btn arrow-link inline-flex items-center justify-center gap-2 py-[11px] ps-[18px] pe-[14px] rounded-full text-[14px] lg:gap-[10px] lg:py-[12px] lg:ps-[22px] lg:pe-[18px] lg:text-[15px] font-semibold " + k}>
       <span>{children}</span><Arrow />
     </a>
   );
@@ -266,13 +266,13 @@ export function Portfolio({ initialLang }) {
       <section id="top" className="hero sticky top-0 z-0 w-full h-dvh min-h-[600px] overflow-hidden bg-[#050A16] text-white">
         <MetalShader className="absolute inset-0 w-full h-full" />
         <div aria-hidden="true" className="hero-shade absolute inset-0 pointer-events-none" />
-        <div className="hero-inner relative h-full max-w-[1240px] mx-auto px-5 pt-28 pb-8 flex flex-col justify-end gap-8 lg:px-10 lg:pb-12">
-          <div className="flex flex-col gap-5 items-start">
+        <div className="hero-inner relative h-full max-w-[1240px] mx-auto px-5 pt-24 pb-6 flex flex-col justify-end gap-6 lg:pt-28 lg:gap-8 lg:px-10 lg:pb-12">
+          <div className="flex flex-col gap-4 items-start lg:gap-5">
             <span className="py-[7px] px-[14px] rounded-full border border-white/20 bg-white/5 backdrop-blur text-[12px] font-semibold tracking-[0.18em] uppercase text-[#C9D6E8]" dir="ltr">{t.badge}</span>
-            <h1 className="metal-text text-[56px] sm:text-[84px] lg:text-[128px] font-bold leading-[1.05] tracking-[-0.03em]">{t.name}</h1>
+            <h1 className="metal-text text-[48px] sm:text-[84px] lg:text-[128px] font-bold leading-[1.05] tracking-[-0.03em]">{t.name}</h1>
             <p className="text-[20px] lg:text-[28px] font-semibold text-[#8DB8F2]">{t.role}</p>
             <p className="text-[15px] lg:text-[18px] leading-[1.8] text-[#C9D6E8] max-w-[620px]">{t.heroText}</p>
-            <div className="flex flex-row flex-wrap gap-3 pt-1">
+            <div className="flex flex-row flex-wrap gap-2 pt-1 lg:gap-3">
               <Pill href="#projects" kind="light">{t.ctaProjects}</Pill>
               <Pill href="#contact" kind="glass">{t.ctaContact}</Pill>
               <Pill href={cvHref} kind="glass">{t.cvRequest}</Pill>
@@ -280,8 +280,8 @@ export function Portfolio({ initialLang }) {
           </div>
           <div className="grid grid-cols-2 gap-2 lg:grid-cols-4 lg:gap-3">
             {t.stats.map(([n, l]) => (
-              <div key={l} className="glass flex flex-col gap-1 p-4 rounded-[20px] lg:p-5">
-                <span className="self-start text-[24px] lg:text-[32px] font-bold text-white" dir="ltr">{n}</span>
+              <div key={l} className="glass flex flex-col gap-[2px] py-3 px-4 rounded-[18px] lg:gap-1 lg:p-5 lg:rounded-[20px]">
+                <span className="self-start text-[22px] lg:text-[32px] font-bold text-white" dir="ltr">{n}</span>
                 <span className="text-[13px] lg:text-[14px] text-[#C9D6E8]">{l}</span>
               </div>
             ))}
@@ -354,9 +354,9 @@ export function Portfolio({ initialLang }) {
               const [role, text] = x[lang];
               return (
                 <li key={i} data-reveal className="row group relative overflow-hidden flex flex-col gap-2 py-7 px-3 border-b border-[var(--border)] lg:flex-row lg:gap-10 lg:px-6 rounded-[4px]">
-                  <div className="relative flex flex-col gap-1 lg:w-[280px] lg:shrink-0">
-                    <span className="text-[18px] lg:text-[20px] font-bold" dir="ltr" style={{ textAlign: "start" }}>{x.org}</span>
-                    <span className="text-[13px] opacity-70" dir="ltr" style={{ textAlign: "start" }}>{x.date}</span>
+                  <div className="relative flex flex-col gap-1 lg:w-[340px] lg:shrink-0">
+                    <span className="text-[18px] lg:text-[20px] font-bold" dir={lang === "ar" && x.orgAr ? "rtl" : "ltr"} style={{ textAlign: "start" }}>{(lang === "ar" && x.orgAr) || x.org}</span>
+                    <span className="text-[13px] opacity-70" dir="ltr" style={{ textAlign: "start" }}>{(lang === "ar" && x.dateAr) || x.date}</span>
                   </div>
                   <div className="relative flex flex-col gap-1">
                     <h3 className="text-[17px] lg:text-[19px] font-bold">{role}</h3>
@@ -437,7 +437,7 @@ export function Portfolio({ initialLang }) {
             <div data-reveal style={{ "--d": "100ms" }} className="flex flex-col gap-5 p-6 lg:p-8 rounded-[28px] bg-[var(--surf)] border border-[var(--border)] shadow-[0_30px_60px_-40px_var(--glow)]">
               <a href={"mailto:" + L.email} className="ix arrow-link group flex flex-row items-center justify-between gap-3 p-5 rounded-[20px] bg-[var(--btn)] text-white hover:bg-[var(--btn-h)] transition-colors">
                 <span className="flex flex-col gap-1">
-                  <span className="text-[13px] text-white/70">Email</span>
+                  <span className="text-[13px] text-white/70">{t.emailLabel}</span>
                   <span className="text-[16px] sm:text-[19px] font-bold" dir="ltr">{L.email.split("@")[0]}<wbr />@{L.email.split("@")[1]}</span>
                 </span>
                 <span className="shrink-0 w-11 h-11 inline-flex items-center justify-center rounded-full bg-white text-[#0A2F5C]"><Arrow /></span>

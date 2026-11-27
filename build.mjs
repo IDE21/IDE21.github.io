@@ -41,7 +41,7 @@ const person = {
       "@type": "Person", "@id": SITE_URL + "/#person",
       name: "Enad Alrougi", alternateName: "عناد الروقي",
       url: SITE_URL + "/", image: SITE_URL + "/avatar.jpg",
-      jobTitle: "AI Researcher & Data Scientist",
+      jobTitle: "Data Scientist & AI Researcher",
       description: S.t.en.metaDescription,
       alumniOf: [
         { "@type": "CollegeOrUniversity", name: "Taif University" },
