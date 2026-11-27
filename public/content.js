@@ -60,8 +60,8 @@ window.SITE = {
   achievements: [
     { ar: ["النشر العلمي", "ورقتان علميتان محكّمتان في IEEE", "عن الكشف المبكر عن الزهايمر بالتعلّم العميق والذكاء الاصطناعي القابل للتفسير، وتحقّق من نتائجها أطباء أعصاب مختصّون."],
       en: ["Publications", "Two peer-reviewed IEEE papers", "On early Alzheimer's detection with deep learning and explainable AI, with results validated by specialist neurologists."] },
-    { ar: ["تطبيق عملي", "دقة 99.14٪ في تطبيق كشف الزهايمر", "تطبيق يعتمد على نموذج CNN مدرّب على بيانات ADNI لتصنيف أربع مراحل، تفوّق على ResNet و Random Forest و SVM و KNN، وتحقّق منه أطباء أعصاب مختصّون. التطبيق مشروع عملي وليس نتيجة بحث منشور، وهو أداة بحثية وليس أداة تشخيص طبي."],
-      en: ["Applied project", "99.14% accuracy in an Alzheimer's detection app", "A CNN trained on ADNI to classify four stages, outperforming ResNet, Random Forest, SVM and KNN, and validated by specialist neurologists. A practical project, not a published result, and a research tool, not for medical diagnosis."] },
+    { ar: ["تطبيق عملي", "دقة 99.14٪ في تطبيق كشف الزهايمر", "تطبيق يعتمد على نموذج ResNet18 مدرّب على بيانات ADNI لتصنيف أربع مراحل، تفوّق على نموذج CNN و Random Forest و SVM و KNN، وتحقّق منه أطباء أعصاب مختصّون. التطبيق مشروع عملي وليس نتيجة بحث منشور، وهو أداة بحثية وليس أداة تشخيص طبي."],
+      en: ["Applied project", "99.14% accuracy in an Alzheimer's detection app", "A ResNet18 model trained on ADNI to classify four stages, outperforming a CNN, Random Forest, SVM and KNN, and validated by specialist neurologists. A practical project, not a published result, and a research tool, not for medical diagnosis."] },
     { ar: ["التعليم", "ماجستير علم البيانات بمعدل 3.75 من 4", "من جامعة الطائف، بعد بكالوريوس في الذكاء الاصطناعي من جامعة جدة."],
       en: ["Education", "MSc Data Science, GPA 3.75/4", "From Taif University, after a BSc in AI from the University of Jeddah."] },
     { ar: ["التوصيات", "5 خطابات توصية", "منها خطاب توصية أكاديمي وخطاب توصية للعمل."],
@@ -107,8 +107,8 @@ window.SITE = {
   projects: [
     { repo: "Alzheimers-app", cat: "health", lang: "Python", featured: true,
       demo: "https://alzheimers-app-vopgtrhcfvujkamwck95u4.streamlit.app/",
-      ar: ["تطبيق الكشف المبكر عن الزهايمر", "تطبيق Streamlit ترفع فيه صورة رنين مغناطيسي للدماغ، ويصنّفها فوراً إلى واحدة من أربع مراحل للزهايمر باستخدام نموذج ResNet18 مبني بـ PyTorch. بنيت التطبيق بنسختين: هذي النسخة المنشورة بـ ResNet18، ونسخة بنموذج CNN حققت دقة 99.14٪. أداة بحثية وليست للتشخيص الطبي."],
-      en: ["Early Alzheimer's detection app", "A Streamlit app: upload a brain MRI slice and get an instant prediction of one of four Alzheimer's stages from a PyTorch ResNet18 model. I built two versions: this public one on ResNet18, and a CNN version that reached 99.14% accuracy. A research tool, not for medical diagnosis."] },
+      ar: ["تطبيق الكشف المبكر عن الزهايمر", "تطبيق Streamlit ترفع فيه صورة رنين مغناطيسي للدماغ، ويصنّفها فوراً إلى واحدة من أربع مراحل للزهايمر باستخدام نموذج ResNet18 مبني بـ PyTorch. حقق النموذج دقة 99.14٪. أداة بحثية وليست للتشخيص الطبي."],
+      en: ["Early Alzheimer's detection app", "A Streamlit app: upload a brain MRI slice and get an instant prediction of one of four Alzheimer's stages from a PyTorch ResNet18 model. The model reached 99.14% accuracy. A research tool, not for medical diagnosis."] },
     { repo: "Multiple-Sclerosis-MS-Early-Diagnosis", cat: "health", lang: "Jupyter", featured: true,
       ar: ["التشخيص المبكر للتصلّب المتعدد", "نموذج MobileNet بالتعلّم بالنقل يميّز التصلّب المتعدد عن 7 فئات أخرى (مراحل الزهايمر وأورام الدماغ والدماغ السليم) في صور الرنين من بيانات MCND، بدقة 96.6٪ على صور اختبار لم يرها النموذج."],
       en: ["Early diagnosis of multiple sclerosis", "A MobileNet transfer-learning model that tells MS apart from 7 other classes (Alzheimer's stages, brain tumors and healthy brains) in MRI from the MCND dataset, with 96.6% accuracy on held-out test images."] },
