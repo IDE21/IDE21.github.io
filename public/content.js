@@ -8,7 +8,7 @@ window.SITE = {
     github: "https://github.com/IDE21",
     x: "https://x.com/ID_E21",
     linkedin: "https://www.linkedin.com/in/enad-alrougi-5b0a45253/",
-    telegram: "https://t.me/DataWithYazeed",
+    telegram: "https://t.me/EnadData",
     orcid: "https://orcid.org/0009-0008-2947-6623",
     medium: "https://phe21.medium.com/",
   },
