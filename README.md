@@ -1,6 +1,6 @@
 # عناد الروقي · Enad Alruqi
 
-Personal site: **https://ide21.github.io**
+Personal site: **https://enadalruqi.sa**
 
 Bilingual (Arabic / English), light and dark mode, designed in FigCraft.
 

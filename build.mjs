@@ -5,7 +5,7 @@ import { cpSync, mkdirSync, rmSync, readFileSync, writeFileSync } from "node:fs"
 import { createRequire } from "node:module";
 import vm from "node:vm";
 
-const SITE_URL = "https://ide21.github.io";
+const SITE_URL = "https://enadalruqi.sa";
 rmSync("dist", { recursive: true, force: true });
 mkdirSync("dist/en", { recursive: true });
 
