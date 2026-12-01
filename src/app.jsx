@@ -8,7 +8,7 @@ const ext = { target: "_blank", rel: "noopener" };
 // It is drawn as a mask, so it takes the colour of the text around it (white over the hero, navy or light blue elsewhere).
 function Logo({ size }) {
   return (
-    <span role="img" aria-label="Enad Alrougi" className="logo-mark shrink-0 inline-block bg-current"
+    <span role="img" aria-label="Enad Alruqi" className="logo-mark shrink-0 inline-block bg-current"
       style={{ width: Math.round(size * 214 / 186), height: size }} />
   );
 }

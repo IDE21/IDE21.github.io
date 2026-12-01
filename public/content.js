@@ -35,7 +35,7 @@ window.SITE = {
       footer: "© 2026 عناد الروقي. جميع الحقوق محفوظة.", backTop: "للأعلى", featured: "مميّز", pageTitle: "عناد الروقي | عالم بيانات وباحث في الذكاء الاصطناعي", metaDescription: "عناد الروقي: عالم بيانات وباحث في الذكاء الاصطناعي. ورقتان علميتان في IEEE عن الكشف المبكر عن الزهايمر بالذكاء الاصطناعي القابل للتفسير، وتطبيق كشف بدقة 99.14٪، و16 مشروعاً مفتوح المصدر.", cvRequest: "اطلب السيرة الذاتية", cvNote: "اكتب اسمك وجهتك في الرسالة، وأرسلها لك.", cvSubject: "طلب السيرة الذاتية", cvBody: "السلام عليكم عناد،\n\nأرغب في الحصول على سيرتك الذاتية.\n\nالاسم:\nالجهة:\nسبب الطلب:\n\nشكراً لك.", copyEmail: "انسخ الإيميل", emailLabel: "البريد الإلكتروني", copied: "تم النسخ ✓", prev: "السابق", next: "التالي", scrollHint: "مرّر للأسفل", dragHint: "اسحب أو استخدم الأسهم", footerTag: "عالم بيانات وباحث في الذكاء الاصطناعي. أحوّل البيانات إلى قرارات.",
     },
     en: {
-      dir: "ltr", other: "ع", darkMode: "Dark mode", lightMode: "Light mode", name: "Enad Alrougi", short: "Enad",
+      dir: "ltr", other: "ع", darkMode: "Dark mode", lightMode: "Light mode", name: "Enad Alruqi", short: "Enad",
       nav: { about: "About", achievements: "Achievements", experience: "Experience", projects: "Projects", contact: "Contact" },
       achievementsTitle: "Achievements", publicationsTitle: "Publications (IEEE)", readPaper: "Read the paper on IEEE", orcidLabel: "All my papers on ORCID",
       experienceTitle: "Experience", educationTitle: "Education", certsTitle: "Certifications",
@@ -53,7 +53,7 @@ window.SITE = {
       projectsTitle: "My GitHub projects", projectsText: "All my public work, grouped by field.",
       all: "All", code: "Code", demo: "Live demo",
       contactTitle: "Let's talk", contactText: "A question about the field, a project idea or a research collaboration? Message me.",
-      footer: "© 2026 Enad Alrougi. All rights reserved.", backTop: "Back to top", featured: "Featured", pageTitle: "Enad Alrougi | Data Scientist & AI Researcher", metaDescription: "Enad Alrougi: data scientist and AI researcher. Two IEEE papers on early Alzheimer's detection with explainable AI, a detection app at 99.14% accuracy, and 16 open-source projects.", cvRequest: "Request my CV", cvNote: "Add your name and organization, and I'll send it.", cvSubject: "CV request", cvBody: "Hello Enad,\n\nI would like to receive your CV.\n\nName:\nOrganisation:\nReason for the request:\n\nThank you.", copyEmail: "Copy email", emailLabel: "Email", copied: "Copied ✓", prev: "Previous", next: "Next", scrollHint: "Scroll down", dragHint: "Drag or use the arrows", footerTag: "Data scientist and AI researcher. Turning data into decisions.",
+      footer: "© 2026 Enad Alruqi. All rights reserved.", backTop: "Back to top", featured: "Featured", pageTitle: "Enad Alruqi | Data Scientist & AI Researcher", metaDescription: "Enad Alruqi: data scientist and AI researcher. Two IEEE papers on early Alzheimer's detection with explainable AI, a detection app at 99.14% accuracy, and 16 open-source projects.", cvRequest: "Request my CV", cvNote: "Add your name and organization, and I'll send it.", cvSubject: "CV request", cvBody: "Hello Enad,\n\nI would like to receive your CV.\n\nName:\nOrganisation:\nReason for the request:\n\nThank you.", copyEmail: "Copy email", emailLabel: "Email", copied: "Copied ✓", prev: "Previous", next: "Next", scrollHint: "Scroll down", dragHint: "Drag or use the arrows", footerTag: "Data scientist and AI researcher. Turning data into decisions.",
     },
   },
   // From the LinkedIn profile (Profile.pdf).

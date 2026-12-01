@@ -39,7 +39,7 @@ const person = {
   "@graph": [
     {
       "@type": "Person", "@id": SITE_URL + "/#person",
-      name: "Enad Alrougi", alternateName: "عناد الروقي",
+      name: "Enad Alruqi", alternateName: ["عناد الروقي", "Enad Alrougi"],
       url: SITE_URL + "/", image: SITE_URL + "/avatar.jpg",
       jobTitle: "Data Scientist & AI Researcher",
       description: S.t.en.metaDescription,

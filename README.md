@@ -1,4 +1,4 @@
-# عناد الروقي · Enad Alrougi
+# عناد الروقي · Enad Alruqi
 
 Personal site: **https://ide21.github.io**
 
