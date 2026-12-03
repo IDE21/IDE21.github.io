@@ -1,5 +1,6 @@
 import React from "react";
 import { MetalShader } from "./metal.jsx";
+import { CountUp, Palette, Plane, TabLine, Tick, copyText, flyPlane, useGlide } from "./extras.jsx";
 
 const S = window.SITE;
 const ext = { target: "_blank", rel: "noopener" };
@@ -13,57 +14,47 @@ function Logo({ size }) {
   );
 }
 
-const Arrow = ({ size = 16 }) => (
-  <svg className="arrow" width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M7 17L17 7M8 7h9v9" />
-  </svg>
-);
-
-// Pill buttons with an arrow, like the template's "Let's talk" button.
-function Pill({ href, kind = "solid", children, ...rest }) {
+// Buttons: solid navy or outlined.
+function Button({ href, kind = "solid", children, ...rest }) {
   const k = {
-    solid: "bg-[var(--btn)] text-white hover:bg-[var(--btn-h)] shine",
-    light: "bg-white text-[#0A2F5C] hover:bg-[#E6EEF7] shine",
-    glass: "border border-white/35 text-white hover:border-white hover:bg-white/10 backdrop-blur",
-    outline: "border border-[var(--border)] text-[var(--navy)] bg-[var(--surf)] hover:border-[var(--navy)]",
+    solid: "bg-[var(--btn)] text-white hover:bg-[var(--btn-h)]",
+    outline: "border border-[var(--border)] text-[var(--text)] bg-[var(--surf)] hover:border-[var(--navy)]",
+    light: "bg-white text-[#0A2F5C] hover:bg-[#E6EEF7]",
+    glass: "border border-white/30 text-white hover:bg-white/10 hover:border-white",
   }[kind];
   return (
-    <a href={href} {...rest} className={"ix btn arrow-link inline-flex items-center justify-center gap-2 py-[11px] ps-[18px] pe-[14px] rounded-full text-[14px] lg:gap-[10px] lg:py-[12px] lg:ps-[22px] lg:pe-[18px] lg:text-[15px] font-semibold " + k}>
-      <span>{children}</span><Arrow />
-    </a>
+    <a href={href} {...rest} className={"ix btn inline-flex items-center justify-center gap-2 min-h-[44px] px-5 rounded-[12px] text-[15px] font-semibold whitespace-nowrap " + k}>{children}</a>
   );
 }
 
-function Heading({ title, sub, light }) {
+// Section heading: title on the reading start, supporting text beside it.
+function Heading({ title, sub }) {
   return (
-    <div data-reveal className="flex flex-col gap-3">
-      <h2 className={"text-[34px] lg:text-[56px] font-bold leading-[1.15] tracking-[-0.02em] " + (light ? "text-white" : "text-[var(--text)]")}>{title}</h2>
-      {sub && <p className={"text-[16px] lg:text-[18px] " + (light ? "text-[#C9D6E8]" : "text-[var(--muted)]")}>{sub}</p>}
+    <div data-reveal className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-12 lg:items-end">
+      <h2 className="text-[34px] lg:text-[48px] font-bold leading-[1.25] lg:leading-[1.2] tracking-[-0.02em] text-balance">{title}</h2>
+      {sub && <p className="text-[16px] lg:text-[17px] leading-[1.8] text-[var(--muted)] max-w-[520px]">{sub}</p>}
     </div>
   );
 }
 
 function Section({ id, className = "", children }) {
   return (
-    <section id={id} className={"w-full py-16 px-5 lg:py-28 lg:px-30 " + className}>
-      <div className="max-w-[1200px] mx-auto flex flex-col gap-9 lg:gap-12">{children}</div>
+    <section id={id} className={"w-full px-5 py-14 lg:py-24 " + className}>
+      <div className="max-w-[1220px] mx-auto flex flex-col gap-8 lg:gap-12">{children}</div>
     </section>
   );
 }
 
-// Rows of pills that drift sideways, alternating direction (the template's tag wall).
-function PillWall({ rows }) {
+// Two rows of tools and interests that drift past each other.
+function ToolStrip({ rows }) {
   return (
-    <div data-reveal className="marquee flex flex-col gap-3 -mx-5 lg:mx-0" dir="ltr">
+    <div className="marquee flex flex-col gap-6 lg:gap-8" dir="ltr">
       {rows.map((row, r) => (
         <div key={r} className="overflow-hidden">
-          <div className={"track " + (r % 2 ? "rev" : "")} style={{ "--dur": 38 + r * 9 + "s" }}>
-            {[0, 1].map(copy => row.map(([text, hot], i) => (
+          <div className={"track " + (r % 2 ? "rev" : "")} style={{ "--dur": 46 + r * 10 + "s" }}>
+            {[0, 1].map(copy => row.map((text, i) => (
               <span key={copy + "-" + i} aria-hidden={copy === 1 || undefined} dir="auto"
-                className={"pill shrink-0 inline-flex items-center gap-2 me-3 py-[12px] px-[22px] rounded-full text-[15px] lg:text-[17px] font-semibold whitespace-nowrap " +
-                  (hot ? "bg-[var(--btn)] text-white" : "bg-[var(--soft)] text-[var(--navy)]")}>
-                {hot ? <span aria-hidden="true" className="text-[18px] leading-none">+</span> : null}{text}
-              </span>
+                className="shrink-0 px-5 lg:px-8 text-[19px] lg:text-[24px] font-bold whitespace-nowrap text-[var(--muted)]">{text}</span>
             )))}
           </div>
         </div>
@@ -72,57 +63,84 @@ function PillWall({ rows }) {
   );
 }
 
-// Horizontal glass carousel: drag with the mouse, swipe, arrow keys or the buttons.
-function Carousel({ items, t, render }) {
-  const ref = React.useRef(null);
-  const rtl = t.dir === "rtl";
-  const go = dir => {
-    const el = ref.current; if (!el) return;
-    const card = el.querySelector("[data-card]");
-    const step = card ? card.getBoundingClientRect().width + 20 : 340;
-    el.scrollBy({ left: dir * step * (rtl ? -1 : 1), behavior: "smooth" });
-  };
-  React.useEffect(() => {
-    const el = ref.current; if (!el) return;
-    let down = false, sx = 0, sl = 0, moved = false;
-    const onDown = e => { if (e.pointerType !== "mouse") return; down = true; moved = false; sx = e.clientX; sl = el.scrollLeft; el.classList.add("dragging"); };
-    const onMove = e => { if (!down) return; const dx = e.clientX - sx; if (Math.abs(dx) > 4) moved = true; el.scrollLeft = sl - dx; };
-    const onUp = () => { if (!down) return; down = false; el.classList.remove("dragging"); };
-    const onClick = e => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } };
-    el.addEventListener("pointerdown", onDown);
-    window.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerup", onUp);
-    el.addEventListener("click", onClick, true);
-    return () => {
-      el.removeEventListener("pointerdown", onDown);
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", onUp);
-      el.removeEventListener("click", onClick, true);
-    };
-  }, []);
-  React.useEffect(() => { if (ref.current) ref.current.scrollTo({ left: 0 }); }, [items]);
-  const onKey = e => {
-    if (e.key === "ArrowRight") { e.preventDefault(); go(rtl ? -1 : 1); }
-    if (e.key === "ArrowLeft") { e.preventDefault(); go(rtl ? 1 : -1); }
-  };
-  const btn = "ix btn w-[48px] h-[48px] inline-flex items-center justify-center rounded-full border border-white/30 text-white hover:bg-white/10 hover:border-white cursor-pointer backdrop-blur";
+// A window frame with the E mark and a title.
+function Frame({ title, side, children, className = "" }) {
   return (
-    <div className="flex flex-col gap-6">
-      <div ref={ref} tabIndex={0} onKeyDown={onKey} aria-label={t.projectsTitle} role="region"
-        className="carousel ix flex flex-row gap-5 overflow-x-auto snap-x snap-mandatory scroll-px-5 lg:scroll-px-30 pb-4 -mx-5 px-5 lg:-mx-30 lg:px-30">
-        {items.map((p, i) => <div data-card key={p.repo} className="snap-start shrink-0 w-[84%] sm:w-[360px] flex">{render(p, i)}</div>)}
+    <div className={"window flex overflow-hidden rounded-[16px] lg:rounded-[20px] border border-[var(--border)] bg-[var(--surf)] text-[var(--text)] " + className}>
+      {side}
+      <div className="flex-1 min-w-0 flex flex-col">
+        <div className="shrink-0 flex items-center min-h-[54px] px-5 border-b border-[var(--border)] text-[15px] font-semibold">{title}</div>
+        {children}
       </div>
-      <div className="flex flex-row items-center justify-between gap-4">
-        <span className="text-[13px] text-[#9BB0CC]">{t.dragHint}</span>
-        <div className="flex flex-row gap-3">
-          <button className={btn} onClick={() => go(-1)} aria-label={t.prev}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="flip-rtl"><path d="M15 18l-6-6 6-6" /></svg>
+    </div>
+  );
+}
+
+function FilterButton({ on, onClick, children, count }) {
+  return (
+    <button type="button" onClick={onClick} aria-pressed={on}
+      className={"ix shrink-0 inline-flex items-center gap-3 min-h-[40px] px-4 rounded-[10px] text-[14px] font-semibold whitespace-nowrap cursor-pointer transition-colors " +
+        (on ? "bg-[var(--btn)] text-white" : "bg-[var(--surf)] border border-[var(--border)] text-[var(--muted)] hover:text-[var(--text)] hover:border-[var(--navy)]")}>
+      {children}<span className="opacity-70" dir="ltr">{count}</span>
+    </button>
+  );
+}
+
+// The hero window: every project in one table, filtered by field.
+function Explorer({ t, lang, cats, label, count, cat, setCat }) {
+  const list = S.projects.filter(p => cat === "all" || p.cat === cat).sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
+  const side = (
+    <div className="hidden lg:flex w-[262px] shrink-0 flex-col border-e border-[var(--border)] bg-[var(--bg)]">
+      <div className="flex items-center gap-3 min-h-[54px] px-5 border-b border-[var(--border)] font-bold text-[15px]"><span className="text-[var(--navy)] inline-flex"><Logo size={18} /></span>{t.name}</div>
+      <div className="flex flex-col gap-1 p-3">
+        {cats.map(c => (
+          <button key={c} type="button" onClick={() => setCat(c)} aria-pressed={c === cat}
+            className={"ix flex items-center justify-between gap-3 min-h-[42px] px-3 rounded-[10px] text-[14px] font-medium text-start cursor-pointer transition-colors " +
+              (c === cat ? "bg-[var(--soft)] text-[var(--navy)] font-semibold" : "text-[var(--muted)] hover:bg-[var(--soft)]")}>
+            {label(c)}<span className="text-[13px] opacity-70" dir="ltr">{count(c)}</span>
           </button>
-          <button className={btn} onClick={() => go(1)} aria-label={t.next}>
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="flip-rtl"><path d="M9 18l6-6-6-6" /></svg>
-          </button>
-        </div>
+        ))}
       </div>
+    </div>
+  );
+  return (
+    <Frame title={t.projectsTitle} side={side} className="h-[470px] lg:h-[590px]">
+      <div className="lg:hidden shrink-0 flex gap-2 overflow-x-auto no-bar p-3 border-b border-[var(--border)]">
+        {cats.map(c => <FilterButton key={c} on={c === cat} onClick={() => setCat(c)} count={count(c)}>{label(c)}</FilterButton>)}
+      </div>
+      <div className="flex-1 overflow-auto" tabIndex={0} role="region" aria-label={t.projectsTitle}>
+        <table className="w-full border-collapse text-start text-[14px]">
+          <thead className="sticky top-0 z-[1] bg-[var(--surf)] text-[13px] text-[var(--muted)]">
+            <tr>
+              <th className="th">{t.colProject}</th><th className="th">{t.colField}</th>
+              <th className="th hidden sm:table-cell">{t.colTool}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {list.map(p => (
+              <tr key={p.repo} className="hover:bg-[var(--soft)] transition-colors">
+                <td className="td font-semibold"><a className="ix ulink" href={"https://github.com/IDE21/" + p.repo} {...ext}>{p[lang][0]}</a></td>
+                <td className="td"><span className="tag">{S.categories[p.cat][lang]}</span></td>
+                <td className="td hidden sm:table-cell text-[var(--muted)]"><span dir="ltr">{p.lang}</span></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </Frame>
+  );
+}
+
+// A bento cell: text on top, a small drawing of the fact below.
+function Cell({ className = "", kind, title, text, children }) {
+  return (
+    <div data-reveal className={"cell relative overflow-hidden flex flex-col gap-6 p-6 lg:p-8 rounded-[20px] border border-[var(--border)] bg-[var(--surf)] " + className}>
+      <div className="flex flex-col gap-2">
+        <span className="text-[14px] font-medium text-[var(--line)]">{kind}</span>
+        <h3 className="text-[20px] lg:text-[22px] font-bold leading-[1.4]">{title}</h3>
+        {text && <p className="text-[15px] leading-[1.8] text-[var(--muted)] max-w-[640px]">{text}</p>}
+      </div>
+      <div className="mt-auto">{children}</div>
     </div>
   );
 }
@@ -139,7 +157,10 @@ export function Portfolio({ initialLang }) {
   const [lang, setLang] = React.useState(() => initialLang || startLang());
   const [cat, setCat] = React.useState("all");
   const [dark, setDark] = React.useState(() => typeof document !== "undefined" && document.documentElement.classList.contains("dark"));
-  const [overHero, setOverHero] = React.useState(true);
+  const [here, setHere] = React.useState("");
+  const [scrolled, setScrolled] = React.useState(false);
+  const [heroCat, setHeroCat] = React.useState("all");
+  const [job, setJob] = React.useState(0);
   React.useEffect(() => { document.documentElement.classList.toggle("dark", dark); }, [dark]);
   React.useEffect(() => {
     // Follow the device setting until the visitor picks a mode.
@@ -148,36 +169,24 @@ export function Portfolio({ initialLang }) {
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);
   }, []);
-  const toggleTheme = () => {
-    const next = !dark; setDark(next);
+  const pickTheme = next => {
+    setDark(next);
     try { localStorage.setItem("theme", next ? "dark" : "light"); } catch {}
   };
   const t = S.t[lang];
 
-  // Scroll: the header switches style once the page rolls over the hero, and the hero text eases away.
+  // The header becomes a compact floating bar once the page moves.
   React.useEffect(() => {
-    let raf = 0;
-    // Header bar: fades out gradually while scrolling down and back in while scrolling up (always shown near the top).
-    let lastY = window.scrollY, bar = 1;
-    const root = document.documentElement;
-    const fadeBar = () => {
-      const y = window.scrollY;
-      bar = y < 80 ? 1 : Math.min(1, Math.max(0, bar - (y - lastY) / 220));
-      lastY = y;
-      root.style.setProperty("--bar-a", bar.toFixed(3));
-      root.toggleAttribute("data-bar-off", bar < 0.15);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 40);
+      // The section being read is the last one whose top has passed 40% of the screen.
+      let now = "";
+      document.querySelectorAll("main section[id]").forEach(el => { if (el.getBoundingClientRect().top < window.innerHeight * 0.4) now = el.id; });
+      setHere(now);
     };
-    const update = () => {
-      raf = 0;
-      const h = window.innerHeight, y = window.scrollY;
-      setOverHero(y < h - 72);
-      root.style.setProperty("--hero-p", Math.min(1, y / h).toFixed(3));
-    };
-    const onScroll = () => { fadeBar(); if (!raf) raf = requestAnimationFrame(update); };
-    fadeBar(); update();
+    onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onScroll);
-    return () => { window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); };
+    return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
   // Watch every [data-reveal] block; state is kept in data-state so React re-renders don't reset it.
@@ -209,293 +218,251 @@ export function Portfolio({ initialLang }) {
   }, [lang]);
 
   const L = S.links;
-  const shown = S.projects.filter(p => cat === "all" || p.cat === cat).sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
   const cats = ["all", ...Object.keys(S.categories)];
-  // Pill wall rows: interests highlighted, skills in between.
-  const I = t.interests.map(x => [x, 1]), K = t.skills.map(x => [x, 0]);
-  const rows = [
-    [K[0], I[0], K[1], K[2], I[1], K[3], K[4]],
-    [K[5], K[6], I[2], K[7], I[3], K[8], K[9]],
-    [K[10], I[4], K[11], K[12], I[5], K[13], K[14], K[15]],
-  ].map(r => r.filter(Boolean));
-
-  const head = overHero
-    ? "bg-[rgba(5,10,22,.35)] border-white/10"
-    : "bg-[var(--nav)] border-[var(--border)] shadow-[0_10px_30px_-20px_var(--glow)]";
-  const iconBtn = "ix icon-btn w-[42px] h-[42px] inline-flex items-center justify-center rounded-full border cursor-pointer " +
-    (overHero ? "border-white/25 text-white hover:bg-white/10 hover:border-white" : "border-[var(--border)] text-[var(--navy)] bg-[var(--surf)] hover:border-[var(--navy)]");
+  const label = c => (c === "all" ? t.all : S.categories[c][lang]);
+  const count = c => (c === "all" ? S.projects.length : S.projects.filter(p => p.cat === c).length);
+  const shown = S.projects.filter(p => cat === "all" || p.cat === cat).sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
+  const half = Math.ceil(t.skills.length / 2);
+  const rows = [[...t.skills.slice(0, half), ...t.interests.slice(0, 2)], [...t.skills.slice(half), ...t.interests.slice(2)]];
+  const A = S.achievements.map(a => a[lang]);
   const cvHref = "mailto:" + L.email + "?subject=" + encodeURIComponent(t.cvSubject) + "&body=" + encodeURIComponent(t.cvBody);
   const [copied, setCopied] = React.useState(false);
   const copyEmail = async () => {
-    try { await navigator.clipboard.writeText(L.email); }
-    catch {
-      const ta = document.createElement("textarea"); ta.value = L.email; document.body.appendChild(ta); ta.select();
-      try { document.execCommand("copy"); } catch {} ta.remove();
-    }
+    if (!(await copyText(L.email))) return;
     setCopied(true); setTimeout(() => setCopied(false), 2000);
   };
+  const [cited, setCited] = React.useState(null);
+  const copyCite = async p => {
+    if (!(await copyText(p.cite))) return;
+    setCited(p.url); setTimeout(() => setCited(c => (c === p.url ? null : c)), 2000);
+  };
+  const [wall, rememberWall] = useGlide(cat);
+  const pickCat = c => { if (c !== cat) { rememberWall(); setCat(c); } };
+  const [finding, setFinding] = React.useState(false);
+  React.useEffect(() => {
+    // e.code, so the shortcut also works on an Arabic keyboard.
+    const onKey = e => { if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && e.code === "KeyK") { e.preventDefault(); setFinding(f => !f); } };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+  const findable = [
+    ...Object.entries(t.nav).map(([k, v]) => ({ href: "#" + k, title: v, find: k, kind: t.kindSection })),
+    ...S.projects.map(p => ({ href: "https://github.com/IDE21/" + p.repo, title: p[lang][0], find: p.ar[0] + " " + p.en[0] + " " + p.repo + " " + p.lang + " " + S.categories[p.cat].ar + " " + S.categories[p.cat].en, kind: t.kindProject, ext: true })),
+    ...S.publications.map(p => ({ href: p.url, title: p.title, find: p.venue + " IEEE ورقة بحث الزهايمر", kind: t.kindPaper, ext: true })),
+  ];
   const social = [["X", L.x], ["GitHub", L.github], ["LinkedIn", L.linkedin], ["Medium", L.medium], ["Telegram", L.telegram], ["ORCID", L.orcid]];
+  const orgOf = x => (lang === "ar" && x.orgAr) || x.org;
+  const dateOf = x => (lang === "ar" && x.dateAr) || x.date;
+  const onTabKey = e => {
+    const step = { ArrowRight: t.dir === "rtl" ? -1 : 1, ArrowLeft: t.dir === "rtl" ? 1 : -1 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    const n = (job + step + S.experience.length) % S.experience.length;
+    setJob(n); const el = document.getElementById("tab-" + n); if (el) el.focus();
+  };
+  const sun = <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>;
+  const moon = <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>;
+  const seg = on => "ix relative w-[34px] h-[34px] inline-flex items-center justify-center rounded-[9px] cursor-pointer transition-colors " + (on ? "text-[var(--navy)]" : "text-[var(--muted)] hover:text-[var(--text)]");
 
   return (
-    <div className="relative w-full min-h-dvh flex flex-col bg-[var(--bg)]">
-      {/* Floating blurred header */}
-      <header className="fixed top-3 inset-x-3 z-30 lg:top-4 lg:inset-x-6">
-        <div className={"relative max-w-[1240px] mx-auto flex flex-row justify-between items-center gap-4 py-[9px] ps-[10px] pe-[10px] lg:ps-4 " + (overHero ? "text-white" : "text-[var(--text)]")}>
-          {/* The bar itself (background, border, blur): this is the part that fades away. */}
-          <div aria-hidden="true" className={"bar-bg absolute inset-0 -z-10 rounded-full border backdrop-blur-xl transition-[background-color,border-color,box-shadow] duration-300 " + head} />
-          <a href="#top" className={"ix logo-link keep-chip flex flex-row gap-[10px] items-center rounded-full " + (overHero ? "chip-dark" : "")}>
-            <span className={"inline-flex transition-colors duration-300 " + (overHero ? "text-white" : "text-[var(--navy)]")}><Logo size={24} /></span>
-            <span className="text-[16px] lg:text-[17px] font-bold">{t.name}</span>
-          </a>
-          <nav className={"bar-fade hidden lg:flex flex-row gap-7 items-center text-[15px] font-medium " + (overHero ? "text-white/80" : "text-[var(--muted)]")}>
-            {Object.entries(t.nav).map(([k, v]) => <a key={k} href={"#" + k} className={"ulink transition-colors " + (overHero ? "hover:text-white" : "hover:text-[var(--navy)]")}>{v}</a>)}
+    <div id="top" className="relative w-full min-h-dvh overflow-x-clip bg-[var(--bg)]">
+      <header className="fixed top-0 inset-x-0 z-30 px-3 pt-3">
+        <div className={"head mx-auto flex items-center justify-between gap-3 rounded-[16px] border ps-4 pe-2 py-2 " + (scrolled ? "is-floating max-w-[1040px]" : "max-w-[1220px]")}>
+          <a href="#top" className="ix inline-flex items-center gap-[10px] rounded-[8px] font-bold text-[16px]"><span className="inline-flex text-[var(--navy)]"><Logo size={22} /></span>{t.name}</a>
+          <nav className="hidden lg:flex gap-6 text-[15px] font-medium text-[var(--muted)]">
+            {Object.entries(t.nav).map(([k, v]) => <a key={k} href={"#" + k} aria-current={here === k ? "location" : undefined} className="ix spy hover:text-[var(--text)]">{v}</a>)}
           </nav>
-          <div className="flex flex-row gap-2 items-center">
-            <button onClick={toggleTheme} aria-label={dark ? t.lightMode : t.darkMode} title={dark ? t.lightMode : t.darkMode} className={iconBtn}>
-              {dark
-                ? <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
-                : <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>}
+          <div className="flex items-center gap-2">
+            <button type="button" onClick={() => setFinding(true)} aria-label={t.search} aria-keyshortcuts="Meta+K Control+K" title={t.search + " (⌘K / Ctrl+K)"}
+              className="ix w-[40px] h-[40px] shrink-0 inline-flex items-center justify-center rounded-[12px] border border-[var(--border)] bg-[var(--surf)] cursor-pointer hover:border-[var(--navy)]">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
             </button>
-            <button onClick={() => setLang(lang === "ar" ? "en" : "ar")} aria-label="Switch language" className={iconBtn + " text-[14px] font-bold"}>{t.other}</button>
-            <span className="bar-fade hidden lg:inline-flex"><Pill href="#contact" kind={overHero ? "glass" : "solid"}>{t.ctaContact}</Pill></span>
+            <div role="group" aria-label={t.themeLabel} className="relative flex gap-[2px] p-[2px] rounded-[12px] border border-[var(--border)] bg-[var(--surf)]">
+              <span aria-hidden="true" className={"thumb " + (dark ? "is-dark" : "")} />
+              <button type="button" onClick={() => pickTheme(false)} aria-pressed={!dark} aria-label={t.lightMode} className={seg(!dark)}>{sun}</button>
+              <button type="button" onClick={() => pickTheme(true)} aria-pressed={dark} aria-label={t.darkMode} className={seg(dark)}>{moon}</button>
+            </div>
+            <button type="button" onClick={() => setLang(lang === "ar" ? "en" : "ar")} aria-label={lang === "ar" ? "English" : "العربية"}
+              className="ix w-[40px] h-[40px] rounded-[12px] border border-[var(--border)] bg-[var(--surf)] text-[14px] font-bold cursor-pointer hover:border-[var(--navy)]">{t.other}</button>
+            <span className="hidden sm:inline-flex"><Button href="#contact">{t.ctaContact}</Button></span>
           </div>
         </div>
       </header>
+      <Palette t={t} items={findable} open={finding} onClose={() => setFinding(false)} />
 
-      {/* Hero: sticky, so the rest of the page rolls up over it. */}
-      <section id="top" className="hero sticky top-0 z-0 w-full h-dvh min-h-[600px] overflow-hidden bg-[#050A16] text-white">
-        <MetalShader className="absolute inset-0 w-full h-full" />
-        <div aria-hidden="true" className="hero-shade absolute inset-0 pointer-events-none" />
-        <div className="hero-inner relative h-full max-w-[1240px] mx-auto px-5 pt-24 pb-6 flex flex-col justify-between gap-6 lg:justify-end lg:pt-28 lg:gap-8 lg:px-10 lg:pb-12">
-          <div className="flex flex-col gap-4 items-start lg:gap-5">
-            <span className="py-[7px] px-[14px] rounded-full border border-white/20 bg-white/5 backdrop-blur text-[12px] font-semibold tracking-[0.18em] uppercase text-[#C9D6E8]" dir="ltr">{t.badge}</span>
-            <h1 className="metal-text text-[48px] sm:text-[84px] lg:text-[128px] font-bold leading-[1.05] tracking-[-0.03em]">{t.name}</h1>
-            <p className="text-[20px] lg:text-[28px] font-semibold text-[#8DB8F2]">{t.role}</p>
-            <p className="text-[15px] lg:text-[18px] leading-[1.8] text-[#C9D6E8] max-w-[620px]">{t.heroText}</p>
-            <div className="flex flex-row flex-wrap gap-2 pt-1 lg:gap-3">
-              <Pill href="#projects" kind="light">{t.ctaProjects}</Pill>
-              <Pill href="#contact" kind="glass">{t.ctaContact}</Pill>
-              <Pill href={cvHref} kind="glass">{t.cvRequest}</Pill>
-            </div>
-          </div>
-          <div className="grid grid-cols-2 gap-2 lg:grid-cols-4 lg:gap-3">
-            {t.stats.map(([n, l]) => (
-              <div key={l} className="glass flex flex-col gap-[2px] py-3 px-4 rounded-[18px] lg:gap-1 lg:p-5 lg:rounded-[20px]">
-                <span className="self-start text-[22px] lg:text-[32px] font-bold text-white" dir="ltr">{n}</span>
-                <span className="text-[13px] leading-[1.5] min-h-[3em] lg:min-h-0 lg:text-[14px] text-[#C9D6E8]">{l}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* Everything else slides over the hero as a rounded sheet. */}
-      <main className="sheet relative z-10 rounded-t-[32px] lg:rounded-t-[48px]">
-        {/* About */}
-        <Section id="about">
-          <Heading title={t.aboutTitle} />
-          <p data-reveal className="text-[18px] lg:text-[26px] leading-[1.7] font-medium text-[var(--text)] max-w-[980px]">{t.aboutText}</p>
-          <div className="flex flex-col gap-4">
-            <div data-reveal className="flex flex-row flex-wrap gap-x-6 gap-y-2 text-[14px] font-semibold text-[var(--muted)]">
-              <span className="inline-flex items-center gap-2"><i className="w-3 h-3 rounded-full bg-[var(--btn)]" />{t.interestsTitle}</span>
-              <span className="inline-flex items-center gap-2"><i className="w-3 h-3 rounded-full bg-[var(--soft)] ring-1 ring-[var(--border)]" />{t.skillsTitle}</span>
-            </div>
-            <PillWall rows={rows} />
-          </div>
-        </Section>
-
-        {/* Achievements: large filled cards on a grid backdrop */}
-        <Section id="achievements" className="grid-bg">
-          <Heading title={t.achievementsTitle} />
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            {S.achievements.map((a, i) => {
-              const [kind, title, text] = a[lang];
-              return (
-                <div key={i} data-reveal style={{ "--d": (i % 2) * 90 + "ms" }}
-                  className="tile card relative overflow-hidden flex flex-col gap-3 p-7 lg:p-9 min-h-[260px] lg:min-h-[230px] rounded-[28px] text-white">
-                  <span className="tile-num absolute -bottom-6 end-4 text-[120px] lg:text-[150px] font-bold leading-none text-white/10 select-none" dir="ltr" aria-hidden="true">0{i + 1}</span>
-                  <div className="flex flex-row justify-between items-start gap-3">
-                    <span className="py-1 px-3 rounded-full bg-white/15 text-[12px] font-semibold">{kind}</span>
-                    <span className="w-10 h-10 inline-flex items-center justify-center rounded-full border border-white/30"><Arrow /></span>
-                  </div>
-                  <h3 className="relative text-[21px] lg:text-[24px] font-bold leading-[1.35]">{title}</h3>
-                  <p className="relative text-[14px] lg:text-[15px] leading-[1.75] text-[#D6E2F2] max-w-[520px]">{text}</p>
-                </div>
-              );
-            })}
-          </div>
-          <div className="flex flex-col gap-3">
-            <div data-reveal className="flex flex-row flex-wrap gap-x-4 gap-y-3 items-center justify-between">
-              <h3 className="text-[22px] lg:text-[28px] font-bold">{t.publicationsTitle}</h3>
-              <a href={L.orcid} {...ext} className="ix btn arrow-link inline-flex items-center gap-2 py-[9px] px-[16px] rounded-full border border-[var(--border)] bg-[var(--surf)] text-[13px] font-semibold text-[var(--navy)] hover:border-[#A6CE39]">
-                <svg width="16" height="16" viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="16" fill="#A6CE39" /><path fill="#fff" d="M10.6 23.3H8.7V10.1h1.9v13.2zm3-13.2h5.1c4.9 0 7 3.5 7 6.6 0 3.4-2.6 6.6-7 6.6h-5.1V10.1zm1.9 11.5h3c4.3 0 5.2-3.2 5.2-4.9 0-2.7-1.7-4.9-5.3-4.9h-2.9v9.8zM11 7.5c0 .7-.6 1.3-1.3 1.3s-1.3-.6-1.3-1.3.6-1.3 1.3-1.3S11 6.8 11 7.5z" /></svg>
-                {t.orcidLabel} <Arrow size={14} />
-              </a>
-            </div>
-            {S.publications.map((p, i) => (
-              <a key={i} href={p.url} {...ext} data-reveal style={{ "--d": i * 80 + "ms" }} title={t.readPaper}
-                className="row ix arrow-link group relative overflow-hidden flex flex-row gap-4 items-center p-5 lg:p-6 rounded-[22px] bg-[var(--surf)] border border-[var(--border)]">
-                <span className="relative shrink-0 py-1 px-2 rounded-[8px] bg-[var(--btn)] text-white text-[11px] font-bold group-hover:bg-white group-hover:text-[#0A2F5C] transition-colors" dir="ltr">IEEE</span>
-                <span className="relative flex-1 flex flex-col gap-1">
-                  <span className="text-[15px] lg:text-[16px] font-semibold leading-[1.6]" dir="ltr" style={{ fontFamily: "Inter, sans-serif", textAlign: "start" }}>{p.title}</span>
-                  <span className="text-[13px] opacity-75" dir="ltr" style={{ textAlign: "start" }}>{p.venue}</span>
-                </span>
-                <span className="relative hidden sm:inline-flex items-center gap-2 text-[13px] font-semibold">{t.readPaper} <Arrow size={14} /></span>
-              </a>
-            ))}
-          </div>
-        </Section>
-
-        {/* Experience: rows that fill with navy on hover */}
-        <Section id="experience">
-          <Heading title={t.experienceTitle} />
-          <ol className="flex flex-col border-t border-[var(--border)]">
-            {S.experience.map((x, i) => {
-              const [role, text] = x[lang];
-              return (
-                <li key={i} data-reveal className="row group relative overflow-hidden flex flex-col gap-2 py-7 px-3 border-b border-[var(--border)] lg:flex-row lg:gap-10 lg:px-6 rounded-[4px]">
-                  <div className="relative flex flex-col gap-1 lg:w-[340px] lg:shrink-0">
-                    <span className="text-[18px] lg:text-[20px] font-bold" dir={lang === "ar" && x.orgAr ? "rtl" : "ltr"} style={{ textAlign: "start" }}>{(lang === "ar" && x.orgAr) || x.org}</span>
-                    <span className="text-[13px] opacity-70" dir="ltr" style={{ textAlign: "start" }}>{(lang === "ar" && x.dateAr) || x.date}</span>
-                  </div>
-                  <div className="relative flex flex-col gap-1">
-                    <h3 className="text-[17px] lg:text-[19px] font-bold">{role}</h3>
-                    <p className="text-[14px] lg:text-[15px] leading-[1.75] opacity-80">{text}</p>
-                  </div>
-                </li>
-              );
-            })}
-          </ol>
-          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
-            <div data-reveal className="flex flex-col gap-3 p-7 rounded-[28px] bg-[var(--surf)] border border-[var(--border)]">
-              <h3 className="text-[20px] font-bold">{t.educationTitle}</h3>
-              {S.education.map((e, i) => (
-                <div key={i} className="flex flex-col gap-[2px] py-2 border-b border-[var(--border)] last:border-0">
-                  <span className="text-[15px] font-semibold">{e[lang]}</span>
-                  <span className="text-[13px] leading-[1.5] text-[var(--muted)]">{e.org} · <span dir="ltr">{e.date}</span></span>
-                </div>
-              ))}
-            </div>
-            <div data-reveal style={{ "--d": "100ms" }} className="flex flex-col gap-3 p-7 rounded-[28px] bg-[var(--surf)] border border-[var(--border)]">
-              <h3 className="text-[20px] font-bold">{t.certsTitle}</h3>
-              <div className="flex flex-row flex-wrap gap-2">
-                {S.certifications.map(c => <span key={c} dir="ltr" className="py-[8px] px-[16px] rounded-full bg-[var(--soft)] text-[13px] font-semibold text-[var(--navy)]">{c}</span>)}
+      <main>
+        {/* Hero: centred introduction, then the project window over the metal light. */}
+        <section className="relative px-5 pt-[118px] lg:pt-[168px] pb-14 lg:pb-20">
+          <div aria-hidden="true" className="hero-scene absolute inset-x-0 bottom-0"><MetalShader className="absolute inset-0 w-full h-full" /></div>
+          <div aria-hidden="true" className="guides absolute inset-y-0 hidden lg:block" />
+          <div className="relative max-w-[1220px] mx-auto flex flex-col gap-12 lg:gap-16">
+            <div className="flex flex-col items-center text-center gap-4 lg:gap-5">
+              <span className="py-[7px] px-4 rounded-full border border-[var(--border)] bg-[var(--surf)] text-[14px] font-medium" dir="ltr">{t.badge}</span>
+              <h1 className="text-[48px] sm:text-[68px] lg:text-[84px] font-bold leading-[1.2] tracking-[-0.03em]">{t.name}</h1>
+              <p className="text-[20px] lg:text-[26px] font-semibold text-[var(--line)] text-balance">{t.role}</p>
+              <p className="text-[16px] lg:text-[18px] leading-[1.8] text-[var(--muted)] max-w-[680px]">{t.heroText}</p>
+              <div className="flex flex-wrap justify-center gap-2 lg:gap-3 pt-2">
+                <Button href="#projects">{t.ctaProjects}</Button>
+                <Button href="#contact" kind="outline">{t.ctaContact}</Button>
+                <Button href={cvHref} kind="outline" onClick={flyPlane}><Plane />{t.cvRequest}</Button>
               </div>
             </div>
-          </div>
-        </Section>
-
-        {/* Projects: a dark band with glowing light and a glass carousel */}
-        <section id="projects" style={{ background: "var(--band)" }} className="projects relative overflow-hidden w-full py-16 px-5 lg:py-28 lg:px-30 text-white rounded-[32px] lg:rounded-[48px]">
-          <div aria-hidden="true" className="glow glow-a" /><div aria-hidden="true" className="glow glow-b" />
-          <div className="relative max-w-[1200px] mx-auto flex flex-col gap-9 lg:gap-12">
-            <Heading title={t.projectsTitle} sub={t.projectsText} light />
-            <div data-reveal className="flex flex-row flex-wrap gap-2">
-              {cats.map(c => {
-                const label = c === "all" ? t.all : S.categories[c][lang];
-                const on = c === cat;
-                return (
-                  <button key={c} onClick={() => setCat(c)} aria-pressed={on}
-                    className={"ix btn py-[8px] px-[16px] rounded-full text-[13px] font-semibold cursor-pointer " +
-                      (on ? "bg-white text-[#0A2F5C]" : "border border-white/20 text-[#C9D6E8] hover:border-white hover:text-white")}>
-                    {label}
-                  </button>
-                );
-              })}
-            </div>
-            <Carousel items={shown} t={t} render={p => {
-              const [title, text] = p[lang];
-              return (
-                <article className={"glass glass-card flex flex-col gap-3 p-6 min-h-[400px] lg:min-h-0 lg:p-7 rounded-[26px] w-full " + (p.featured ? "is-featured" : "")}>
-                  <div className="flex flex-row justify-between items-center gap-3">
-                    <span className="flex flex-row flex-wrap gap-2">
-                      {p.featured ? <span className="inline-flex items-center gap-1 py-1 px-[10px] rounded-full bg-white text-[#0A2F5C] text-[12px] font-bold">
-                        <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.9 6.9 7.1.6-5.4 4.7 1.7 7-6.3-3.9-6.3 3.9 1.7-7L2 9.5l7.1-.6z" /></svg>{t.featured}</span> : null}
-                      <span className="py-1 px-[10px] rounded-full bg-white/10 text-[12px] font-semibold text-[#C9D6E8]">{S.categories[p.cat][lang]}</span>
-                    </span>
-                    <span className="text-[12px] font-medium text-[#9BB0CC]" dir="ltr">{p.lang}</span>
-                  </div>
-                  <h3 className="text-[20px] font-bold leading-[1.4]">{title}</h3>
-                  <p className="text-[14px] leading-[1.75] text-[#C9D6E8] grow">{text}</p>
-                  <div className="flex flex-row gap-4 text-[14px] font-semibold text-[#8DB8F2]">
-                    <a href={"https://github.com/IDE21/" + p.repo} {...ext} className="ix ulink arrow-link inline-flex items-center gap-1 hover:text-white">{t.code} <Arrow size={14} /></a>
-                    {p.demo && <a href={p.demo} {...ext} className="ix ulink arrow-link inline-flex items-center gap-1 hover:text-white">{t.demo} <Arrow size={14} /></a>}
-                  </div>
-                </article>
-              );
-            }} />
+            <Explorer t={t} lang={lang} cats={cats} label={label} count={count} cat={heroCat} setCat={setHeroCat} />
           </div>
         </section>
 
-        {/* Contact */}
-        <Section id="contact" className="grid-bg">
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-16 items-start">
-            <div data-reveal className="flex flex-col gap-4">
-              <h2 className="text-[44px] lg:text-[80px] font-bold leading-[1.05] tracking-[-0.03em] text-[var(--text)]">{t.contactTitle}</h2>
-              <p className="text-[16px] lg:text-[19px] leading-[1.75] text-[var(--muted)] max-w-[460px]">{t.contactText}</p>
-            </div>
-            <div data-reveal style={{ "--d": "100ms" }} className="flex flex-col gap-5 p-6 lg:p-8 rounded-[28px] bg-[var(--surf)] border border-[var(--border)] shadow-[0_30px_60px_-40px_var(--glow)]">
-              <a href={"mailto:" + L.email} className="ix arrow-link group flex flex-row items-center justify-between gap-3 p-5 rounded-[20px] bg-[var(--btn)] text-white hover:bg-[var(--btn-h)] transition-colors">
-                <span className="flex flex-col gap-1">
-                  <span className="text-[13px] text-white/70">{t.emailLabel}</span>
-                  <span className="text-[16px] sm:text-[19px] font-bold" dir="ltr">{L.email.split("@")[0]}<wbr />@{L.email.split("@")[1]}</span>
-                </span>
-                <span className="shrink-0 w-11 h-11 inline-flex items-center justify-center rounded-full bg-white text-[#0A2F5C]"><Arrow /></span>
-              </a>
-              <div className="grid grid-cols-1 gap-3 xl:grid-cols-[1fr_auto]">
-                <a href={cvHref} className="ix btn arrow-link flex flex-row items-center gap-3 p-4 rounded-[20px] border border-[var(--border)] bg-[var(--soft)] text-[var(--navy)] hover:border-[var(--navy)]">
-                  <span className="shrink-0 w-10 h-10 inline-flex items-center justify-center rounded-full bg-[var(--btn)] text-white">
-                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z" /><path d="M14 3v5h5M9 13h6M9 17h4" /></svg>
-                  </span>
-                  <span className="flex-1 flex flex-col gap-[2px]">
-                    <span className="text-[15px] font-bold">{t.cvRequest}</span>
-                    <span className="text-[12px] text-[var(--muted)]">{t.cvNote}</span>
-                  </span>
-                  <Arrow size={14} />
-                </a>
-                <button type="button" onClick={copyEmail} aria-live="polite"
-                  className="ix btn inline-flex items-center justify-center gap-2 py-[12px] px-[18px] rounded-[20px] border border-[var(--border)] text-[14px] font-semibold text-[var(--navy)] hover:border-[var(--navy)] hover:bg-[var(--soft)] cursor-pointer">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2" /><path d="M5 15V5a2 2 0 0 1 2-2h10" /></svg>
-                  {copied ? t.copied : t.copyEmail}
-                </button>
+        {/* Tools */}
+        <section className="px-5 py-14 lg:py-20" aria-label={t.toolsTitle}>
+          <div className="max-w-[1000px] mx-auto flex flex-col gap-8">
+            <p className="text-center text-[16px] text-[var(--muted)]">{t.toolsTitle}</p>
+            <ToolStrip rows={rows} />
+          </div>
+        </section>
+
+        {/* About */}
+        <Section id="about">
+          <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1fr_1.6fr] lg:gap-12">
+            <h2 data-reveal className="text-[34px] lg:text-[48px] font-bold leading-[1.25] tracking-[-0.02em]">{t.aboutTitle}</h2>
+            <p data-reveal className="text-[17px] lg:text-[20px] leading-[1.9]">{t.aboutText}</p>
+          </div>
+          <dl data-reveal className="grid grid-cols-2 lg:grid-cols-4 gap-px overflow-hidden rounded-[20px] border border-[var(--border)] bg-[var(--border)]">
+            {t.stats.map(([n, l]) => (
+              <div key={l} className="flex flex-col-reverse justify-end items-center text-center gap-1 px-4 py-7 lg:py-10 bg-[var(--surf)]">
+                <dt className="text-[14px] lg:text-[15px] leading-[1.6] text-[var(--muted)]">{l}</dt>
+                <dd className="text-[30px] lg:text-[44px] leading-[1.2] font-bold text-[var(--navy)]" dir="ltr"><CountUp value={n} /></dd>
               </div>
-              <div className="grid grid-cols-2 gap-3 xl:grid-cols-3" dir="ltr">
-                {social.map(([name, href]) => (
-                  <a key={name} href={href} {...ext} className="ix btn arrow-link inline-flex items-center justify-between gap-2 py-[12px] px-[16px] rounded-full border border-[var(--border)] text-[14px] font-semibold text-[var(--navy)] hover:border-[var(--navy)] hover:bg-[var(--soft)]">
-                    {name} <Arrow size={14} />
-                  </a>
+            ))}
+          </dl>
+        </Section>
+
+        {/* Achievements */}
+        <Section id="achievements">
+          <Heading title={t.achievementsTitle} sub={t.achievementsText} />
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+            <Cell className="lg:col-span-2" kind={A[1][0]} title={A[1][1]} text={A[1][2]}>
+              <ol className="pipe grid grid-cols-1 gap-3 sm:grid-cols-3">
+                {t.pipeline.map((x, i) => <li key={x} className={"flex items-center justify-center min-h-[64px] sm:min-h-[120px] px-4 rounded-[14px] border text-[15px] font-semibold " + (i === 1 ? "bg-[var(--btn)] border-[var(--btn)] text-white" : "bg-[var(--bg)] border-[var(--border)]")}>{x}</li>)}
+              </ol>
+            </Cell>
+            <Cell kind={A[2][0]} title={A[2][1]} text={A[2][2]}>
+              <ul className="flex flex-col">
+                {S.education.map(e => (
+                  <li key={e.org} className="flex flex-col gap-1 py-3 border-t border-[var(--border)]">
+                    <span className="text-[15px] font-semibold leading-[1.6]">{e[lang]}</span>
+                    <span className="text-[14px] text-[var(--muted)]">{e.org} <span dir="ltr">({e.date})</span></span>
+                  </li>
                 ))}
+              </ul>
+            </Cell>
+            <Cell className="lg:col-span-2" kind={A[0][0]} title={A[0][1]} text={A[0][2]}>
+              <div className="flex flex-col gap-3">
+                {S.publications.map(p => (
+                  <div key={p.url} className="paper flex flex-col gap-3 p-4 rounded-[14px] border border-[var(--border)] bg-[var(--bg)]">
+                    <a href={p.url} {...ext} title={t.readPaper} className="ix flex flex-col gap-1" dir="ltr">
+                      <span className="text-[15px] font-semibold leading-[1.6]" style={{ fontFamily: "Inter, sans-serif" }}>{p.title}</span>
+                      <span className="text-[14px] text-[var(--muted)]">IEEE, {p.venue}</span>
+                    </a>
+                    <button type="button" onClick={() => copyCite(p)} aria-live="polite" className="ix btn self-start inline-flex items-center gap-2 min-h-[40px] px-4 rounded-[10px] border border-[var(--border)] bg-[var(--surf)] text-[14px] font-semibold text-[var(--navy)] cursor-pointer hover:border-[var(--navy)]">{cited === p.url ? <>{t.copied}<Tick /></> : t.copyCite}</button>
+                  </div>
+                ))}
+                <a href={L.orcid} {...ext} className="ix ulink self-start text-[15px] font-semibold text-[var(--navy)]">{t.orcidLabel}</a>
+              </div>
+            </Cell>
+            <div className="grid grid-cols-1 gap-4">
+              <Cell kind={A[3][0]} title={A[3][1]} text={A[3][2]} />
+              <div data-reveal className="cell relative flex flex-col gap-4 p-6 lg:p-8 rounded-[20px] border border-[var(--border)] bg-[var(--surf)]">
+                <h3 className="text-[20px] lg:text-[22px] font-bold">{t.certsTitle}</h3>
+                <ul className="flex flex-wrap gap-2">{S.certifications.map(c => <li key={c} dir="ltr" className="tag">{c}</li>)}</ul>
               </div>
             </div>
           </div>
         </Section>
 
-        <footer className="w-full px-5 pt-12 pb-6 border-t border-[var(--border)] lg:px-30">
-          <div className="max-w-[1200px] mx-auto flex flex-col gap-10">
-            <div className="flex flex-col gap-6 lg:flex-row lg:justify-between lg:items-end">
-              <div className="flex flex-row gap-4 items-center">
-                <span className="text-[var(--navy)]"><Logo size={40} /></span>
-                <div className="flex flex-col gap-1">
-                  <span className="text-[22px] font-bold">{t.name}</span>
-                  <span className="text-[14px] text-[var(--muted)] max-w-[360px]">{t.footerTag}</span>
-                </div>
-              </div>
-              <nav className="flex flex-row flex-wrap gap-x-6 gap-y-2 text-[14px] font-medium text-[var(--muted)]">
-                {Object.entries(t.nav).map(([k, v]) => <a key={k} href={"#" + k} className="ulink hover:text-[var(--navy)] transition-colors">{v}</a>)}
-              </nav>
+        {/* Experience: tabs over a stacked window */}
+        <Section id="experience">
+          <Heading title={t.experienceTitle} sub={t.experienceText} />
+          <div data-reveal className="flex flex-col gap-9">
+            <div role="tablist" aria-label={t.experienceTitle} onKeyDown={onTabKey} className="relative flex overflow-x-auto no-bar -mx-5 px-5 lg:mx-0 lg:px-0 border-b border-[var(--border)]">
+              {S.experience.map((x, i) => (
+                <button key={x.org} id={"tab-" + i} role="tab" type="button" aria-selected={i === job} aria-controls={"panel-" + i} tabIndex={i === job ? 0 : -1} onClick={() => setJob(i)}
+                  className={"ix tab shrink-0 w-[190px] lg:w-auto lg:flex-1 lg:shrink flex flex-col gap-1 pb-4 pt-2 pe-5 text-start cursor-pointer " + (i === job ? "is-on" : "")}>
+                  <span className="text-[16px] font-semibold leading-[1.5]" dir="auto" style={{ textAlign: "start" }}>{orgOf(x)}</span>
+                  <span className="mt-auto text-[13px]" dir={lang === "ar" && x.dateAr ? "rtl" : "ltr"} style={{ textAlign: "inherit" }}>{dateOf(x)}</span>
+                </button>
+              ))}
+              <TabLine index={job} />
             </div>
-            <div className="flex flex-col-reverse gap-4 items-center justify-between pt-5 border-t border-[var(--border)] sm:flex-row">
-              <p className="text-[13px] text-[var(--muted)]">{t.footer}</p>
-              <a href="#top" onClick={e => { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); }}
-                className="ix btn inline-flex items-center gap-2 py-[9px] px-[16px] rounded-full border border-[var(--border)] bg-[var(--surf)] text-[13px] font-semibold text-[var(--navy)] hover:border-[var(--navy)] hover:bg-[var(--soft)]">
-                {t.backTop}
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" /></svg>
-              </a>
+            <div className="stack">
+              {S.experience.map((x, i) => (
+                <div key={x.org} id={"panel-" + i} role="tabpanel" aria-labelledby={"tab-" + i} hidden={i !== job}>
+                  <Frame title={orgOf(x)}>
+                    <div className="flex flex-col gap-4 p-6 lg:p-12 lg:min-h-[290px] lg:justify-center">
+                      <h3 className="text-[24px] lg:text-[32px] font-bold leading-[1.35]">{x[lang][0]}</h3>
+                      <p className="text-[16px] lg:text-[18px] leading-[1.9] text-[var(--muted)] max-w-[820px]">{x[lang][1]}</p>
+                    </div>
+                  </Frame>
+                </div>
+              ))}
             </div>
           </div>
-        </footer>
+        </Section>
+
+        {/* Projects: a wall of cards */}
+        <Section id="projects">
+          <Heading title={t.projectsTitle} sub={t.projectsText} />
+          <div className="flex gap-2 overflow-x-auto no-bar -mx-5 px-5 lg:mx-0 lg:px-0 lg:flex-wrap">
+            {cats.map(c => <FilterButton key={c} on={c === cat} onClick={() => pickCat(c)} count={count(c)}>{label(c)}</FilterButton>)}
+          </div>
+          <div ref={wall} className="wall">
+            {shown.map(p => (
+              <article key={p.repo} data-card={p.repo} className="lift flex flex-col gap-3 p-5 lg:p-6 rounded-[18px] border border-[var(--border)] bg-[var(--surf)]">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-[var(--muted)]">
+                  <span className="flex flex-wrap gap-2">{p.featured && <span className="tag tag-strong">{t.featured}</span>}<span className="tag">{S.categories[p.cat][lang]}</span></span>
+                  <span dir="ltr">{p.lang}</span>
+                </div>
+                <h3 className="text-[18px] font-bold leading-[1.5]">{p[lang][0]}</h3>
+                <p className="text-[15px] leading-[1.8] text-[var(--muted)]">{p[lang][1]}</p>
+                <div className="flex gap-5 text-[15px] font-semibold text-[var(--navy)]">
+                  <a href={"https://github.com/IDE21/" + p.repo} {...ext} aria-label={t.code + ": " + p[lang][0]} className="ix ulink">{t.code}</a>
+                  {p.demo && <a href={p.demo} {...ext} aria-label={t.demo + ": " + p[lang][0]} className="ix ulink">{t.demo}</a>}
+                </div>
+              </article>
+            ))}
+          </div>
+        </Section>
+
+        {/* Contact */}
+        <section id="contact" className="px-3 lg:px-5 pt-8 pb-5">
+          <div className="contact relative overflow-hidden max-w-[1400px] mx-auto px-5 py-16 lg:py-28 rounded-[24px] lg:rounded-[32px] text-white">
+            <div className="relative flex flex-col items-center text-center gap-5">
+              <h2 className="text-[46px] lg:text-[80px] font-bold leading-[1.25] tracking-[-0.03em]">{t.contactTitle}</h2>
+              <p className="text-[17px] lg:text-[19px] leading-[1.8] text-[#C9D6E8] max-w-[520px]">{t.contactText}</p>
+              <a href={"mailto:" + L.email} aria-label={t.emailLabel} className="ix ulink text-[20px] sm:text-[26px] font-bold" dir="ltr">{L.email}</a>
+              <div className="flex flex-wrap justify-center gap-3 pt-2">
+                <Button href={cvHref} kind="light" onClick={flyPlane}><Plane />{t.cvRequest}</Button>
+                <button type="button" onClick={copyEmail} aria-live="polite" className="ix btn inline-flex items-center gap-2 min-h-[44px] px-5 rounded-[12px] border border-white/30 text-[15px] font-semibold cursor-pointer hover:bg-white/10 hover:border-white">{copied ? <>{t.copied}<Tick /></> : t.copyEmail}</button>
+              </div>
+              <p className="text-[14px] text-[#C9D6E8]">{t.cvNote}</p>
+              <ul className="flex flex-wrap justify-center gap-x-7 gap-y-3 pt-6 text-[16px] font-semibold" dir="ltr">
+                {social.map(([name, href]) => <li key={name}><a href={href} {...ext} className="ix ulink">{name}</a></li>)}
+              </ul>
+            </div>
+          </div>
+        </section>
       </main>
+
+      <footer className="px-5 pt-8 pb-8">
+        <div className="max-w-[1220px] mx-auto flex flex-col gap-8">
+          <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+            <div className="flex items-center gap-4">
+              <span className="inline-flex text-[var(--navy)]"><Logo size={34} /></span>
+              <div className="flex flex-col gap-1"><span className="text-[18px] font-bold">{t.name}</span><span className="text-[14px] leading-[1.7] text-[var(--muted)]">{t.footerTag}</span></div>
+            </div>
+            <nav className="flex flex-wrap gap-x-6 gap-y-2 text-[15px] text-[var(--muted)]">{Object.entries(t.nav).map(([k, v]) => <a key={k} href={"#" + k} className="ix hover:text-[var(--text)]">{v}</a>)}</nav>
+          </div>
+          <div className="flex flex-wrap justify-between gap-3 pt-5 border-t border-[var(--border)] text-[14px] text-[var(--muted)]"><p>{t.footer}</p><a href="#top" className="ix ulink">{t.backTop}</a></div>
+        </div>
+      </footer>
     </div>
   );
 }
-
