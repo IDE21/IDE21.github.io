@@ -9,14 +9,14 @@
     --bg:#F3F5F8; --surf:#FFFFFF; --surf-a:rgba(255,255,255,.6); --nav:rgba(255,255,255,.9); --border:#DCE3EC; --text:#0B1F3A; --muted:#5A6B82;
     --navy:#0A2F5C; --soft:#E6EEF7; --line:#2F6FB0; --btn:#0A2F5C; --btn-h:#0B1F3A; --shadow:rgba(10,47,92,.08); --glow:rgba(10,47,92,.28); --bg-motion:.5;
     --cta-bg:#FFFFFF; --cta-border:#DCE3EC; --cta-title:#0A2F5C; --cta-text:#5A6B82; --cta-btn:#0A2F5C; --cta-btn-text:#FFFFFF; --cta-btn-h:#0B1F3A;
-    --grid:rgba(10,47,92,.06); --tile-a:#0A2F5C; --tile-b:#0B1F3A; --band:#050A16;
+    --grid:rgba(10,47,92,.07); --tile-a:#0A2F5C; --tile-b:#0B1F3A; --band:#050A16;
   }
   :root.dark {
     color-scheme: dark;
     --bg:#0A111E; --surf:#111B2C; --surf-a:rgba(17,27,44,.55); --nav:rgba(17,27,44,.88); --border:#22324D; --text:#E8EEF7; --muted:#9BABC2;
     --navy:#8DB8F2; --soft:#18294A; --line:#7FB2F0; --btn:#1F5BA8; --btn-h:#2A6CC4; --shadow:rgba(0,0,0,.35); --glow:rgba(127,178,240,.35); --bg-motion:1;
     --cta-bg:linear-gradient(180deg,#0A2F5C 0%,#0B1F3A 100%); --cta-border:#22324D; --cta-title:#FFFFFF; --cta-text:#C9D6E8; --cta-btn:#FFFFFF; --cta-btn-text:#0A2F5C; --cta-btn-h:#E6EEF7;
-    --grid:rgba(127,178,240,.06); --tile-a:#1B4E8A; --tile-b:#0A2F5C; --band:linear-gradient(180deg,#0D2546 0%,#081428 100%);
+    --grid:rgba(127,178,240,.07); --tile-a:#1B4E8A; --tile-b:#0A2F5C; --band:linear-gradient(180deg,#0D2546 0%,#081428 100%);
   }
   @layer base {
     html { scroll-behavior: smooth; background: var(--bg); transition: background-color .2s; }
@@ -55,6 +55,12 @@
   .palette::backdrop { background: rgba(5,10,22,.5); }
   .palette[open] { animation: palette .18s ease-out; }
   @keyframes palette { from { opacity: 0; transform: translateY(-8px); } }
+  /* Page background: moves with the reader (see ScrollBackdrop). */
+  .backdrop { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+  .deck { clip-path: inset(-80px -100vw 0 -100vw); transition: height .38s cubic-bezier(.2,.7,.2,1); }
+  .deck-card { transform-origin: 50% 0; transition: transform .38s cubic-bezier(.2,.7,.2,1), opacity .3s, background-color .3s; }
+  .task { position: relative; padding-inline-start: 18px; }
+  .task::before { content: ""; position: absolute; inset-inline-start: 0; top: .78em; width: 7px; height: 7px; border-radius: 2px; background: var(--line); }
   /* Hero: the metal light fades in behind the project window. */
   .hero-scene { height: min(760px, 62%); overflow: hidden; isolation: isolate; background: #0A2F5C; -webkit-mask-image: linear-gradient(transparent, #000 45%); mask-image: linear-gradient(transparent, #000 45%); }
   .hero-scene > * { mix-blend-mode: screen; }
@@ -77,12 +83,6 @@
     .pipe li { position: relative; }
     .pipe li + li::before { content: ""; position: absolute; inset-inline-end: 100%; width: 13px; height: 2px; background: var(--line); }
   }
-  /* Experience tabs and the window stack behind them */
-  .tab { color: var(--muted); border-bottom: 2px solid transparent; transition: color .2s; }
-  .tab:hover, .tab.is-on { color: var(--text); }
-  .stack { position: relative; isolation: isolate; }
-  .stack::before, .stack::after { content: ""; position: absolute; z-index: -1; height: 40px; border: 1px solid var(--border); border-radius: 18px; background: var(--surf); }
-  .stack::before { inset-inline: 2%; top: -9px; } .stack::after { inset-inline: 4%; top: -18px; z-index: -2; }
   /* Project wall */
   .wall { columns: 1; column-gap: 16px; } .wall > * { break-inside: avoid; margin-bottom: 16px; }
   @media (min-width: 640px) { .wall { columns: 2; } }
@@ -90,6 +90,6 @@
   .lift { transition: border-color .2s; } .lift:hover { border-color: var(--line); }
   .contact { background: radial-gradient(ellipse 70% 80% at 50% 115%, #2F6FB0 0%, transparent 70%), linear-gradient(160deg, #0A2F5C, #050A16); }
   @media (prefers-reduced-motion: reduce) {
-    .track { animation: none !important; } .head, .thumb, .thumb.is-dark { transition: none; } .tick path { animation: none; } .palette[open] { animation: none; }
+    .track { animation: none !important; } .head, .thumb, .thumb.is-dark, .deck-card, .deck { transition: none; } .tick path { animation: none; } .palette[open] { animation: none; }
     html.reveal-on [data-reveal] { opacity: 1 !important; transform: none !important; transition: none; }
   }

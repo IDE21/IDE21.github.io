@@ -1,6 +1,6 @@
 import React from "react";
 import { MetalShader } from "./metal.jsx";
-import { CountUp, Palette, Plane, TabLine, Tick, copyText, flyPlane, useGlide } from "./extras.jsx";
+import { CountUp, ExperienceDeck, Palette, Plane, ScrollBackdrop, Tick, copyText, flyPlane, useGlide } from "./extras.jsx";
 
 const S = window.SITE;
 const ext = { target: "_blank", rel: "noopener" };
@@ -160,7 +160,6 @@ export function Portfolio({ initialLang }) {
   const [here, setHere] = React.useState("");
   const [scrolled, setScrolled] = React.useState(false);
   const [heroCat, setHeroCat] = React.useState("all");
-  const [job, setJob] = React.useState(0);
   React.useEffect(() => { document.documentElement.classList.toggle("dark", dark); }, [dark]);
   React.useEffect(() => {
     // Follow the device setting until the visitor picks a mode.
@@ -251,21 +250,13 @@ export function Portfolio({ initialLang }) {
     ...S.publications.map(p => ({ href: p.url, title: p.title, find: p.venue + " IEEE ورقة بحث الزهايمر", kind: t.kindPaper, ext: true })),
   ];
   const social = [["X", L.x], ["GitHub", L.github], ["LinkedIn", L.linkedin], ["Medium", L.medium], ["Telegram", L.telegram], ["ORCID", L.orcid]];
-  const orgOf = x => (lang === "ar" && x.orgAr) || x.org;
-  const dateOf = x => (lang === "ar" && x.dateAr) || x.date;
-  const onTabKey = e => {
-    const step = { ArrowRight: t.dir === "rtl" ? -1 : 1, ArrowLeft: t.dir === "rtl" ? 1 : -1 }[e.key];
-    if (!step) return;
-    e.preventDefault();
-    const n = (job + step + S.experience.length) % S.experience.length;
-    setJob(n); const el = document.getElementById("tab-" + n); if (el) el.focus();
-  };
   const sun = <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>;
   const moon = <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>;
   const seg = on => "ix relative w-[34px] h-[34px] inline-flex items-center justify-center rounded-[9px] cursor-pointer transition-colors " + (on ? "text-[var(--navy)]" : "text-[var(--muted)] hover:text-[var(--text)]");
 
   return (
     <div id="top" className="relative w-full min-h-dvh overflow-x-clip bg-[var(--bg)]">
+      <ScrollBackdrop />
       <header className="fixed top-0 inset-x-0 z-30 px-3 pt-3">
         <div className={"head mx-auto flex items-center justify-between gap-3 rounded-[16px] border ps-4 pe-2 py-2 " + (scrolled ? "is-floating max-w-[1040px]" : "max-w-[1220px]")}>
           <a href="#top" className="ix inline-flex items-center gap-[10px] rounded-[8px] font-bold text-[16px]"><span className="inline-flex text-[var(--navy)]"><Logo size={22} /></span>{t.name}</a>
@@ -290,7 +281,7 @@ export function Portfolio({ initialLang }) {
       </header>
       <Palette t={t} items={findable} open={finding} onClose={() => setFinding(false)} />
 
-      <main>
+      <main className="relative z-[1]">
         {/* Hero: centred introduction, then the project window over the metal light. */}
         <section className="relative px-5 pt-[118px] lg:pt-[168px] pb-14 lg:pb-20">
           <div aria-hidden="true" className="hero-scene absolute inset-x-0 bottom-0"><MetalShader className="absolute inset-0 w-full h-full" /></div>
@@ -378,33 +369,10 @@ export function Portfolio({ initialLang }) {
           </div>
         </Section>
 
-        {/* Experience: tabs over a stacked window */}
+        {/* Experience: a deck of cards */}
         <Section id="experience">
           <Heading title={t.experienceTitle} sub={t.experienceText} />
-          <div data-reveal className="flex flex-col gap-9">
-            <div role="tablist" aria-label={t.experienceTitle} onKeyDown={onTabKey} className="relative flex overflow-x-auto no-bar -mx-5 px-5 lg:mx-0 lg:px-0 border-b border-[var(--border)]">
-              {S.experience.map((x, i) => (
-                <button key={x.org} id={"tab-" + i} role="tab" type="button" aria-selected={i === job} aria-controls={"panel-" + i} tabIndex={i === job ? 0 : -1} onClick={() => setJob(i)}
-                  className={"ix tab shrink-0 w-[190px] lg:w-auto lg:flex-1 lg:shrink flex flex-col gap-1 pb-4 pt-2 pe-5 text-start cursor-pointer " + (i === job ? "is-on" : "")}>
-                  <span className="text-[16px] font-semibold leading-[1.5]" dir="auto" style={{ textAlign: "start" }}>{orgOf(x)}</span>
-                  <span className="mt-auto text-[13px]" dir={lang === "ar" && x.dateAr ? "rtl" : "ltr"} style={{ textAlign: "inherit" }}>{dateOf(x)}</span>
-                </button>
-              ))}
-              <TabLine index={job} />
-            </div>
-            <div className="stack">
-              {S.experience.map((x, i) => (
-                <div key={x.org} id={"panel-" + i} role="tabpanel" aria-labelledby={"tab-" + i} hidden={i !== job}>
-                  <Frame title={orgOf(x)}>
-                    <div className="flex flex-col gap-4 p-6 lg:p-12 lg:min-h-[290px] lg:justify-center">
-                      <h3 className="text-[24px] lg:text-[32px] font-bold leading-[1.35]">{x[lang][0]}</h3>
-                      <p className="text-[16px] lg:text-[18px] leading-[1.9] text-[var(--muted)] max-w-[820px]">{x[lang][1]}</p>
-                    </div>
-                  </Frame>
-                </div>
-              ))}
-            </div>
-          </div>
+          <div data-reveal><ExperienceDeck t={t} lang={lang} items={S.experience} /></div>
         </Section>
 
         {/* Projects: a wall of cards */}
@@ -424,7 +392,7 @@ export function Portfolio({ initialLang }) {
                 <p className="text-[15px] leading-[1.8] text-[var(--muted)]">{p[lang][1]}</p>
                 <div className="flex gap-5 text-[15px] font-semibold text-[var(--navy)]">
                   <a href={"https://github.com/IDE21/" + p.repo} {...ext} aria-label={t.code + ": " + p[lang][0]} className="ix ulink">{t.code}</a>
-                  {p.demo && <a href={p.demo} {...ext} aria-label={t.demo + ": " + p[lang][0]} className="ix ulink">{t.demo}</a>}
+                  {p.demo && <a href={p.demo} {...ext} aria-label={(p.demoLabel ? p.demoLabel[lang] : t.demo) + ": " + p[lang][0]} className="ix ulink">{p.demoLabel ? p.demoLabel[lang] : t.demo}</a>}
                 </div>
               </article>
             ))}
@@ -451,7 +419,7 @@ export function Portfolio({ initialLang }) {
         </section>
       </main>
 
-      <footer className="px-5 pt-8 pb-8">
+      <footer className="relative z-[1] px-5 pt-8 pb-8">
         <div className="max-w-[1220px] mx-auto flex flex-col gap-8">
           <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex items-center gap-4">
