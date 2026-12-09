@@ -41,6 +41,11 @@
   [dir="rtl"] .ulink { background-position: right bottom; }
   .ulink:hover { background-size: 100% 1.5px; }
   .no-bar { scrollbar-width: none; } .no-bar::-webkit-scrollbar { display: none; }
+  /* A slim scrollbar in the site's navy, for boxes that scroll inside the page. */
+  .bar { scrollbar-width: thin; scrollbar-color: var(--navy) var(--soft); }
+  .bar::-webkit-scrollbar { width: 8px; height: 8px; }
+  .bar::-webkit-scrollbar-track { background: var(--soft); border-radius: 8px; }
+  .bar::-webkit-scrollbar-thumb { background: var(--navy); border-radius: 8px; border: 2px solid var(--soft); }
   /* Header: part of the page at the top, a floating bar after scrolling. */
   .head { border-color: transparent; transition: max-width .45s cubic-bezier(.2,.7,.2,1), background-color .3s, border-color .3s, box-shadow .3s; }
   .head.is-floating { background: var(--nav); border-color: var(--border); box-shadow: 0 12px 34px -20px var(--glow); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); }
@@ -71,11 +76,6 @@
   .td { line-height: 1.6; } .td.font-semibold { font-weight: 600; }
   .tag { display: inline-block; padding: 4px 10px; border-radius: 8px; background: var(--soft); color: var(--navy); font-size: 13px; font-weight: 600; line-height: 1.5; }
   .tag-strong { background: var(--btn); color: #fff; }
-  .marquee { -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
-  .track { display: flex; width: max-content; animation: marquee var(--dur, 40s) linear infinite; }
-  .track.rev { animation-direction: reverse; }
-  .marquee:hover .track { animation-play-state: paused; }
-  @keyframes marquee { to { transform: translateX(-50%); } }
   /* Achievement cells sit on a faint dot grid. */
   .cell { background-image: radial-gradient(var(--grid) 1.2px, transparent 1.2px); background-size: 18px 18px; }
   .paper { transition: border-color .2s; } .paper:hover { border-color: var(--line); }
@@ -90,6 +90,6 @@
   .lift { transition: border-color .2s; } .lift:hover { border-color: var(--line); }
   .contact { background: radial-gradient(ellipse 70% 80% at 50% 115%, #2F6FB0 0%, transparent 70%), linear-gradient(160deg, #0A2F5C, #050A16); }
   @media (prefers-reduced-motion: reduce) {
-    .track { animation: none !important; } .head, .thumb, .thumb.is-dark, .deck-card, .deck { transition: none; } .tick path { animation: none; } .palette[open] { animation: none; }
+    .head, .thumb, .thumb.is-dark, .deck-card, .deck { transition: none; } .tick path { animation: none; } .palette[open] { animation: none; }
     html.reveal-on [data-reveal] { opacity: 1 !important; transform: none !important; transition: none; }
   }

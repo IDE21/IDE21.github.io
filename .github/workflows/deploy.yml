@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
   workflow_dispatch:
+  # Every day at 06:00 Riyadh time, so new Medium articles show up on their own.
+  schedule:
+    - cron: "0 3 * * *"
 
 permissions:
   contents: read

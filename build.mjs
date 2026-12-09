@@ -4,8 +4,15 @@ import { execFileSync } from "node:child_process";
 import { cpSync, mkdirSync, rmSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import vm from "node:vm";
+import { updateArticles } from "./scripts/medium.mjs";
 
 const SITE_URL = "https://enadalruqi.sa";
+// Fresh Medium articles first (set OFFLINE=1 to build from the saved copy).
+if (!process.env.OFFLINE) {
+  const box = { window: {} };
+  vm.runInNewContext(readFileSync("public/content.js", "utf8"), box);
+  await updateArticles(box.window.SITE.links.medium);
+}
 rmSync("dist", { recursive: true, force: true });
 mkdirSync("dist/en", { recursive: true });
 
@@ -20,6 +27,7 @@ cpSync("public", "dist", { recursive: true });
 // Build-time renderer: load content.js the way the browser does, then render each language.
 const sandbox = { window: {} };
 vm.runInNewContext(readFileSync("public/content.js", "utf8"), sandbox);
+vm.runInNewContext(readFileSync("public/articles.js", "utf8"), sandbox);
 const S = sandbox.window.SITE;
 globalThis.window = { SITE: S };
 await build({
@@ -53,6 +61,10 @@ const person = {
     ...S.publications.map(p => ({
       "@type": "ScholarlyArticle", headline: p.title, url: p.url,
       publisher: { "@type": "Organization", name: "IEEE" },
+      author: { "@id": SITE_URL + "/#person" },
+    })),
+    ...(S.articles || []).map(a => ({
+      "@type": "BlogPosting", headline: a.title, url: a.url, datePublished: a.date, inLanguage: a.lang,
       author: { "@id": SITE_URL + "/#person" },
     })),
   ],
@@ -95,6 +107,7 @@ const template = lang => {
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="/styles.css">
 <script src="/content.js"></script>
+<script src="/articles.js"></script>
 <script>
   // Theme: the visitor's saved choice, else the device setting.
   (function () {

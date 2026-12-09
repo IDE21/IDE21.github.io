@@ -1,8 +1,9 @@
 import React from "react";
 import { MetalShader } from "./metal.jsx";
-import { CountUp, ExperienceDeck, Palette, Plane, ScrollBackdrop, Tick, copyText, flyPlane, useGlide } from "./extras.jsx";
+import { CountUp, ExperienceDeck, Palette, ScrollBackdrop, Tick, copyText, useGlide } from "./extras.jsx";
 
 const S = window.SITE;
+const articles = S.articles || [];
 const ext = { target: "_blank", rel: "noopener" };
 
 // The "E" mark from the X account picture, without its white background.
@@ -45,20 +46,69 @@ function Section({ id, className = "", children }) {
   );
 }
 
-// Two rows of tools and interests that drift past each other.
+// Tools and interests, two quiet rows that sit still so they don't compete with the content.
 function ToolStrip({ rows }) {
   return (
-    <div className="marquee flex flex-col gap-6 lg:gap-8" dir="ltr">
+    <div className="flex flex-col gap-3 lg:gap-5">
       {rows.map((row, r) => (
-        <div key={r} className="overflow-hidden">
-          <div className={"track " + (r % 2 ? "rev" : "")} style={{ "--dur": 46 + r * 10 + "s" }}>
-            {[0, 1].map(copy => row.map((text, i) => (
-              <span key={copy + "-" + i} aria-hidden={copy === 1 || undefined} dir="auto"
-                className="shrink-0 px-5 lg:px-8 text-[19px] lg:text-[24px] font-bold whitespace-nowrap text-[var(--muted)]">{text}</span>
-            )))}
-          </div>
+        <ul key={r} className="flex flex-wrap justify-center gap-x-6 gap-y-2 lg:gap-x-10">
+          {row.map(text => <li key={text} dir="auto" className="text-[17px] lg:text-[22px] font-bold text-[var(--muted)]">{text}</li>)}
+        </ul>
+      ))}
+    </div>
+  );
+}
+
+// Accuracy of each model in the published paper, as horizontal bars from 0 to 100%.
+function AccuracyBars({ rows, label }) {
+  return (
+    <figure className="w-full h-full flex flex-col justify-center gap-3 px-6 lg:px-8 bg-[var(--soft)]" aria-label={label} dir="ltr">
+      {rows.map(([name, v], i) => (
+        <div key={name} className="grid grid-cols-[96px_1fr_52px] items-center gap-3 text-[13px]" style={{ fontFamily: "Inter, sans-serif" }}>
+          <span className="font-semibold truncate">{name}</span>
+          <span className="h-[10px] rounded-full bg-[var(--border)] overflow-hidden"><span className="block h-full rounded-full" style={{ width: v + "%", background: i === 0 ? "var(--navy)" : "var(--line)", opacity: i === 0 ? 1 : 0.55 }} /></span>
+          <span className={"text-end tabular-nums " + (i === 0 ? "font-bold" : "text-[var(--muted)]")}>{v}%</span>
         </div>
       ))}
+      <figcaption className="text-[12px] text-[var(--muted)]" style={{ fontFamily: "Inter, sans-serif" }}>ADNI · 4 stages · IEEE FICAC 2025</figcaption>
+    </figure>
+  );
+}
+
+function Showcase({ t, lang }) {
+  const name = { code: t.code, demo: t.demo, paper: t.paper, showcase: t.showcaseLink };
+  return (
+    <div className="grid grid-cols-1 gap-5 lg:grid-cols-3">
+      {S.showcase.map(p => {
+        const x = p[lang];
+        return (
+          <article key={p.repo} data-reveal className="flex flex-col rounded-[18px] border border-[var(--border)] bg-[var(--surf)] overflow-hidden">
+            <div className="aspect-[16/10] border-b border-[var(--border)] overflow-hidden">
+              {p.img
+                ? <img src={p.img} alt={x.alt} width="960" height="600" loading="lazy" decoding="async" className="w-full h-full object-cover" />
+                : <AccuracyBars rows={p.chart} label={x.alt} />}
+            </div>
+            <div className="flex flex-col gap-4 p-6 grow">
+              <span className="tag self-start">{S.categories[p.cat][lang]}</span>
+              <h3 className="text-[20px] font-bold leading-[1.45] text-balance">{x.title}</h3>
+              <p className="text-[15px] leading-[1.8] text-[var(--muted)]">{x.text}</p>
+              <dl className="grid grid-cols-2 gap-4 pt-1">
+                {x.metrics.map(([v, l]) => (
+                  <div key={v} className="flex flex-col items-start gap-1">
+                    <dt className="order-2 text-[13px] leading-[1.6] text-[var(--muted)]">{l}</dt>
+                    <dd className="order-1 text-[26px] font-bold leading-[1.2] text-[var(--navy)]" dir="ltr"><CountUp value={v} /></dd>
+                  </div>
+                ))}
+              </dl>
+              <div className="mt-auto flex flex-wrap gap-x-5 gap-y-2 pt-2 text-[15px] font-semibold text-[var(--navy)]">
+                {p.links.map(([k, href]) => (
+                  <a key={k} href={href || "https://github.com/IDE21/" + p.repo} {...ext} aria-label={name[k] + ": " + x.title} className="ix ulink">{name[k]}</a>
+                ))}
+              </div>
+            </div>
+          </article>
+        );
+      })}
     </div>
   );
 }
@@ -108,7 +158,7 @@ function Explorer({ t, lang, cats, label, count, cat, setCat }) {
       <div className="lg:hidden shrink-0 flex gap-2 overflow-x-auto no-bar p-3 border-b border-[var(--border)]">
         {cats.map(c => <FilterButton key={c} on={c === cat} onClick={() => setCat(c)} count={count(c)}>{label(c)}</FilterButton>)}
       </div>
-      <div className="flex-1 overflow-auto" tabIndex={0} role="region" aria-label={t.projectsTitle}>
+      <div className="bar flex-1 overflow-auto" tabIndex={0} role="region" aria-label={t.projectsTitle}>
         <table className="w-full border-collapse text-start text-[14px]">
           <thead className="sticky top-0 z-[1] bg-[var(--surf)] text-[13px] text-[var(--muted)]">
             <tr>
@@ -224,7 +274,9 @@ export function Portfolio({ initialLang }) {
   const half = Math.ceil(t.skills.length / 2);
   const rows = [[...t.skills.slice(0, half), ...t.interests.slice(0, 2)], [...t.skills.slice(half), ...t.interests.slice(2)]];
   const A = S.achievements.map(a => a[lang]);
-  const cvHref = "mailto:" + L.email + "?subject=" + encodeURIComponent(t.cvSubject) + "&body=" + encodeURIComponent(t.cvBody);
+  // Public copy of the CV, without the phone number.
+  const cv = { href: "/cv/Enad-Alruqi-CV.pdf", download: "Enad-Alruqi-CV.pdf", type: "application/pdf" };
+  const down = <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>;
   const [copied, setCopied] = React.useState(false);
   const copyEmail = async () => {
     if (!(await copyText(L.email))) return;
@@ -248,7 +300,9 @@ export function Portfolio({ initialLang }) {
     ...Object.entries(t.nav).map(([k, v]) => ({ href: "#" + k, title: v, find: k, kind: t.kindSection })),
     ...S.projects.map(p => ({ href: "https://github.com/IDE21/" + p.repo, title: p[lang][0], find: p.ar[0] + " " + p.en[0] + " " + p.repo + " " + p.lang + " " + S.categories[p.cat].ar + " " + S.categories[p.cat].en, kind: t.kindProject, ext: true })),
     ...S.publications.map(p => ({ href: p.url, title: p.title, find: p.venue + " IEEE ورقة بحث الزهايمر", kind: t.kindPaper, ext: true })),
+    ...articles.map(a => ({ href: a.url, title: a.title, find: a.title + " " + a.tags.join(" ") + " Medium مقال مقالات", kind: t.kindArticle, ext: true })),
   ];
+  const dateOf = d => new Intl.DateTimeFormat(lang === "ar" ? "ar-SA-u-ca-gregory-nu-latn" : "en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(d));
   const social = [["X", L.x], ["GitHub", L.github], ["LinkedIn", L.linkedin], ["Medium", L.medium], ["Telegram", L.telegram], ["ORCID", L.orcid]];
   const sun = <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>;
   const moon = <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>;
@@ -295,7 +349,7 @@ export function Portfolio({ initialLang }) {
               <div className="flex flex-wrap justify-center gap-2 lg:gap-3 pt-2">
                 <Button href="#projects">{t.ctaProjects}</Button>
                 <Button href="#contact" kind="outline">{t.ctaContact}</Button>
-                <Button href={cvHref} kind="outline" onClick={flyPlane}><Plane />{t.cvRequest}</Button>
+                <Button {...cv} kind="outline">{down}{t.cvRequest}</Button>
               </div>
             </div>
             <Explorer t={t} lang={lang} cats={cats} label={label} count={count} cat={heroCat} setCat={setHeroCat} />
@@ -378,6 +432,8 @@ export function Portfolio({ initialLang }) {
         {/* Projects: a wall of cards */}
         <Section id="projects">
           <Heading title={t.projectsTitle} sub={t.projectsText} />
+          <Showcase t={t} lang={lang} />
+          <h3 className="pt-4 lg:pt-6 text-[22px] lg:text-[26px] font-bold">{t.allProjects}</h3>
           <div className="flex gap-2 overflow-x-auto no-bar -mx-5 px-5 lg:mx-0 lg:px-0 lg:flex-wrap">
             {cats.map(c => <FilterButton key={c} on={c === cat} onClick={() => pickCat(c)} count={count(c)}>{label(c)}</FilterButton>)}
           </div>
@@ -399,6 +455,32 @@ export function Portfolio({ initialLang }) {
           </div>
         </Section>
 
+        {articles.length > 0 && (
+          <Section id="articles">
+            <Heading title={t.articlesTitle} sub={t.articlesText} />
+            <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-5">
+              {articles.map(a => (
+                <a key={a.url} href={a.url} {...ext} data-reveal className="ix lift group flex flex-col gap-4 p-6 lg:p-8 rounded-[18px] border border-[var(--border)] bg-[var(--surf)]">
+                  <span className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px] text-[var(--muted)]">
+                    <time dateTime={a.date}>{dateOf(a.date)}</time>
+                    <span aria-hidden="true" className="w-[4px] h-[4px] rounded-full bg-[var(--border)]" />
+                    <span>{t.minRead(a.minutes)}</span>
+                  </span>
+                  <span lang={a.lang} dir={a.lang === "ar" ? "rtl" : "ltr"} className="flex flex-col gap-3 text-start" style={a.lang === "en" ? { fontFamily: "Inter, sans-serif" } : undefined}>
+                    <span className="text-[20px] lg:text-[24px] font-bold leading-[1.4] text-balance">{a.title}</span>
+                    <span className="text-[15px] leading-[1.8] text-[var(--muted)]">{a.excerpt}</span>
+                  </span>
+                  <span className="mt-auto inline-flex items-center gap-2 text-[15px] font-semibold text-[var(--navy)]">
+                    <span className="ulink">{t.readArticle}</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="rtl:-scale-x-100 transition-transform group-hover:translate-x-[3px] rtl:group-hover:-translate-x-[3px]"><path d="M7 17 17 7M8 7h9v9"/></svg>
+                  </span>
+                </a>
+              ))}
+            </div>
+            <a href={L.medium} {...ext} className="ix ulink self-start text-[15px] font-semibold text-[var(--navy)]">{t.allArticles}</a>
+          </Section>
+        )}
+
         {/* Contact */}
         <section id="contact" className="px-3 lg:px-5 pt-8 pb-5">
           <div className="contact relative overflow-hidden max-w-[1400px] mx-auto px-5 py-16 lg:py-28 rounded-[24px] lg:rounded-[32px] text-white">
@@ -407,7 +489,7 @@ export function Portfolio({ initialLang }) {
               <p className="text-[17px] lg:text-[19px] leading-[1.8] text-[#C9D6E8] max-w-[520px]">{t.contactText}</p>
               <a href={"mailto:" + L.email} aria-label={t.emailLabel} className="ix ulink text-[20px] sm:text-[26px] font-bold" dir="ltr">{L.email}</a>
               <div className="flex flex-wrap justify-center gap-3 pt-2">
-                <Button href={cvHref} kind="light" onClick={flyPlane}><Plane />{t.cvRequest}</Button>
+                <Button {...cv} kind="light">{down}{t.cvRequest}</Button>
                 <button type="button" onClick={copyEmail} aria-live="polite" className="ix btn inline-flex items-center gap-2 min-h-[44px] px-5 rounded-[12px] border border-white/30 text-[15px] font-semibold cursor-pointer hover:bg-white/10 hover:border-white">{copied ? <>{t.copied}<Tick /></> : t.copyEmail}</button>
               </div>
               <p className="text-[14px] text-[#C9D6E8]">{t.cvNote}</p>

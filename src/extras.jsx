@@ -15,9 +15,11 @@ export async function copyText(text) {
 export function CountUp({ value }) {
   const ref = React.useRef(null);
   React.useEffect(() => {
-    const m = /^([\d.]+)(.*)$/.exec(value), el = ref.current;
+    // Optional sign, digits (commas allowed), then any suffix such as % or K+.
+    const m = /^([+-]?)([\d,.]+)(.*)$/.exec(value), el = ref.current;
     if (!m || !("IntersectionObserver" in window) || calm()) return;
-    const end = +m[1], dec = (m[1].split(".")[1] || "").length;
+    const digits = m[2].replace(/,/g, ""), end = +digits, dec = (digits.split(".")[1] || "").length;
+    const fmt = n => m[1] + (m[2].includes(",") ? Math.round(n).toLocaleString("en-US") : n.toFixed(dec)) + m[3];
     let raf;
     const io = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return;
@@ -25,7 +27,7 @@ export function CountUp({ value }) {
       const t0 = performance.now();
       const step = now => {
         const p = Math.min(1, (now - t0) / 1100);
-        el.textContent = p === 1 ? value : (end * (1 - Math.pow(1 - p, 3))).toFixed(dec) + m[2];
+        el.textContent = p === 1 ? value : fmt(end * (1 - Math.pow(1 - p, 3)));
         if (p < 1) raf = requestAnimationFrame(step);
       };
       raf = requestAnimationFrame(step);
@@ -252,6 +254,8 @@ export function ExperienceDeck({ t, lang, items }) {
       });
     }
   };
+  // Jump straight to any role from the list of titles.
+  const jump = i => { if (i !== at) go(i - at); };
   const down = e => {
     if (e.button !== 0 || e.target.closest("button,a")) return;
     drag.current = { x: e.clientX, y: e.clientY, dx: 0, moved: false };
@@ -296,6 +300,18 @@ export function ExperienceDeck({ t, lang, items }) {
   return (
     <div className="flex flex-col gap-6" role="region" aria-roledescription={lang === "ar" ? "بطاقات" : "carousel"} aria-label={t.experienceTitle}
       onKeyDown={e => { const s = { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1 }[e.key]; if (s) { e.preventDefault(); go(s); } }}>
+      <ol aria-label={t.expAll} className="flex gap-2 overflow-x-auto no-bar -mx-5 px-5 pb-1 lg:mx-0 lg:px-0 lg:grid lg:grid-cols-4 lg:overflow-visible">
+        {items.map((x, i) => (
+          <li key={i} className="shrink-0 lg:min-w-0">
+            <button type="button" onClick={() => jump(i)} aria-current={i === at ? "true" : undefined}
+              className={"ix flex flex-col items-start gap-[2px] lg:w-full lg:h-full min-h-[44px] px-3 py-2 rounded-[10px] border text-start cursor-pointer transition-colors " +
+                (i === at ? "border-[var(--navy)] bg-[var(--soft)]" : "border-[var(--border)] bg-[var(--surf)] hover:border-[var(--navy)]")}>
+              <span className="text-[14px] font-semibold leading-[1.4] whitespace-nowrap lg:whitespace-normal">{x[lang][0]}</span>
+              <span className="text-[12px] leading-[1.4] text-[var(--muted)] whitespace-nowrap lg:whitespace-normal" dir="auto">{orgOf(x)}</span>
+            </button>
+          </li>
+        ))}
+      </ol>
       <div ref={deck} className="deck grid items-start pt-[52px]">
         {items.map((x, i) => {
           const k = (i - at + n) % n, front = k === 0, shown = k < 3;
