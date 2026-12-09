@@ -17,7 +17,7 @@ export function CountUp({ value }) {
   React.useEffect(() => {
     // Optional sign, digits (commas allowed), then any suffix such as % or K+.
     const m = /^([+-]?)([\d,.]+)(.*)$/.exec(value), el = ref.current;
-    if (!m || !("IntersectionObserver" in window) || calm()) return;
+    if (!m || !("IntersectionObserver" in window)) return;
     const digits = m[2].replace(/,/g, ""), end = +digits, dec = (digits.split(".")[1] || "").length;
     const fmt = n => m[1] + (m[2].includes(",") ? Math.round(n).toLocaleString("en-US") : n.toFixed(dec)) + m[3];
     let raf;

@@ -51,7 +51,7 @@ function ToolStrip({ rows }) {
   return (
     <div className="flex flex-col gap-3 lg:gap-5">
       {rows.map((row, r) => (
-        <ul key={r} className="flex flex-wrap justify-center gap-x-6 gap-y-2 lg:gap-x-10">
+        <ul key={r} data-reveal className="flex flex-wrap justify-center gap-x-6 gap-y-2 lg:gap-x-10">
           {row.map(text => <li key={text} dir="auto" className="text-[17px] lg:text-[22px] font-bold text-[var(--muted)]">{text}</li>)}
         </ul>
       ))}
@@ -306,29 +306,29 @@ export function Portfolio({ initialLang }) {
   const social = [["X", L.x], ["GitHub", L.github], ["LinkedIn", L.linkedin], ["Medium", L.medium], ["Telegram", L.telegram], ["ORCID", L.orcid]];
   const sun = <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>;
   const moon = <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>;
-  const seg = on => "ix relative w-[34px] h-[34px] inline-flex items-center justify-center rounded-[9px] cursor-pointer transition-colors " + (on ? "text-[var(--navy)]" : "text-[var(--muted)] hover:text-[var(--text)]");
+  const seg = on => "ix hs relative inline-flex items-center justify-center cursor-pointer " + (on ? "text-[var(--navy)]" : "text-[var(--muted)] hover:text-[var(--text)]");
 
   return (
     <div id="top" className="relative w-full min-h-dvh overflow-x-clip bg-[var(--bg)]">
       <ScrollBackdrop />
       <header className="fixed top-0 inset-x-0 z-30 px-3 pt-3">
         <div className={"head mx-auto flex items-center justify-between gap-3 rounded-[16px] border ps-4 pe-2 py-2 " + (scrolled ? "is-floating max-w-[1040px]" : "max-w-[1220px]")}>
-          <a href="#top" className="ix inline-flex items-center gap-[10px] rounded-[8px] font-bold text-[16px]"><span className="inline-flex text-[var(--navy)]"><Logo size={22} /></span>{t.name}</a>
+          <a href="#top" className="ix brand inline-flex items-center gap-[10px] rounded-[8px] font-bold text-[16px] whitespace-nowrap"><span className="brand-mark inline-flex text-[var(--navy)]"><Logo size={22} /></span>{t.name}</a>
           <nav className="hidden lg:flex gap-6 text-[15px] font-medium text-[var(--muted)]">
             {Object.entries(t.nav).map(([k, v]) => <a key={k} href={"#" + k} aria-current={here === k ? "location" : undefined} className="ix spy hover:text-[var(--text)]">{v}</a>)}
           </nav>
-          <div className="flex items-center gap-2">
+          <div className="tools flex items-center">
             <button type="button" onClick={() => setFinding(true)} aria-label={t.search} aria-keyshortcuts="Meta+K Control+K" title={t.search + " (⌘K / Ctrl+K)"}
-              className="ix w-[40px] h-[40px] shrink-0 inline-flex items-center justify-center rounded-[12px] border border-[var(--border)] bg-[var(--surf)] cursor-pointer hover:border-[var(--navy)]">
+              className="ix hb shrink-0 inline-flex items-center justify-center border border-[var(--border)] bg-[var(--surf)] cursor-pointer hover:border-[var(--navy)]">
               <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
             </button>
-            <div role="group" aria-label={t.themeLabel} className="relative flex gap-[2px] p-[2px] rounded-[12px] border border-[var(--border)] bg-[var(--surf)]">
+            <div role="group" aria-label={t.themeLabel} className="relative shrink-0 flex gap-[2px] p-[2px] rounded-[12px] border border-[var(--border)] bg-[var(--surf)]">
               <span aria-hidden="true" className={"thumb " + (dark ? "is-dark" : "")} />
               <button type="button" onClick={() => pickTheme(false)} aria-pressed={!dark} aria-label={t.lightMode} className={seg(!dark)}>{sun}</button>
               <button type="button" onClick={() => pickTheme(true)} aria-pressed={dark} aria-label={t.darkMode} className={seg(dark)}>{moon}</button>
             </div>
             <button type="button" onClick={() => setLang(lang === "ar" ? "en" : "ar")} aria-label={lang === "ar" ? "English" : "العربية"}
-              className="ix w-[40px] h-[40px] rounded-[12px] border border-[var(--border)] bg-[var(--surf)] text-[14px] font-bold cursor-pointer hover:border-[var(--navy)]">{t.other}</button>
+              className="ix hb shrink-0 border border-[var(--border)] bg-[var(--surf)] text-[14px] font-bold cursor-pointer hover:border-[var(--navy)]">{t.other}</button>
             <span className="hidden sm:inline-flex"><Button href="#contact">{t.ctaContact}</Button></span>
           </div>
         </div>
@@ -439,7 +439,7 @@ export function Portfolio({ initialLang }) {
           </div>
           <div ref={wall} className="wall">
             {shown.map(p => (
-              <article key={p.repo} data-card={p.repo} className="lift flex flex-col gap-3 p-5 lg:p-6 rounded-[18px] border border-[var(--border)] bg-[var(--surf)]">
+              <article key={p.repo} data-card={p.repo} data-reveal className="lift flex flex-col gap-3 p-5 lg:p-6 rounded-[18px] border border-[var(--border)] bg-[var(--surf)]">
                 <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-[var(--muted)]">
                   <span className="flex flex-wrap gap-2">{p.featured && <span className="tag tag-strong">{t.featured}</span>}<span className="tag">{S.categories[p.cat][lang]}</span></span>
                   <span dir="ltr">{p.lang}</span>
@@ -483,7 +483,7 @@ export function Portfolio({ initialLang }) {
 
         {/* Contact */}
         <section id="contact" className="px-3 lg:px-5 pt-8 pb-5">
-          <div className="contact relative overflow-hidden max-w-[1400px] mx-auto px-5 py-16 lg:py-28 rounded-[24px] lg:rounded-[32px] text-white">
+          <div data-reveal className="contact relative overflow-hidden max-w-[1400px] mx-auto px-5 py-16 lg:py-28 rounded-[24px] lg:rounded-[32px] text-white">
             <div className="relative flex flex-col items-center text-center gap-5">
               <h2 className="text-[46px] lg:text-[80px] font-bold leading-[1.25] tracking-[-0.03em]">{t.contactTitle}</h2>
               <p className="text-[17px] lg:text-[19px] leading-[1.8] text-[#C9D6E8] max-w-[520px]">{t.contactText}</p>
