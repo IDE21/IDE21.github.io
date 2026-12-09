@@ -254,6 +254,8 @@ export function Portfolio({ initialLang }) {
   return (
     <div id="top" className="relative w-full min-h-dvh overflow-x-clip bg-[var(--bg)]">
       <ScrollBackdrop />
+      {/* For keyboard and screen reader users: jump past the header straight to the content. */}
+      <a href="#main" className="skip">{t.skip}</a>
       <header className="fixed top-0 inset-x-0 z-30 px-3 pt-3">
         <div className={"head mx-auto flex items-center justify-between gap-3 rounded-[16px] border ps-4 pe-2 py-2 " + (scrolled ? "is-floating max-w-[740px]" : "max-w-[1220px]")}>
           <a href="#top" className="ix brand inline-flex items-center gap-[10px] rounded-[8px] font-bold text-[16px] whitespace-nowrap"><span className="brand-mark inline-flex text-[var(--navy)]"><Logo size={22} /></span><span className="fold brand-name" aria-hidden={scrolled || undefined}>{t.name}</span></a>
@@ -278,7 +280,7 @@ export function Portfolio({ initialLang }) {
       </header>
       <Palette t={t} items={findable} open={finding} onClose={() => setFinding(false)} />
 
-      <main className="relative z-[1]">
+      <main id="main" tabIndex={-1} className="relative z-[1] outline-none">
         {/* Hero: centred introduction, then the top three projects over the metal light. */}
         <section className="relative px-5 pt-[118px] lg:pt-[168px] pb-14 lg:pb-20">
           <div aria-hidden="true" className="hero-scene absolute inset-x-0 bottom-0"><MetalShader className="absolute inset-0 w-full h-full" /></div>

@@ -51,6 +51,10 @@
   .bar::-webkit-scrollbar { width: 8px; height: 8px; }
   .bar::-webkit-scrollbar-track { background: var(--soft); border-radius: 8px; }
   .bar::-webkit-scrollbar-thumb { background: var(--navy); border-radius: 8px; border: 2px solid var(--soft); }
+  /* Skip link: hidden until it gets keyboard focus, then it appears at the top of the screen. */
+  .skip { position: fixed; top: 12px; inset-inline-start: 12px; z-index: 50; padding: 10px 16px; border-radius: 10px;
+    background: var(--btn); color: #fff; font-weight: 600; font-size: 15px; translate: 0 -150%; transition: translate .2s ease; }
+  .skip:focus-visible { translate: none; outline: 2px solid var(--line); outline-offset: 2px; }
   /* Header: part of the page at the top, a floating bar after scrolling. */
   /* Once the page moves, the bar draws in: it gets narrower, its buttons shrink and sit closer together. */
   .head { --hb: 40px; --hs: 34px; --hg: 8px; --hi: 1; --ease: cubic-bezier(.2,.7,.2,1);
@@ -119,7 +123,7 @@
   .lift { transition: border-color .2s; } .lift:hover { border-color: var(--line); }
   .contact { background: radial-gradient(ellipse 70% 80% at 50% 115%, #2F6FB0 0%, transparent 70%), linear-gradient(160deg, #0A2F5C, #050A16); }
   @media (prefers-reduced-motion: reduce) {
-    .head, .thumb, .thumb.is-dark, .deck-card, .deck { transition: none; } .tick path { animation: none; } .palette[open] { animation: none; }
+    .skip, .head, .thumb, .thumb.is-dark, .deck-card, .deck { transition: none; } .tick path { animation: none; } .palette[open] { animation: none; }
     /* Reduced motion: a plain fade, with no movement. */
     html.reveal-on [data-reveal] { translate: none !important; scale: none !important; transition: opacity .6s ease; }
   }
