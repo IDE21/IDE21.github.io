@@ -203,16 +203,18 @@ window.SITE = {
   },
   // The three projects shown first, with measured results from each repository (or the published paper).
   showcase: [
-    { repo: "Bayan-Project", cat: "finance", img: "/projects/bayan.webp",
+    { repo: "Bayan-Project", cat: "finance",
+      // Locked test, large drops (over 20%): XGBoost against persistence, from the project README.
+      chart: { rows: [["XGBoost", 0.762], ["Persistence", 0.715]], caption: ["AUC · drops over 20% · locked test, 483 cases", "Gap +0.047 · 95% CI +0.005 to +0.085"] },
       links: [["code"], ["showcase", "https://enadalruqi.sa/Bayan-Project/reports/showcase.html"]],
       ar: { title: "بيان: قراءة القوائم المالية السعودية وتوقّع الأرباح", text: "يقرأ تقارير الشركات المدرجة من ملفات PDF أغلبها صور ممسوحة، ويتوقّع اتجاه صافي الربح في الربع القادم، ويشرح كل توقّع بأرقام التقرير.",
-        alt: "صفحة عرض مشروع بيان وأبرز نتائجه",
+        alt: "مقارنة AUC بين نموذج XGBoost وخط الثبات في توقّع التراجع الكبير على الاختبار المقفل",
         metrics: [["2,159", "تقريرًا قرأها آليًا، من 114 شركة"], ["+0.047", "تفوّق على خط الثبات (AUC) في توقّع التراجع الكبير على اختبار مقفل، فرق صغير يحتاج تأكيدًا"]] },
       en: { title: "Bayan: reading Saudi financial statements to forecast earnings", text: "Reads listed companies' reports from PDFs, mostly scanned images, forecasts next-quarter net income direction, and explains each forecast with the report's own figures.",
-        alt: "Bayan's showcase page with its main results",
+        alt: "AUC of the XGBoost model against persistence for large drops on the locked test",
         metrics: [["2,159", "reports read automatically, from 114 companies"], ["+0.047", "AUC over persistence for large drops on a locked test; small, still to be confirmed"]] } },
     { repo: "Alzheimers-app", cat: "health",
-      chart: [["CNN+KNN", 99.14], ["CNN", 98.12], ["AdaBoost", 97.34], ["Random Forest", 91.33]],
+      chart: { rows: [["CNN+KNN", 99.14], ["CNN", 98.12], ["AdaBoost", 97.34], ["Random Forest", 91.33]], unit: "%", caption: ["ADNI · 4 stages · IEEE FICAC 2025"] },
       links: [["code"], ["demo", "https://alzheimers-app-vopgtrhcfvujkamwck95u4.streamlit.app/"], ["paper", "https://doi.org/10.1109/FICAC65757.2025.11341770"]],
       ar: { title: "الكشف المبكر عن الزهايمر بالذكاء الاصطناعي القابل للتفسير", text: "بحث الماجستير: نماذج تصنّف صور الرنين المغناطيسي إلى أربع مراحل، مع شرح بطريقة Grad-CAM و SHAP و LIME، وتطبيق تجريبي بنموذج ResNet18 تجرّبه بنفسك.",
         alt: "دقة النماذج على بيانات ADNI كما في ورقة IEEE FICAC 2025",

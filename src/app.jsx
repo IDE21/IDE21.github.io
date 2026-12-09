@@ -60,17 +60,19 @@ function ToolStrip({ rows }) {
 }
 
 // Accuracy of each model in the published paper, as horizontal bars from 0 to 100%.
-function AccuracyBars({ rows, label }) {
+// A small bar chart of a card's headline result. Values are either percentages (unit "%") or scores from 0 to 1.
+function AccuracyBars({ rows, unit, caption, label }) {
+  const pct = unit === "%";
   return (
     <figure className="w-full h-full flex flex-col justify-center gap-3 px-6 lg:px-8 bg-[var(--soft)]" aria-label={label} dir="ltr">
       {rows.map(([name, v], i) => (
         <div key={name} className="grid grid-cols-[96px_1fr_52px] items-center gap-3 text-[13px]" style={{ fontFamily: "Inter, sans-serif" }}>
           <span className="font-semibold truncate">{name}</span>
-          <span className="h-[10px] rounded-full bg-[var(--border)] overflow-hidden"><span className="block h-full rounded-full" style={{ width: v + "%", background: i === 0 ? "var(--navy)" : "var(--line)", opacity: i === 0 ? 1 : 0.55 }} /></span>
-          <span className={"text-end tabular-nums " + (i === 0 ? "font-bold" : "text-[var(--muted)]")}>{v}%</span>
+          <span className="h-[10px] rounded-full bg-[var(--border)] overflow-hidden"><span className="block h-full rounded-full" style={{ width: (pct ? v : v * 100) + "%", background: i === 0 ? "var(--navy)" : "var(--line)", opacity: i === 0 ? 1 : 0.55 }} /></span>
+          <span className={"text-end tabular-nums " + (i === 0 ? "font-bold" : "text-[var(--muted)]")}>{pct ? v + "%" : v.toFixed(3)}</span>
         </div>
       ))}
-      <figcaption className="text-[12px] text-[var(--muted)]" style={{ fontFamily: "Inter, sans-serif" }}>ADNI · 4 stages · IEEE FICAC 2025</figcaption>
+      <figcaption className="flex flex-col gap-1 text-[12px] text-[var(--muted)]" style={{ fontFamily: "Inter, sans-serif" }}>{caption.map(c => <span key={c}>{c}</span>)}</figcaption>
     </figure>
   );
 }
@@ -86,7 +88,7 @@ function Showcase({ t, lang }) {
             <div className="aspect-[16/10] border-b border-[var(--border)] overflow-hidden">
               {p.img
                 ? <img src={p.img} alt={x.alt} width="960" height="600" loading="lazy" decoding="async" className="w-full h-full object-cover" />
-                : <AccuracyBars rows={p.chart} label={x.alt} />}
+                : <AccuracyBars {...p.chart} label={x.alt} />}
             </div>
             <div className="flex flex-col gap-4 p-6 grow">
               <span className="tag self-start">{S.categories[p.cat][lang]}</span>
