@@ -64,14 +64,20 @@
   .head .hb svg, .head .hs svg, .head .brand-mark { scale: var(--hi); transition: scale .5s var(--ease); }
   .head .tools { gap: var(--hg); transition: gap .5s var(--ease); }
   .head .brand { transition: font-size .5s var(--ease), gap .5s var(--ease); }
-  .head.is-floating .brand { font-size: 15px; gap: 7px; }
+  .head.is-floating .brand { font-size: 15px; gap: 0; }
+  /* The name and the contact button fold away, leaving the mark and the controls. */
+  .head .fold { display: inline-block; overflow: hidden; white-space: nowrap; max-width: 260px; opacity: 1;
+    transition: max-width .5s var(--ease), opacity .25s ease .1s, margin .5s var(--ease); }
+  .head .fold.cta { display: none; }
+  @media (min-width: 640px) { .head .fold.cta { display: inline-flex; } }
+  .head.is-floating .fold { max-width: 0; opacity: 0; transition: max-width .5s var(--ease), opacity .2s ease, margin .5s var(--ease); }
+  .head.is-floating .fold.cta { margin-inline-start: calc(var(--hg) * -1); }
   .head nav { transition: gap .5s var(--ease); }
   .head.is-floating nav { gap: 20px; }
   .head .btn { transition: min-height .5s var(--ease), padding .5s var(--ease), font-size .5s var(--ease), background-color .2s; }
   .head.is-floating .btn { min-height: 34px; padding-inline: 14px; font-size: 14px; border-radius: 10px; }
-  /* On phones and tablets the floating bar also pulls in from the screen edges. */
-  @media (max-width: 639px) { .head { max-width: 100%; } .head.is-floating { max-width: 330px; } }
-  @media (min-width: 640px) and (max-width: 1023px) { .head { max-width: 100%; } .head.is-floating { max-width: 560px; } }
+  /* On phones and tablets the floating bar shrinks to a small island: the mark and the four controls. */
+  @media (max-width: 1023px) { .head { max-width: 100%; } .head.is-floating { max-width: 206px; } }
   /* Theme switch: the leading edge moves first, so the marker stretches on its way. */
   .thumb { position: absolute; top: 2px; bottom: 2px; inset-inline: 2px calc(var(--hs) + 4px); border-radius: calc(var(--hs) * .27); background: var(--soft); transition: inset-inline-start .2s ease-out, inset-inline-end .28s ease-out .1s; }
   .thumb.is-dark { inset-inline: calc(var(--hs) + 4px) 2px; transition: inset-inline-end .2s ease-out, inset-inline-start .28s ease-out .1s; }

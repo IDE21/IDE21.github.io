@@ -113,19 +113,6 @@ function Showcase({ t, lang }) {
   );
 }
 
-// A window frame with the E mark and a title.
-function Frame({ title, side, children, className = "" }) {
-  return (
-    <div className={"window flex overflow-hidden rounded-[16px] lg:rounded-[20px] border border-[var(--border)] bg-[var(--surf)] text-[var(--text)] " + className}>
-      {side}
-      <div className="flex-1 min-w-0 flex flex-col">
-        <div className="shrink-0 flex items-center min-h-[54px] px-5 border-b border-[var(--border)] text-[15px] font-semibold">{title}</div>
-        {children}
-      </div>
-    </div>
-  );
-}
-
 function FilterButton({ on, onClick, children, count }) {
   return (
     <button type="button" onClick={onClick} aria-pressed={on}
@@ -133,51 +120,6 @@ function FilterButton({ on, onClick, children, count }) {
         (on ? "bg-[var(--btn)] text-white" : "bg-[var(--surf)] border border-[var(--border)] text-[var(--muted)] hover:text-[var(--text)] hover:border-[var(--navy)]")}>
       {children}<span className="opacity-70" dir="ltr">{count}</span>
     </button>
-  );
-}
-
-// The hero window: every project in one table, filtered by field.
-function Explorer({ t, lang, cats, label, count, cat, setCat }) {
-  const list = S.projects.filter(p => cat === "all" || p.cat === cat).sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
-  const side = (
-    <div className="hidden lg:flex w-[262px] shrink-0 flex-col border-e border-[var(--border)] bg-[var(--bg)]">
-      <div className="flex items-center gap-3 min-h-[54px] px-5 border-b border-[var(--border)] font-bold text-[15px]"><span className="text-[var(--navy)] inline-flex"><Logo size={18} /></span>{t.name}</div>
-      <div className="flex flex-col gap-1 p-3">
-        {cats.map(c => (
-          <button key={c} type="button" onClick={() => setCat(c)} aria-pressed={c === cat}
-            className={"ix flex items-center justify-between gap-3 min-h-[42px] px-3 rounded-[10px] text-[14px] font-medium text-start cursor-pointer transition-colors " +
-              (c === cat ? "bg-[var(--soft)] text-[var(--navy)] font-semibold" : "text-[var(--muted)] hover:bg-[var(--soft)]")}>
-            {label(c)}<span className="text-[13px] opacity-70" dir="ltr">{count(c)}</span>
-          </button>
-        ))}
-      </div>
-    </div>
-  );
-  return (
-    <Frame title={t.projectsTitle} side={side} className="h-[470px] lg:h-[590px]">
-      <div className="lg:hidden shrink-0 flex gap-2 overflow-x-auto no-bar p-3 border-b border-[var(--border)]">
-        {cats.map(c => <FilterButton key={c} on={c === cat} onClick={() => setCat(c)} count={count(c)}>{label(c)}</FilterButton>)}
-      </div>
-      <div className="bar flex-1 overflow-auto" tabIndex={0} role="region" aria-label={t.projectsTitle}>
-        <table className="w-full border-collapse text-start text-[14px]">
-          <thead className="sticky top-0 z-[1] bg-[var(--surf)] text-[13px] text-[var(--muted)]">
-            <tr>
-              <th className="th">{t.colProject}</th><th className="th">{t.colField}</th>
-              <th className="th hidden sm:table-cell">{t.colTool}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {list.map(p => (
-              <tr key={p.repo} className="hover:bg-[var(--soft)] transition-colors">
-                <td className="td font-semibold"><a className="ix ulink" href={"https://github.com/IDE21/" + p.repo} {...ext}>{p[lang][0]}</a></td>
-                <td className="td"><span className="tag">{S.categories[p.cat][lang]}</span></td>
-                <td className="td hidden sm:table-cell text-[var(--muted)]"><span dir="ltr">{p.lang}</span></td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-    </Frame>
   );
 }
 
@@ -209,7 +151,6 @@ export function Portfolio({ initialLang }) {
   const [dark, setDark] = React.useState(() => typeof document !== "undefined" && document.documentElement.classList.contains("dark"));
   const [here, setHere] = React.useState("");
   const [scrolled, setScrolled] = React.useState(false);
-  const [heroCat, setHeroCat] = React.useState("all");
   React.useEffect(() => { document.documentElement.classList.toggle("dark", dark); }, [dark]);
   React.useEffect(() => {
     // Follow the device setting until the visitor picks a mode.
@@ -312,8 +253,8 @@ export function Portfolio({ initialLang }) {
     <div id="top" className="relative w-full min-h-dvh overflow-x-clip bg-[var(--bg)]">
       <ScrollBackdrop />
       <header className="fixed top-0 inset-x-0 z-30 px-3 pt-3">
-        <div className={"head mx-auto flex items-center justify-between gap-3 rounded-[16px] border ps-4 pe-2 py-2 " + (scrolled ? "is-floating max-w-[1040px]" : "max-w-[1220px]")}>
-          <a href="#top" className="ix brand inline-flex items-center gap-[10px] rounded-[8px] font-bold text-[16px] whitespace-nowrap"><span className="brand-mark inline-flex text-[var(--navy)]"><Logo size={22} /></span>{t.name}</a>
+        <div className={"head mx-auto flex items-center justify-between gap-3 rounded-[16px] border ps-4 pe-2 py-2 " + (scrolled ? "is-floating max-w-[740px]" : "max-w-[1220px]")}>
+          <a href="#top" className="ix brand inline-flex items-center gap-[10px] rounded-[8px] font-bold text-[16px] whitespace-nowrap"><span className="brand-mark inline-flex text-[var(--navy)]"><Logo size={22} /></span><span className="fold brand-name" aria-hidden={scrolled || undefined}>{t.name}</span></a>
           <nav className="hidden lg:flex gap-6 text-[15px] font-medium text-[var(--muted)]">
             {Object.entries(t.nav).map(([k, v]) => <a key={k} href={"#" + k} aria-current={here === k ? "location" : undefined} className="ix spy hover:text-[var(--text)]">{v}</a>)}
           </nav>
@@ -329,14 +270,14 @@ export function Portfolio({ initialLang }) {
             </div>
             <button type="button" onClick={() => setLang(lang === "ar" ? "en" : "ar")} aria-label={lang === "ar" ? "English" : "العربية"}
               className="ix hb shrink-0 border border-[var(--border)] bg-[var(--surf)] text-[14px] font-bold cursor-pointer hover:border-[var(--navy)]">{t.other}</button>
-            <span className="hidden sm:inline-flex"><Button href="#contact">{t.ctaContact}</Button></span>
+            <span className="fold cta hidden sm:inline-flex"><Button href="#contact" tabIndex={scrolled ? -1 : undefined} aria-hidden={scrolled || undefined}>{t.ctaContact}</Button></span>
           </div>
         </div>
       </header>
       <Palette t={t} items={findable} open={finding} onClose={() => setFinding(false)} />
 
       <main className="relative z-[1]">
-        {/* Hero: centred introduction, then the project window over the metal light. */}
+        {/* Hero: centred introduction, then the top three projects over the metal light. */}
         <section className="relative px-5 pt-[118px] lg:pt-[168px] pb-14 lg:pb-20">
           <div aria-hidden="true" className="hero-scene absolute inset-x-0 bottom-0"><MetalShader className="absolute inset-0 w-full h-full" /></div>
           <div aria-hidden="true" className="guides absolute inset-y-0 hidden lg:block" />
@@ -352,7 +293,14 @@ export function Portfolio({ initialLang }) {
                 <Button {...cv} kind="outline">{down}{t.cvRequest}</Button>
               </div>
             </div>
-            <Explorer t={t} lang={lang} cats={cats} label={label} count={count} cat={heroCat} setCat={setHeroCat} />
+            {/* The three strongest projects come first, right under the introduction. */}
+            <div className="flex flex-col gap-5">
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <h2 className="text-[24px] lg:text-[30px] font-bold">{t.topProjects}</h2>
+                <a href="#projects" className="ix ulink text-[15px] font-semibold text-[var(--navy)]">{t.allProjects} <span dir="ltr">({S.projects.length})</span></a>
+              </div>
+              <Showcase t={t} lang={lang} />
+            </div>
           </div>
         </section>
 
@@ -432,8 +380,6 @@ export function Portfolio({ initialLang }) {
         {/* Projects: a wall of cards */}
         <Section id="projects">
           <Heading title={t.projectsTitle} sub={t.projectsText} />
-          <Showcase t={t} lang={lang} />
-          <h3 className="pt-4 lg:pt-6 text-[22px] lg:text-[26px] font-bold">{t.allProjects}</h3>
           <div className="flex gap-2 overflow-x-auto no-bar -mx-5 px-5 lg:mx-0 lg:px-0 lg:flex-wrap">
             {cats.map(c => <FilterButton key={c} on={c === cat} onClick={() => pickCat(c)} count={count(c)}>{label(c)}</FilterButton>)}
           </div>
