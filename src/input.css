@@ -93,8 +93,14 @@
   .palette::backdrop { background: rgba(5,10,22,.5); }
   .palette[open] { animation: palette .18s ease-out; }
   @keyframes palette { from { opacity: 0; transform: translateY(-8px); } }
-  /* Page background: moves with the reader (see ScrollBackdrop). */
-  .backdrop { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+  /* Experience timeline: a thin line on the reading start, a dot per role; the newest role has a filled dot. */
+  .timeline { position: relative; }
+  .tl-item::before { content: ""; position: absolute; inset-inline-start: 7px; top: 12px; bottom: -4px; width: 2px; background: var(--border); }
+  .tl-item:last-child::before { display: none; }
+  .tl-dot { position: absolute; inset-inline-start: 0; top: 4px; width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--line); background: var(--bg); }
+  .tl-dot.is-now { background: var(--line); box-shadow: 0 0 0 5px var(--soft); }
+  .tl-more summary { list-style: none; } .tl-more summary::-webkit-details-marker { display: none; }
+  .tl-more .chev { transition: rotate .2s; } .tl-more[open] .chev { rotate: 180deg; }
   .deck { clip-path: inset(-80px -100vw 0 -100vw); transition: height .38s cubic-bezier(.2,.7,.2,1); }
   .deck-card { transform-origin: 50% 0; transition: transform .38s cubic-bezier(.2,.7,.2,1), opacity .3s, background-color .3s; }
   .task { position: relative; padding-inline-start: 18px; }

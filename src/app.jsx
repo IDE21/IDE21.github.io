@@ -1,6 +1,7 @@
 import React from "react";
 import { MetalShader } from "./metal.jsx";
-import { CountUp, ExperienceDeck, Palette, ScrollBackdrop, Tick, copyText, useGlide } from "./extras.jsx";
+import { CountUp, Palette, Tick, copyText, useGlide } from "./extras.jsx";
+import { TOOLS, ToolLogo } from "./logos.jsx";
 
 const S = window.SITE;
 const articles = S.articles || [];
@@ -28,10 +29,10 @@ function Button({ href, kind = "solid", children, ...rest }) {
   );
 }
 
-// Section heading: title on the reading start, supporting text beside it.
+// Section heading: title, with its supporting line right under it.
 function Heading({ title, sub }) {
   return (
-    <div data-reveal className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-12 lg:items-end">
+    <div data-reveal className="flex flex-col gap-3">
       <h2 className="text-[34px] lg:text-[48px] font-bold leading-[1.25] lg:leading-[1.2] tracking-[-0.02em] text-balance">{title}</h2>
       {sub && <p className="text-[16px] lg:text-[17px] leading-[1.8] text-[var(--muted)] max-w-[520px]">{sub}</p>}
     </div>
@@ -46,16 +47,46 @@ function Section({ id, className = "", children }) {
   );
 }
 
-// Tools and interests, two quiet rows that sit still so they don't compete with the content.
-function ToolStrip({ rows }) {
+// "See all" link drawn as a clear outlined button with an arrow.
+function MoreButton({ href, children, ...rest }) {
   return (
-    <div className="flex flex-col gap-3 lg:gap-5">
-      {rows.map((row, r) => (
-        <ul key={r} data-reveal className="flex flex-wrap justify-center gap-x-6 gap-y-2 lg:gap-x-10">
-          {row.map(text => <li key={text} dir="auto" className="text-[17px] lg:text-[22px] font-bold text-[var(--muted)]">{text}</li>)}
-        </ul>
-      ))}
-    </div>
+    <a href={href} {...rest} className="ix btn self-start inline-flex items-center gap-2 min-h-[44px] px-5 rounded-[12px] border border-[var(--navy)] text-[15px] font-semibold text-[var(--navy)] hover:bg-[var(--soft)]">
+      {children}
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="rtl:-scale-x-100"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+    </a>
+  );
+}
+
+// Experience as a vertical timeline, newest first. Each role shows its title, place and dates; the tasks open on demand.
+function Timeline({ t, lang, items }) {
+  const orgOf = y => (lang === "ar" && y.orgAr) || y.org;
+  return (
+    <ol className="timeline flex flex-col">
+      {items.map((x, i) => {
+        const [title, tasks] = x[lang];
+        return (
+          <li key={i} data-reveal className="tl-item relative ps-8 lg:ps-10 pb-8 last:pb-0">
+            <span aria-hidden="true" className={"tl-dot " + (i === 0 ? "is-now" : "")} />
+            <div className="flex flex-col gap-1">
+              <span className="text-[14px] font-semibold text-[var(--line)]">{(lang === "ar" && x.dateAr) || <span dir="ltr">{x.date}</span>}</span>
+              <h3 className="text-[20px] lg:text-[22px] font-bold leading-[1.4]">{title}</h3>
+              <p className="text-[15px] text-[var(--muted)]"><span dir="auto">{orgOf(x)}</span>{x.type && <> · {x.type[lang]}</>}</p>
+            </div>
+            {x.tools && (
+              <ul className="flex flex-wrap gap-2 mt-3" aria-label={t.toolsLabel}>
+                {x.tools.map(n => <li key={n} className="inline-flex items-center gap-2 h-[32px] px-3 rounded-[8px] border border-[var(--border)] bg-[var(--surf)] text-[13px] font-semibold" dir="ltr"><ToolLogo name={n} size={16} />{n}</li>)}
+              </ul>
+            )}
+            <details className="tl-more mt-3">
+              <summary className="ix inline-flex items-center gap-2 min-h-[36px] text-[15px] font-semibold text-[var(--navy)] cursor-pointer">{t.expDetails}<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="chev"><path d="M6 9l6 6 6-6"/></svg></summary>
+              <ul className="mt-2 flex flex-col gap-2 text-[15px] lg:text-[16px] leading-[1.8] max-w-[820px]">
+                {tasks.map(s => <li key={s} className="task">{s}</li>)}
+              </ul>
+            </details>
+          </li>
+        );
+      })}
+    </ol>
   );
 }
 
@@ -91,21 +122,12 @@ function Showcase({ t, lang }) {
                 : <AccuracyBars {...p.chart} label={x.alt} />}
             </div>
             <div className="flex flex-col gap-4 p-6 grow">
-              <span className="tag self-start">{S.categories[p.cat][lang]}</span>
               <h3 className="text-[20px] font-bold leading-[1.45] text-balance">{x.title}</h3>
               <p className="text-[15px] leading-[1.8] text-[var(--muted)]">{x.text}</p>
-              <dl className="grid grid-cols-2 gap-4 pt-1">
-                {x.metrics.map(([v, l]) => (
-                  <div key={v} className="flex flex-col items-start gap-1">
-                    <dt className="order-2 text-[13px] leading-[1.6] text-[var(--muted)]">{l}</dt>
-                    <dd className="order-1 text-[26px] font-bold leading-[1.2] text-[var(--navy)]" dir="ltr"><CountUp value={v} /></dd>
-                  </div>
-                ))}
-              </dl>
-              <div className="mt-auto flex flex-wrap gap-x-5 gap-y-2 pt-2 text-[15px] font-semibold text-[var(--navy)]">
-                {p.links.map(([k, href]) => (
-                  <a key={k} href={href || "https://github.com/IDE21/" + p.repo} {...ext} aria-label={name[k] + ": " + x.title} className="ix ulink">{name[k]}</a>
-                ))}
+              <div className="mt-auto flex flex-wrap items-center gap-x-5 gap-y-2 pt-2 text-[15px] font-semibold text-[var(--navy)]">
+                {p.links.map(([k, href], i) => i === 0
+                  ? <Button key={k} href={href || "https://github.com/IDE21/" + p.repo} {...ext} aria-label={name[k] + ": " + x.title}>{name[k]}</Button>
+                  : <a key={k} href={href || "https://github.com/IDE21/" + p.repo} {...ext} aria-label={name[k] + ": " + x.title} className="ix ulink">{name[k]}</a>)}
               </div>
             </div>
           </article>
@@ -214,8 +236,7 @@ export function Portfolio({ initialLang }) {
   const label = c => (c === "all" ? t.all : S.categories[c][lang]);
   const count = c => (c === "all" ? S.projects.length : S.projects.filter(p => p.cat === c).length);
   const shown = S.projects.filter(p => cat === "all" || p.cat === cat).sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0));
-  const half = Math.ceil(t.skills.length / 2);
-  const rows = [[...t.skills.slice(0, half), ...t.interests.slice(0, 2)], [...t.skills.slice(half), ...t.interests.slice(2)]];
+  const fields = t.skills.filter(x => !TOOLS.includes(x));
   const A = S.achievements.map(a => a[lang]);
   // Public copy of the CV, without the phone number.
   const cv = { href: "/cv/Enad-Alruqi-CV.pdf", download: "Enad-Alruqi-CV.pdf", type: "application/pdf" };
@@ -245,7 +266,7 @@ export function Portfolio({ initialLang }) {
     ...S.publications.map(p => ({ href: p.url, title: p.title, find: p.venue + " IEEE ورقة بحث الزهايمر", kind: t.kindPaper, ext: true })),
     ...articles.map(a => ({ href: a.url, title: a.title, find: a.title + " " + a.tags.join(" ") + " Medium مقال مقالات", kind: t.kindArticle, ext: true })),
   ];
-  const dateOf = d => new Intl.DateTimeFormat(lang === "ar" ? "ar-SA-u-ca-gregory-nu-latn" : "en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(d));
+  const dateOf = (d, l = lang) => new Intl.DateTimeFormat(l === "ar" ? "ar-SA-u-ca-gregory-nu-latn" : "en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(d));
   const social = [["X", L.x], ["GitHub", L.github], ["LinkedIn", L.linkedin], ["Medium", L.medium], ["Telegram", L.telegram], ["ORCID", L.orcid]];
   const sun = <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>;
   const moon = <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>;
@@ -253,7 +274,6 @@ export function Portfolio({ initialLang }) {
 
   return (
     <div id="top" className="relative w-full min-h-dvh overflow-x-clip bg-[var(--bg)]">
-      <ScrollBackdrop />
       {/* For keyboard and screen reader users: jump past the header straight to the content. */}
       <a href="#main" className="skip">{t.skip}</a>
       <header className="fixed top-0 inset-x-0 z-30 px-3 pt-3">
@@ -291,28 +311,19 @@ export function Portfolio({ initialLang }) {
               <h1 className="text-[48px] sm:text-[68px] lg:text-[84px] font-bold leading-[1.2] tracking-[-0.03em]">{t.name}</h1>
               <p className="text-[20px] lg:text-[26px] font-semibold text-[var(--line)] text-balance">{t.role}</p>
               <p className="text-[16px] lg:text-[18px] leading-[1.8] text-[var(--muted)] max-w-[680px]">{t.heroText}</p>
-              <div className="flex flex-wrap justify-center gap-2 lg:gap-3 pt-2">
+              <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 pt-2">
                 <Button href="#projects">{t.ctaProjects}</Button>
-                <Button href="#contact" kind="outline">{t.ctaContact}</Button>
-                <Button {...cv} kind="outline">{down}{t.cvRequest}</Button>
+                <a {...cv} className="ix ulink inline-flex items-center gap-2 text-[15px] font-semibold text-[var(--navy)]">{down}{t.cvRequest}</a>
               </div>
             </div>
             {/* The three strongest projects come first, right under the introduction. */}
             <div className="flex flex-col gap-5">
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <h2 className="text-[24px] lg:text-[30px] font-bold">{t.topProjects}</h2>
-                <a href="#projects" className="ix ulink text-[15px] font-semibold text-[var(--navy)]">{t.allProjects} <span dir="ltr">({S.projects.length})</span></a>
+                <MoreButton href="#projects">{t.allProjectsBtn} <span dir="ltr">({S.projects.length})</span></MoreButton>
               </div>
               <Showcase t={t} lang={lang} />
             </div>
-          </div>
-        </section>
-
-        {/* Tools */}
-        <section className="px-5 py-14 lg:py-20" aria-label={t.toolsTitle}>
-          <div className="max-w-[1000px] mx-auto flex flex-col gap-8">
-            <p className="text-center text-[16px] text-[var(--muted)]">{t.toolsTitle}</p>
-            <ToolStrip rows={rows} />
           </div>
         </section>
 
@@ -320,7 +331,17 @@ export function Portfolio({ initialLang }) {
         <Section id="about">
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1fr_1.6fr] lg:gap-12">
             <h2 data-reveal className="text-[34px] lg:text-[48px] font-bold leading-[1.25] tracking-[-0.02em]">{t.aboutTitle}</h2>
-            <p data-reveal className="text-[17px] lg:text-[20px] leading-[1.9]">{t.aboutText}</p>
+            <div className="flex flex-col gap-6">
+              <p data-reveal className="text-[17px] lg:text-[20px] leading-[1.9]">{t.aboutText}</p>
+              <div data-reveal className="grid grid-cols-1 gap-5 sm:grid-cols-2">
+                {[[t.skillsTitle, fields], [t.interestsTitle, t.interests]].map(([h, list]) => (
+                  <div key={h} className="flex flex-col gap-3">
+                    <h3 className="text-[15px] font-semibold text-[var(--muted)]">{h}</h3>
+                    <ul className="flex flex-wrap gap-2">{list.map(x => <li key={x} className="tag">{x}</li>)}</ul>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
           <dl data-reveal className="grid grid-cols-2 lg:grid-cols-4 gap-px overflow-hidden rounded-[20px] border border-[var(--border)] bg-[var(--border)]">
             {t.stats.map(([n, l]) => (
@@ -332,7 +353,7 @@ export function Portfolio({ initialLang }) {
           </dl>
         </Section>
 
-        {/* Achievements */}
+        {/* Achievements: research and results only */}
         <Section id="achievements">
           <Heading title={t.achievementsTitle} sub={t.achievementsText} />
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
@@ -341,44 +362,69 @@ export function Portfolio({ initialLang }) {
                 {t.pipeline.map((x, i) => <li key={x} className={"flex items-center justify-center min-h-[64px] sm:min-h-[120px] px-4 rounded-[14px] border text-[15px] font-semibold " + (i === 1 ? "bg-[var(--btn)] border-[var(--btn)] text-white" : "bg-[var(--bg)] border-[var(--border)]")}>{x}</li>)}
               </ol>
             </Cell>
-            <Cell kind={A[2][0]} title={A[2][1]} text={A[2][2]}>
-              <ul className="flex flex-col">
-                {S.education.map(e => (
-                  <li key={e.org} className="flex flex-col gap-1 py-3 border-t border-[var(--border)]">
-                    <span className="text-[15px] font-semibold leading-[1.6]">{e[lang]}</span>
-                    <span className="text-[14px] text-[var(--muted)]">{e.org} <span dir="ltr">({e.date})</span></span>
-                  </li>
-                ))}
-              </ul>
-            </Cell>
-            <Cell className="lg:col-span-2" kind={A[0][0]} title={A[0][1]} text={A[0][2]}>
+            <Cell kind={A[2][0]} title={A[2][1]} text={A[2][2]} />
+            <Cell className="lg:col-span-3" kind={A[0][0]} title={A[0][1]} text={A[0][2]}>
               <div className="flex flex-col gap-3">
-                {S.publications.map(p => (
-                  <div key={p.url} className="paper flex flex-col gap-3 p-4 rounded-[14px] border border-[var(--border)] bg-[var(--bg)]">
-                    <a href={p.url} {...ext} title={t.readPaper} className="ix flex flex-col gap-1" dir="ltr">
-                      <span className="text-[15px] font-semibold leading-[1.6]" style={{ fontFamily: "Inter, sans-serif" }}>{p.title}</span>
-                      <span className="text-[14px] text-[var(--muted)]">IEEE, {p.venue}</span>
-                    </a>
-                    <button type="button" onClick={() => copyCite(p)} aria-live="polite" className="ix btn self-start inline-flex items-center gap-2 min-h-[40px] px-4 rounded-[10px] border border-[var(--border)] bg-[var(--surf)] text-[14px] font-semibold text-[var(--navy)] cursor-pointer hover:border-[var(--navy)]">{cited === p.url ? <>{t.copied}<Tick /></> : t.copyCite}</button>
-                  </div>
-                ))}
+                <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
+                  {S.publications.map(p => (
+                    <div key={p.url} className="paper flex flex-col gap-3 p-4 rounded-[14px] border border-[var(--border)] bg-[var(--bg)]">
+                      <a href={p.url} {...ext} title={t.readPaper} className="ix flex flex-col gap-1" dir="ltr">
+                        <span className="text-[15px] font-semibold leading-[1.6]" style={{ fontFamily: "Inter, sans-serif" }}>{p.title}</span>
+                        <span className="text-[14px] text-[var(--muted)]">IEEE, {p.venue}</span>
+                      </a>
+                      <button type="button" onClick={() => copyCite(p)} aria-live="polite" className="ix btn mt-auto self-start inline-flex items-center gap-2 min-h-[40px] px-4 rounded-[10px] border border-[var(--border)] bg-[var(--surf)] text-[14px] font-semibold text-[var(--navy)] cursor-pointer hover:border-[var(--navy)]">{cited === p.url ? <>{t.copied}<Tick /></> : t.copyCite}</button>
+                    </div>
+                  ))}
+                </div>
                 <a href={L.orcid} {...ext} className="ix ulink self-start text-[15px] font-semibold text-[var(--navy)]">{t.orcidLabel}</a>
               </div>
             </Cell>
-            <div className="grid grid-cols-1 gap-4">
-              <Cell kind={A[3][0]} title={A[3][1]} text={A[3][2]} />
-              <div data-reveal className="cell relative flex flex-col gap-4 p-6 lg:p-8 rounded-[20px] border border-[var(--border)] bg-[var(--surf)]">
-                <h3 className="text-[20px] lg:text-[22px] font-bold">{t.certsTitle}</h3>
-                <ul className="flex flex-wrap gap-2">{S.certifications.map(c => <li key={c} dir="ltr" className="tag">{c}</li>)}</ul>
-              </div>
-            </div>
           </div>
         </Section>
 
-        {/* Experience: a deck of cards */}
+        {/* Experience: a timeline, with the tools I use as logos */}
         <Section id="experience">
           <Heading title={t.experienceTitle} sub={t.experienceText} />
-          <div data-reveal><ExperienceDeck t={t} lang={lang} items={S.experience} /></div>
+          <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1.7fr_1fr] lg:gap-16 lg:items-start">
+          <Timeline t={t} lang={lang} items={S.experience} />
+          <div data-reveal className="order-first lg:order-none lg:sticky lg:top-[100px] flex flex-col gap-4">
+            <h3 className="text-[15px] font-semibold text-[var(--muted)]">{t.toolsLabel}</h3>
+            <ul className="grid grid-cols-4 gap-2 lg:gap-3">
+              {TOOLS.map(n => (
+                <li key={n} className="flex flex-col items-center justify-center gap-2 py-4 px-1 rounded-[14px] border border-[var(--border)] bg-[var(--surf)] text-center">
+                  <ToolLogo name={n} size={30} />
+                  <span className="text-[12px] lg:text-[13px] font-semibold leading-[1.3]" dir="ltr">{n}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          </div>
+        </Section>
+
+        {/* Education */}
+        <Section id="education">
+          <Heading title={t.educationTitle} sub={t.educationText} />
+          <ol className="grid grid-cols-1 gap-4 lg:grid-cols-3">
+            {S.education.map(e => (
+              <li key={e.org} data-reveal className="flex flex-col gap-2 p-6 rounded-[18px] border border-[var(--border)] bg-[var(--surf)]">
+                <span className="text-[14px] font-semibold text-[var(--line)]" dir="ltr" style={{ textAlign: "start" }}>{e.date}</span>
+                <h3 className="text-[18px] font-bold leading-[1.5]">{e[lang]}</h3>
+                <p className="text-[15px] text-[var(--muted)]">{e.org}</p>
+              </li>
+            ))}
+          </ol>
+        </Section>
+
+        {/* Certifications */}
+        <Section id="certs" className="pt-0 lg:pt-0">
+          <Heading title={t.certsTitle} sub={t.certsText} />
+          <ul data-reveal className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {S.certifications.map(c => (
+              <li key={c} dir="ltr" className="flex items-center gap-3 p-4 rounded-[14px] border border-[var(--border)] bg-[var(--surf)] text-[15px] font-semibold leading-[1.5]" style={{ fontFamily: "Inter, sans-serif" }}>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--line)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="shrink-0"><circle cx="12" cy="9" r="6"/><path d="M8.5 14 7 22l5-3 5 3-1.5-8"/></svg>{c}
+              </li>
+            ))}
+          </ul>
         </Section>
 
         {/* Projects: a wall of cards */}
@@ -390,16 +436,13 @@ export function Portfolio({ initialLang }) {
           <div ref={wall} className="wall">
             {shown.map(p => (
               <article key={p.repo} data-card={p.repo} data-reveal className="lift flex flex-col gap-3 p-5 lg:p-6 rounded-[18px] border border-[var(--border)] bg-[var(--surf)]">
-                <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-[var(--muted)]">
-                  <span className="flex flex-wrap gap-2">{p.featured && <span className="tag tag-strong">{t.featured}</span>}<span className="tag">{S.categories[p.cat][lang]}</span></span>
-                  <span dir="ltr">{p.lang}</span>
-                </div>
                 <h3 className="text-[18px] font-bold leading-[1.5]">{p[lang][0]}</h3>
                 <p className="text-[15px] leading-[1.8] text-[var(--muted)]">{p[lang][1]}</p>
-                <div className="flex gap-5 text-[15px] font-semibold text-[var(--navy)]">
-                  <a href={"https://github.com/IDE21/" + p.repo} {...ext} aria-label={t.code + ": " + p[lang][0]} className="ix ulink">{t.code}</a>
-                  {p.demo && <a href={p.demo} {...ext} aria-label={(p.demoLabel ? p.demoLabel[lang] : t.demo) + ": " + p[lang][0]} className="ix ulink">{p.demoLabel ? p.demoLabel[lang] : t.demo}</a>}
-                </div>
+                <a href={p.demo || "https://github.com/IDE21/" + p.repo} {...ext} aria-label={t.seeProject + ": " + p[lang][0]}
+                  className="ix btn mt-auto self-start inline-flex items-center gap-2 min-h-[40px] px-4 rounded-[10px] border border-[var(--border)] bg-[var(--bg)] text-[14px] font-semibold text-[var(--navy)] hover:border-[var(--navy)]">
+                  {t.seeProject}
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="rtl:-scale-x-100"><path d="M7 17 17 7M8 7h9v9"/></svg>
+                </a>
               </article>
             ))}
           </div>
@@ -410,24 +453,24 @@ export function Portfolio({ initialLang }) {
             <Heading title={t.articlesTitle} sub={t.articlesText} />
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-5">
               {articles.map(a => (
-                <a key={a.url} href={a.url} {...ext} data-reveal className="ix lift group flex flex-col gap-4 p-6 lg:p-8 rounded-[18px] border border-[var(--border)] bg-[var(--surf)]">
+                <a key={a.url} href={a.url} {...ext} lang={a.lang} dir={a.lang === "ar" ? "rtl" : "ltr"} data-reveal className="ix lift group flex flex-col gap-4 p-6 lg:p-8 rounded-[18px] border border-[var(--border)] bg-[var(--surf)] text-start" style={a.lang === "en" ? { fontFamily: "Inter, sans-serif" } : undefined}>
                   <span className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[14px] text-[var(--muted)]">
-                    <time dateTime={a.date}>{dateOf(a.date)}</time>
+                    <time dateTime={a.date}>{dateOf(a.date, a.lang)}</time>
                     <span aria-hidden="true" className="w-[4px] h-[4px] rounded-full bg-[var(--border)]" />
-                    <span>{t.minRead(a.minutes)}</span>
+                    <span>{S.t[a.lang].minRead(a.minutes)}</span>
                   </span>
-                  <span lang={a.lang} dir={a.lang === "ar" ? "rtl" : "ltr"} className="flex flex-col gap-3 text-start" style={a.lang === "en" ? { fontFamily: "Inter, sans-serif" } : undefined}>
+                  <span className="flex flex-col gap-3">
                     <span className="text-[20px] lg:text-[24px] font-bold leading-[1.4] text-balance">{a.title}</span>
                     <span className="text-[15px] leading-[1.8] text-[var(--muted)]">{a.excerpt}</span>
                   </span>
                   <span className="mt-auto inline-flex items-center gap-2 text-[15px] font-semibold text-[var(--navy)]">
-                    <span className="ulink">{t.readArticle}</span>
-                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="rtl:-scale-x-100 transition-transform group-hover:translate-x-[3px] rtl:group-hover:-translate-x-[3px]"><path d="M7 17 17 7M8 7h9v9"/></svg>
+                    <span className="ulink">{S.t[a.lang].readArticle}</span>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className={"transition-transform " + (a.lang === "ar" ? "-scale-x-100 group-hover:-translate-x-[3px]" : "group-hover:translate-x-[3px]")}><path d="M7 17 17 7M8 7h9v9"/></svg>
                   </span>
                 </a>
               ))}
             </div>
-            <a href={L.medium} {...ext} className="ix ulink self-start text-[15px] font-semibold text-[var(--navy)]">{t.allArticles}</a>
+            <MoreButton href={L.medium} {...ext}>{t.allArticlesBtn}</MoreButton>
           </Section>
         )}
 
