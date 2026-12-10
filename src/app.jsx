@@ -1,6 +1,6 @@
 import React from "react";
 import { MetalShader } from "./metal.jsx";
-import { CountUp, Palette, Tick, copyText, useGlide } from "./extras.jsx";
+import { CountUp, Palette, Tick, copyText, useGlide, useLiveLine, ScrollWords } from "./extras.jsx";
 import { TOOLS, ToolLogo } from "./logos.jsx";
 
 const S = window.SITE;
@@ -60,8 +60,10 @@ function MoreButton({ href, children, ...rest }) {
 // Experience as a vertical timeline, newest first. Each role shows its title, place and dates; the tasks open on demand.
 function Timeline({ t, lang, items }) {
   const orgOf = y => (lang === "ar" && y.orgAr) || y.org;
+  const line = useLiveLine();
   return (
-    <ol className="timeline flex flex-col">
+    <ol ref={line} className="timeline flex flex-col">
+      <li aria-hidden="true" className="tl-rail"><span className="tl-fill" /></li>
       {items.map((x, i) => {
         const [title, tasks] = x[lang];
         return (
@@ -269,7 +271,7 @@ export function Portfolio({ initialLang }) {
     ...articles.map(a => ({ href: a.url, title: a.title, find: a.title + " " + a.tags.join(" ") + " Medium مقال مقالات", kind: t.kindArticle, ext: true })),
   ];
   const dateOf = (d, l = lang) => new Intl.DateTimeFormat(l === "ar" ? "ar-SA-u-ca-gregory-nu-latn" : "en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(d));
-  const social = [["X", L.x], ["GitHub", L.github], ["LinkedIn", L.linkedin], ["Medium", L.medium], ["Telegram", L.telegram], ["ORCID", L.orcid]];
+  const social = [["X", L.x], ["GitHub", L.github], ["LinkedIn", L.linkedin], ["Medium", L.medium], ["Telegram", L.telegram], ["TikTok", L.tiktok], ["ORCID", L.orcid]];
   const sun = <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>;
   const moon = <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>;
   const seg = on => "ix hs relative inline-flex items-center justify-center cursor-pointer " + (on ? "text-[var(--navy)]" : "text-[var(--muted)] hover:text-[var(--text)]");
@@ -279,7 +281,7 @@ export function Portfolio({ initialLang }) {
       {/* For keyboard and screen reader users: jump past the header straight to the content. */}
       <a href="#main" className="skip">{t.skip}</a>
       <header className="fixed top-0 inset-x-0 z-30 px-3 pt-3">
-        <div className={"head mx-auto flex items-center justify-between gap-3 rounded-[16px] border ps-4 pe-2 py-2 " + (scrolled ? "is-floating max-w-[830px]" : "max-w-[1220px]")}>
+        <div className={"head mx-auto flex items-center justify-between gap-3 rounded-[16px] border ps-4 pe-2 py-2 " + (scrolled ? "is-floating" : "max-w-[1220px]")}>
           <a href="#top" className="ix brand inline-flex items-center gap-[10px] rounded-[8px] font-bold text-[16px] whitespace-nowrap"><span className="brand-mark inline-flex text-[var(--navy)]"><Logo size={22} /></span><span className="fold brand-name" aria-hidden={scrolled || undefined}>{t.name}</span></a>
           <nav className="hidden lg:flex gap-3 xl:gap-6 text-[14px] xl:text-[15px] font-medium text-[var(--muted)]">
             {Object.entries(t.nav).map(([k, v]) => <a key={k} href={"#" + k} aria-current={here === k ? "location" : undefined} className="ix spy hover:text-[var(--text)]">{v}</a>)}
@@ -334,7 +336,7 @@ export function Portfolio({ initialLang }) {
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1fr_1.6fr] lg:gap-12">
             <h2 data-reveal className="text-[34px] lg:text-[48px] font-bold leading-[1.25] tracking-[-0.02em]">{t.aboutTitle}</h2>
             <div className="flex flex-col gap-6">
-              <p data-reveal className="text-[17px] lg:text-[20px] leading-[1.9]">{t.aboutText}</p>
+              <ScrollWords key={lang} text={t.aboutText} className="text-[17px] lg:text-[20px] leading-[1.9]" />
               <div data-reveal className="grid grid-cols-1 gap-5 sm:grid-cols-2">
                 {[[t.skillsTitle, fields], [t.interestsTitle, t.interests]].map(([h, list]) => (
                   <div key={h} className="flex flex-col gap-3">

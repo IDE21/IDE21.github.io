@@ -56,7 +56,7 @@ const person = {
         { "@type": "CollegeOrUniversity", name: "University of Jeddah" },
       ],
       knowsAbout: ["Artificial intelligence", "Explainable AI", "Computer vision", "Deep learning", "Data science", "Data engineering", "Alzheimer's disease detection", "Finance", "Economics"],
-      sameAs: [L.orcid, L.github, L.linkedin, L.x, L.medium, L.telegram],
+      sameAs: [L.orcid, L.github, L.linkedin, L.x, L.medium, L.telegram, L.tiktok],
     },
     ...S.publications.map(p => ({
       "@type": "ScholarlyArticle", headline: p.title, url: p.url,

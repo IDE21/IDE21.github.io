@@ -76,12 +76,14 @@
   @media (min-width: 640px) { .head .fold.cta { display: inline-flex; } }
   .head.is-floating .fold { max-width: 0; opacity: 0; transition: max-width .5s var(--ease), opacity .2s ease, margin .5s var(--ease); }
   .head.is-floating .fold.cta { margin-inline-start: calc(var(--hg) * -1); }
-  .head nav { transition: gap .5s var(--ease); }
-  .head.is-floating nav { gap: 20px; }
+  /* The section links fold away too, so on every screen the floating bar is the small island. */
+  .head nav { overflow: hidden; white-space: nowrap; max-width: 760px; transition: max-width .5s var(--ease), opacity .25s ease .1s, visibility 0s; }
+  .head.is-floating nav { max-width: 0; opacity: 0; visibility: hidden; transition: max-width .5s var(--ease), opacity .2s ease, visibility 0s .5s; }
   .head .btn { transition: min-height .5s var(--ease), padding .5s var(--ease), font-size .5s var(--ease), background-color .2s; }
   .head.is-floating .btn { min-height: 34px; padding-inline: 14px; font-size: 14px; border-radius: 10px; }
-  /* On phones and tablets the floating bar shrinks to a small island: the mark and the four controls. */
-  @media (max-width: 1023px) { .head { max-width: 100%; } .head.is-floating { max-width: 206px; } }
+  /* Floating, the bar is a small island on every screen: the mark and the four controls. */
+  .head.is-floating { max-width: 206px; }
+  @media (max-width: 1023px) { .head { max-width: 100%; } }
   /* Theme switch: the leading edge moves first, so the marker stretches on its way. */
   .thumb { position: absolute; top: 2px; bottom: 2px; inset-inline: 2px calc(var(--hs) + 4px); border-radius: calc(var(--hs) * .27); background: var(--soft); transition: inset-inline-start .2s ease-out, inset-inline-end .28s ease-out .1s; }
   .thumb.is-dark { inset-inline: calc(var(--hs) + 4px) 2px; transition: inset-inline-end .2s ease-out, inset-inline-start .28s ease-out .1s; }
@@ -101,6 +103,22 @@
   .tl-dot { position: absolute; inset-inline-start: 0; top: -22px; width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--line); background: var(--bg); }
   @media (min-width: 1024px) { .tl-dot { top: 6px; } }
   .tl-dot.is-now { background: var(--line); box-shadow: 0 0 0 5px var(--soft); }
+  /* About text: words start faint and light up as the reader scrolls past. */
+  .sw.is-live [data-w] { color: color-mix(in srgb, var(--text) 24%, var(--bg)); transition: color .3s ease-out; }
+  .sw.is-live [data-w].lit { color: var(--text); }
+  /* Live line: a quiet track, and a bright line over it that grows with the scroll. */
+  .tl-rail { display: none; }
+  .timeline.is-live .tl-item::before { display: none; }
+  .timeline.is-live .tl-rail { display: block; position: absolute; left: calc(var(--rail-x) - 1.5px); top: var(--rail-top); height: var(--rail-h); width: 3px; border-radius: 3px; background: var(--border); pointer-events: none; }
+  .tl-fill { position: absolute; inset: 0; border-radius: 2px; transform-origin: top; scale: 1 var(--p, 0);
+    background: linear-gradient(to bottom, var(--navy), var(--line)); box-shadow: 0 0 6px var(--line), 0 0 18px var(--glow), 0 0 36px var(--glow); }
+  .tl-rail::after { content: ""; position: absolute; left: 50%; top: calc(var(--p, 0) * 100%); width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%;
+    background: var(--line); box-shadow: 0 0 0 4px var(--soft), 0 0 16px 4px var(--glow); opacity: calc(min(1, var(--p, 0) * 40)); }
+  .timeline.is-live .tl-dot { transition: background-color .35s, box-shadow .35s, scale .35s; }
+  .timeline.is-live .tl-item.is-on .tl-dot { background: var(--line); box-shadow: 0 0 0 5px var(--soft), 0 0 14px var(--glow); }
+  .timeline.is-live .tl-item:not(.is-on) .tl-dot { scale: .8; }
+  .timeline.is-live .tl-item h3 { transition: color .35s; }
+  .timeline.is-live .tl-item:not(.is-on) h3 { color: var(--muted); }
   .tl-more summary { list-style: none; } .tl-more summary::-webkit-details-marker { display: none; }
   .tl-more .chev { transition: rotate .2s; } .tl-more[open] .chev { rotate: 180deg; }
   .deck { clip-path: inset(-80px -100vw 0 -100vw); transition: height .38s cubic-bezier(.2,.7,.2,1); }

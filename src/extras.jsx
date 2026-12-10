@@ -351,3 +351,80 @@ export function ExperienceDeck({ t, lang, items }) {
     </div>
   );
 }
+
+// Experience timeline: a line that fills as the page scrolls, and lights each role once it reaches it.
+// Without JavaScript the plain line stays; the live line only appears after it is measured.
+export function useLiveLine() {
+  const ref = React.useRef(null);
+  React.useEffect(() => {
+    const ol = ref.current;
+    if (!ol) return;
+    let raf = 0, top = 0, len = 0, stops = [];
+    const measure = () => {
+      const dots = [...ol.querySelectorAll(".tl-dot")];
+      if (dots.length < 2) return;
+      const box = ol.getBoundingClientRect();
+      const mid = d => { const r = d.getBoundingClientRect(); return { x: r.left + r.width / 2 - box.left, y: r.top + r.height / 2 - box.top }; };
+      const pts = dots.map(mid);
+      top = pts[0].y; len = pts[pts.length - 1].y - top;
+      stops = pts.map(p => (p.y - top) / len);
+      ol.style.setProperty("--rail-x", pts[0].x + "px");
+      ol.style.setProperty("--rail-top", top + "px");
+      ol.style.setProperty("--rail-h", len + "px");
+      ol.classList.add("is-live");
+      paint();
+    };
+    const paint = () => {
+      raf = 0;
+      if (!len) return;
+      // The line's tip follows a point 60% down the screen.
+      const y = window.innerHeight * 0.6 - ol.getBoundingClientRect().top - top;
+      const p = Math.max(0, Math.min(1, y / len));
+      ol.style.setProperty("--p", p.toFixed(4));
+      ol.querySelectorAll(".tl-item").forEach((li, i) => li.classList.toggle("is-on", p >= stops[i] - 0.001));
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(paint); };
+    const ro = new ResizeObserver(measure);
+    ro.observe(ol);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", measure);
+    measure();
+    return () => { ro.disconnect(); window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", measure); cancelAnimationFrame(raf); };
+  }, []);
+  return ref;
+}
+
+// A paragraph whose words light up one by one as it scrolls through the screen.
+// The page itself holds the full text in normal colour; dimming starts only once this runs.
+export function ScrollWords({ text, className }) {
+  const ref = React.useRef(null);
+  const words = text.split(" ");
+  React.useEffect(() => {
+    const p = ref.current;
+    if (!p || calm()) return;
+    const spans = [...p.querySelectorAll("[data-w]")];
+    let raf = 0, last = -1;
+    const paint = () => {
+      raf = 0;
+      const r = p.getBoundingClientRect(), h = window.innerHeight;
+      // Starts when the paragraph's top reaches 85% of the screen, ends when its bottom reaches 55%.
+      const start = h * 0.85, end = h * 0.55;
+      const prog = Math.max(0, Math.min(1, (start - r.top) / (start - end + r.height)));
+      const n = Math.round(prog * spans.length);
+      if (n === last) return;
+      last = n;
+      spans.forEach((s, i) => s.classList.toggle("lit", i < n));
+    };
+    const onScroll = () => { if (!raf) raf = requestAnimationFrame(paint); };
+    p.classList.add("is-live");
+    paint();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => { window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", onScroll); cancelAnimationFrame(raf); p.classList.remove("is-live"); };
+  }, [text]);
+  return (
+    <p ref={ref} className={"sw " + (className || "")}>
+      {words.map((w, i) => <React.Fragment key={i}>{i > 0 && " "}<span data-w>{w}</span></React.Fragment>)}
+    </p>
+  );
+}

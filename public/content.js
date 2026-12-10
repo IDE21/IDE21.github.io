@@ -9,6 +9,7 @@ window.SITE = {
     x: "https://x.com/ID_E21",
     linkedin: "https://www.linkedin.com/in/enad-alruqi-5b0a45253/",
     telegram: "https://t.me/EnadData",
+    tiktok: "https://www.tiktok.com/@id.e21",
     orcid: "https://orcid.org/0009-0008-2947-6623",
     medium: "https://phe21.medium.com/",
   },
