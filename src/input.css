@@ -35,6 +35,8 @@
   html.reveal-on [data-reveal][data-state="in"] { opacity: 1; translate: none; scale: none; }
   /* Blocks that scroll off the top fade out upwards, and come back when you scroll up again. */
   html.reveal-on [data-reveal][data-state="above"] { translate: 0 -48px; }
+  /* Roles on the timeline only fade: if they slid, their dots would leave the line. */
+  html.reveal-on .timeline > [data-reveal] { translate: none !important; scale: none !important; }
   html.reveal-on :is(.grid, .wall, ul, ol) > [data-reveal]:nth-child(3n+2) { --d: 110ms; }
   html.reveal-on :is(.grid, .wall, ul, ol) > [data-reveal]:nth-child(3n+3) { --d: 220ms; }
   .ix { -webkit-tap-highlight-color: transparent; }

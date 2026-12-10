@@ -363,8 +363,8 @@ export function useLiveLine() {
     const measure = () => {
       const dots = [...ol.querySelectorAll(".tl-dot")];
       if (dots.length < 2) return;
-      const box = ol.getBoundingClientRect();
-      const mid = d => { const r = d.getBoundingClientRect(); return { x: r.left + r.width / 2 - box.left, y: r.top + r.height / 2 - box.top }; };
+      // Layout offsets, not screen boxes: the roles fade in with a slide, and the line must sit where they end up.
+      const mid = d => { let x = d.offsetWidth / 2, y = d.offsetHeight / 2, el = d; while (el && el !== ol) { x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent; } return { x, y }; };
       const pts = dots.map(mid);
       top = pts[0].y; len = pts[pts.length - 1].y - top;
       stops = pts.map(p => (p.y - top) / len);
