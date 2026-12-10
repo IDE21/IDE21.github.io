@@ -65,10 +65,11 @@ function Timeline({ t, lang, items }) {
       {items.map((x, i) => {
         const [title, tasks] = x[lang];
         return (
-          <li key={i} data-reveal className="tl-item relative ps-8 lg:ps-10 pb-8 last:pb-0">
+          <li key={i} data-reveal className="tl-item relative grid grid-cols-1 lg:grid-cols-[190px_1fr] lg:gap-x-10 pb-8 last:pb-0">
+            <span className="lg:pt-[5px] ps-8 lg:ps-0 text-[14px] font-semibold text-[var(--line)]">{(lang === "ar" && x.dateAr) || <span dir="ltr">{x.date}</span>}</span>
+            <div className="tl-body relative ps-8 lg:ps-10">
             <span aria-hidden="true" className={"tl-dot " + (i === 0 ? "is-now" : "")} />
             <div className="flex flex-col gap-1">
-              <span className="text-[14px] font-semibold text-[var(--line)]">{(lang === "ar" && x.dateAr) || <span dir="ltr">{x.date}</span>}</span>
               <h3 className="text-[20px] lg:text-[22px] font-bold leading-[1.4]">{title}</h3>
               <p className="text-[15px] text-[var(--muted)]"><span dir="auto">{orgOf(x)}</span>{x.type && <> · {x.type[lang]}</>}</p>
             </div>
@@ -83,6 +84,7 @@ function Timeline({ t, lang, items }) {
                 {tasks.map(s => <li key={s} className="task">{s}</li>)}
               </ul>
             </details>
+            </div>
           </li>
         );
       })}
@@ -385,11 +387,9 @@ export function Portfolio({ initialLang }) {
         {/* Experience: a timeline, with the tools I use as logos */}
         <Section id="experience">
           <Heading title={t.experienceTitle} sub={t.experienceText} />
-          <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1.7fr_1fr] lg:gap-16 lg:items-start">
-          <Timeline t={t} lang={lang} items={S.experience} />
-          <div data-reveal className="order-first lg:order-none lg:sticky lg:top-[100px] flex flex-col gap-4">
+          <div data-reveal className="flex flex-col gap-4">
             <h3 className="text-[15px] font-semibold text-[var(--muted)]">{t.toolsLabel}</h3>
-            <ul className="grid grid-cols-4 gap-2 lg:gap-3">
+            <ul className="grid grid-cols-4 gap-2 lg:grid-cols-8 lg:gap-3">
               {TOOLS.map(n => (
                 <li key={n} className="flex flex-col items-center justify-center gap-2 py-4 px-1 rounded-[14px] border border-[var(--border)] bg-[var(--surf)] text-center">
                   <ToolLogo name={n} size={30} />
@@ -398,7 +398,7 @@ export function Portfolio({ initialLang }) {
               ))}
             </ul>
           </div>
-          </div>
+          <Timeline t={t} lang={lang} items={S.experience} />
         </Section>
 
         {/* Education */}

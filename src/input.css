@@ -96,8 +96,10 @@
   /* Experience timeline: a thin line on the reading start, a dot per role; the newest role has a filled dot. */
   .timeline { position: relative; }
   .tl-item::before { content: ""; position: absolute; inset-inline-start: 7px; top: 12px; bottom: -4px; width: 2px; background: var(--border); }
+  @media (min-width: 1024px) { .tl-item::before { inset-inline-start: calc(190px + 40px + 7px); } }
   .tl-item:last-child::before { display: none; }
-  .tl-dot { position: absolute; inset-inline-start: 0; top: 4px; width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--line); background: var(--bg); }
+  .tl-dot { position: absolute; inset-inline-start: 0; top: -22px; width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--line); background: var(--bg); }
+  @media (min-width: 1024px) { .tl-dot { top: 6px; } }
   .tl-dot.is-now { background: var(--line); box-shadow: 0 0 0 5px var(--soft); }
   .tl-more summary { list-style: none; } .tl-more summary::-webkit-details-marker { display: none; }
   .tl-more .chev { transition: rotate .2s; } .tl-more[open] .chev { rotate: 180deg; }
