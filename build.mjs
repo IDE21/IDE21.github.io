@@ -5,13 +5,15 @@ import { cpSync, mkdirSync, rmSync, readFileSync, writeFileSync } from "node:fs"
 import { createRequire } from "node:module";
 import vm from "node:vm";
 import { updateArticles } from "./scripts/medium.mjs";
+import { updateVideos } from "./scripts/tiktok.mjs";
 
 const SITE_URL = "https://enadalruqi.sa";
-// Fresh Medium articles first (set OFFLINE=1 to build from the saved copy).
+// Fresh Medium articles and TikTok videos first (set OFFLINE=1 to build from the saved copy).
 if (!process.env.OFFLINE) {
   const box = { window: {} };
   vm.runInNewContext(readFileSync("public/content.js", "utf8"), box);
   await updateArticles(box.window.SITE.links.medium);
+  await updateVideos(box.window.SITE.links.tiktok);
 }
 rmSync("dist", { recursive: true, force: true });
 mkdirSync("dist/en", { recursive: true });
@@ -28,6 +30,7 @@ cpSync("public", "dist", { recursive: true });
 const sandbox = { window: {} };
 vm.runInNewContext(readFileSync("public/content.js", "utf8"), sandbox);
 vm.runInNewContext(readFileSync("public/articles.js", "utf8"), sandbox);
+vm.runInNewContext(readFileSync("public/tiktok.js", "utf8"), sandbox);
 const S = sandbox.window.SITE;
 globalThis.window = { SITE: S };
 await build({
@@ -108,6 +111,7 @@ const template = lang => {
 <link rel="stylesheet" href="/styles.css">
 <script src="/content.js"></script>
 <script src="/articles.js"></script>
+<script src="/tiktok.js"></script>
 <script>
   // Theme: the visitor's saved choice, else the device setting.
   (function () {

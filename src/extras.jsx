@@ -38,24 +38,6 @@ export function CountUp({ value }) {
   return <><span className="sr-only">{value}</span><span ref={ref} aria-hidden="true" className="tabular-nums">{value}</span></>;
 }
 
-// Cards glide to their new place when the filter changes.
-export function useGlide(key) {
-  const box = React.useRef(null), old = React.useRef(null);
-  const cards = () => [...box.current.querySelectorAll("[data-card]")];
-  const remember = () => { old.current = new Map(cards().map(el => [el.dataset.card, el.getBoundingClientRect()])); };
-  useLayout(() => {
-    const prev = old.current; old.current = null;
-    if (!prev || calm()) return;
-    cards().forEach(el => {
-      const a = prev.get(el.dataset.card), b = el.getBoundingClientRect();
-      if (!a) { el.animate([{ opacity: 0, transform: "scale(.96)" }, { opacity: 1, transform: "none" }], { duration: 260, easing: "ease-out" }); return; }
-      const x = a.left - b.left, y = a.top - b.top;
-      if (x || y) el.animate([{ transform: `translate(${x}px,${y}px)` }, { transform: "none" }], { duration: 380, easing: "cubic-bezier(.2,.7,.2,1)" });
-    });
-  }, [key]);
-  return [box, remember];
-}
-
 // Search text: ignore case, Arabic vowel marks and letter variants.
 const norm = s => s.toLowerCase().replace(/[ً-ْـ]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي");
 
