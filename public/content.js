@@ -16,7 +16,7 @@ window.SITE = {
   t: {
     ar: {
       dir: "rtl", other: "EN", darkMode: "الوضع الليلي", lightMode: "الوضع النهاري", name: "عناد الروقي", short: "عناد",
-      nav: { about: "نبذة", achievements: "الإنجازات", experience: "الخبرات", education: "التعليم", projects: "المشاريع", articles: "المقالات", contact: "تواصل" },
+      nav: { about: "نبذة", experience: "الخبرات", achievements: "الإنجازات", education: "التعليم", projects: "المشاريع", articles: "المقالات", contact: "تواصل" },
       articlesTitle: "مقالاتي", articlesText: "ما أكتبه على Medium عن الذكاء الاصطناعي والتقنية.", readArticle: "اقرأ المقال على Medium", allArticles: "كل مقالاتي على Medium", kindArticle: "مقال",
       minRead: n => (n === 1 ? "دقيقة قراءة" : n === 2 ? "دقيقتان قراءة" : n <= 10 ? n + " دقائق قراءة" : n + " دقيقة قراءة"),
       achievementsTitle: "الإنجازات", publicationsTitle: "الأوراق العلمية (IEEE)", readPaper: "اقرأ الورقة على IEEE", orcidLabel: "كل أوراقي على ORCID",
@@ -68,7 +68,7 @@ window.SITE = {
     },
     en: {
       dir: "ltr", other: "ع", darkMode: "Dark mode", lightMode: "Light mode", name: "Enad Alruqi", short: "Enad",
-      nav: { about: "About", achievements: "Achievements", experience: "Experience", education: "Education", projects: "Projects", articles: "Articles", contact: "Contact" },
+      nav: { about: "About", experience: "Experience", achievements: "Achievements", education: "Education", projects: "Projects", articles: "Articles", contact: "Contact" },
       articlesTitle: "My articles", articlesText: "What I write on Medium about AI and technology.", readArticle: "Read on Medium", allArticles: "All my articles on Medium", kindArticle: "Article",
       minRead: n => n + " min read",
       achievementsTitle: "Achievements", publicationsTitle: "Publications (IEEE)", readPaper: "Read the paper on IEEE", orcidLabel: "All my papers on ORCID",

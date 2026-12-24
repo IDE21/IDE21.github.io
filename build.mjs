@@ -106,8 +106,7 @@ const template = lang => {
 <meta name="twitter:site" content="@ID_E21">
 <meta name="twitter:image" content="${SITE_URL}/og-card.jpg">
 <script type="application/ld+json">${JSON.stringify(person)}</script>
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Arabic:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+${(lang === "en" ? ["inter-latin"] : ["noto-arabic", "noto-latin"]).map(f => `<link rel="preload" href="/fonts/${f}.woff2" as="font" type="font/woff2" crossorigin>`).join("")}
 <link rel="stylesheet" href="/styles.css">
 <script src="/content.js"></script>
 <script src="/articles.js"></script>

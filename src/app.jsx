@@ -383,6 +383,23 @@ export function Portfolio({ initialLang }) {
           </dl>
         </Section>
 
+        {/* Experience: a timeline, with the tools I use as logos */}
+        <Section id="experience">
+          <Heading title={t.experienceTitle} sub={t.experienceText} />
+          <div data-reveal className="flex flex-col gap-4">
+            <h3 className="text-[15px] font-semibold text-[var(--muted)]">{t.toolsLabel}</h3>
+            <ul className="grid grid-cols-4 gap-2 lg:grid-cols-8 lg:gap-3">
+              {TOOLS.map(n => (
+                <li key={n} className="flex flex-col items-center justify-center gap-2 py-4 px-1 rounded-[14px] border border-[var(--border)] bg-[var(--surf)] text-center">
+                  <ToolLogo name={n} size={30} />
+                  <span className="text-[12px] lg:text-[13px] font-semibold leading-[1.3]" dir="ltr">{n}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <Timeline t={t} lang={lang} items={S.experience} />
+        </Section>
+
         {/* TikTok videos */}
         <TikTok t={t} href={L.tiktok} videos={videos} />
 
@@ -412,23 +429,6 @@ export function Portfolio({ initialLang }) {
 
         {/* The result: one full-width band, the only one of its kind on the page */}
         <Result t={t} paper={S.publications[1].url} />
-
-        {/* Experience: a timeline, with the tools I use as logos */}
-        <Section id="experience">
-          <Heading title={t.experienceTitle} sub={t.experienceText} />
-          <div data-reveal className="flex flex-col gap-4">
-            <h3 className="text-[15px] font-semibold text-[var(--muted)]">{t.toolsLabel}</h3>
-            <ul className="grid grid-cols-4 gap-2 lg:grid-cols-8 lg:gap-3">
-              {TOOLS.map(n => (
-                <li key={n} className="flex flex-col items-center justify-center gap-2 py-4 px-1 rounded-[14px] border border-[var(--border)] bg-[var(--surf)] text-center">
-                  <ToolLogo name={n} size={30} />
-                  <span className="text-[12px] lg:text-[13px] font-semibold leading-[1.3]" dir="ltr">{n}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <Timeline t={t} lang={lang} items={S.experience} />
-        </Section>
 
         {/* Education and certificates, side by side as plain lines */}
         <Section id="education">
