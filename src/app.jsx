@@ -2,6 +2,7 @@ import React from "react";
 import { MetalShader } from "./metal.jsx";
 import { CountUp, Palette, Tick, copyText, useGlide, useLiveLine, ScrollWords } from "./extras.jsx";
 import { TOOLS, ToolLogo } from "./logos.jsx";
+import { KnnPlay, Result } from "./play.jsx";
 
 const S = window.SITE;
 const articles = S.articles || [];
@@ -103,7 +104,7 @@ function AccuracyBars({ rows, unit, caption, label }) {
       {rows.map(([name, v], i) => (
         <div key={name} className="grid grid-cols-[96px_1fr_52px] items-center gap-3 text-[13px]" style={{ fontFamily: "Inter, sans-serif" }}>
           <span className="font-semibold truncate">{name}</span>
-          <span className="h-[10px] rounded-full bg-[var(--border)] overflow-hidden"><span className="block h-full rounded-full" style={{ width: (pct ? v : v * 100) + "%", background: i === 0 ? "var(--navy)" : "var(--line)", opacity: i === 0 ? 1 : 0.55 }} /></span>
+          <span className="h-[10px] rounded-full bg-[var(--border)] overflow-hidden"><span className="block h-full rounded-full" style={{ width: (pct ? v : v * 100) + "%", background: i === 0 ? "var(--warm)" : "var(--line)", opacity: i === 0 ? 1 : 0.55 }} /></span>
           <span className={"text-end tabular-nums " + (i === 0 ? "font-bold" : "text-[var(--muted)]")}>{pct ? v + "%" : v.toFixed(3)}</span>
         </div>
       ))}
@@ -305,19 +306,24 @@ export function Portfolio({ initialLang }) {
       <Palette t={t} items={findable} open={finding} onClose={() => setFinding(false)} />
 
       <main id="main" tabIndex={-1} className="relative z-[1] outline-none">
-        {/* Hero: centred introduction, then the top three projects over the metal light. */}
-        <section className="relative px-5 pt-[118px] lg:pt-[168px] pb-14 lg:pb-20">
+        {/* Hero: his line beside a model the visitor can teach, then the top three projects over the metal light. */}
+        <section className="relative px-5 pt-[104px] lg:pt-[136px] pb-14 lg:pb-20">
           <div aria-hidden="true" className="hero-scene absolute inset-x-0 bottom-0"><MetalShader className="absolute inset-0 w-full h-full" /></div>
           <div aria-hidden="true" className="guides absolute inset-y-0 hidden lg:block" />
           <div className="relative max-w-[1220px] mx-auto flex flex-col gap-12 lg:gap-16">
-            <div className="flex flex-col items-center text-center gap-4 lg:gap-5">
-              <span className="py-[7px] px-4 rounded-full border border-[var(--border)] bg-[var(--surf)] text-[14px] font-medium" dir="ltr">{t.badge}</span>
-              <h1 className="text-[48px] sm:text-[68px] lg:text-[84px] font-bold leading-[1.2] tracking-[-0.03em]">{t.name}</h1>
-              <p className="text-[20px] lg:text-[26px] font-semibold text-[var(--line)] text-balance">{t.role}</p>
-              <p className="text-[16px] lg:text-[18px] leading-[1.8] text-[var(--muted)] max-w-[680px]">{t.heroText}</p>
-              <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-3 pt-2">
-                <Button href="#projects">{t.ctaProjects}</Button>
-                <a {...cv} className="ix ulink inline-flex items-center gap-2 text-[15px] font-semibold text-[var(--navy)]">{down}{t.cvRequest}</a>
+            {/* On phones the demo comes right after the statement, so the first screen has something to touch. */}
+            <div className="hero-top grid grid-cols-1 gap-x-14 gap-y-7">
+              <h1 className="hero-say flex flex-col gap-4 lg:gap-5">
+                <span className="text-[17px] lg:text-[20px] font-semibold leading-[1.6]">{t.name}<span className="block font-medium text-[var(--muted)]">{t.role}</span></span>
+                <span className="text-[clamp(30px,9.2vw,52px)] lg:text-[60px] font-bold leading-[1.3] tracking-[-0.02em]">{t.statement.map(x => <span key={x} className="block text-balance">{x} </span>)}</span>
+              </h1>
+              <div className="hero-play min-w-0"><KnnPlay t={t} /></div>
+              <div className="hero-more flex flex-col gap-5">
+                <p className="text-[16px] lg:text-[17px] leading-[1.9] text-[var(--muted)] max-w-[560px]">{t.heroText}</p>
+                <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+                  <Button href="#projects">{t.ctaProjects}</Button>
+                  <a {...cv} className="ix ulink inline-flex items-center gap-2 text-[15px] font-semibold text-[var(--navy)]">{down}{t.cvRequest}</a>
+                </div>
               </div>
             </div>
             {/* The three strongest projects come first, right under the introduction. */}
@@ -347,9 +353,9 @@ export function Portfolio({ initialLang }) {
               </div>
             </div>
           </div>
-          <dl data-reveal className="grid grid-cols-2 lg:grid-cols-4 gap-px overflow-hidden rounded-[20px] border border-[var(--border)] bg-[var(--border)]">
+          <dl data-reveal className="grid grid-cols-3 gap-px overflow-hidden rounded-[20px] border border-[var(--border)] bg-[var(--border)]">
             {t.stats.map(([n, l]) => (
-              <div key={l} className="flex flex-col-reverse justify-end items-center text-center gap-1 px-4 py-7 lg:py-10 bg-[var(--surf)]">
+              <div key={l} className="flex flex-col-reverse justify-end items-center text-center gap-1 px-2 lg:px-4 py-7 lg:py-10 bg-[var(--surf)]">
                 <dt className="text-[14px] lg:text-[15px] leading-[1.6] text-[var(--muted)]">{l}</dt>
                 <dd className="text-[30px] lg:text-[44px] leading-[1.2] font-bold text-[var(--navy)]" dir="ltr"><CountUp value={n} /></dd>
               </div>
@@ -361,13 +367,7 @@ export function Portfolio({ initialLang }) {
         <Section id="achievements">
           <Heading title={t.achievementsTitle} sub={t.achievementsText} />
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
-            <Cell className="lg:col-span-2" kind={A[1][0]} title={A[1][1]} text={A[1][2]}>
-              <ol className="pipe grid grid-cols-1 gap-3 sm:grid-cols-3">
-                {t.pipeline.map((x, i) => <li key={x} className={"flex items-center justify-center min-h-[64px] sm:min-h-[120px] px-4 rounded-[14px] border text-[15px] font-semibold " + (i === 1 ? "bg-[var(--btn)] border-[var(--btn)] text-white" : "bg-[var(--bg)] border-[var(--border)]")}>{x}</li>)}
-              </ol>
-            </Cell>
-            <Cell kind={A[2][0]} title={A[2][1]} text={A[2][2]} />
-            <Cell className="lg:col-span-3" kind={A[0][0]} title={A[0][1]} text={A[0][2]}>
+            <Cell className="lg:col-span-2" kind={A[0][0]} title={A[0][1]} text={A[0][2]}>
               <div className="flex flex-col gap-3">
                 <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
                   {S.publications.map(p => (
@@ -383,8 +383,12 @@ export function Portfolio({ initialLang }) {
                 <a href={L.orcid} {...ext} className="ix ulink self-start text-[15px] font-semibold text-[var(--navy)]">{t.orcidLabel}</a>
               </div>
             </Cell>
+            <Cell kind={A[2][0]} title={A[2][1]} text={A[2][2]} />
           </div>
         </Section>
+
+        {/* The result: one full-width band, the only one of its kind on the page */}
+        <Result t={t} paper={S.publications[1].url} />
 
         {/* Experience: a timeline, with the tools I use as logos */}
         <Section id="experience">

@@ -2,6 +2,7 @@
 @source "./app.jsx";
 @source "./metal.jsx";
 @source "./extras.jsx";
+@source "./play.jsx";
   @custom-variant dark (&:where(.dark, .dark *));
   /* Colours from the FigCraft design (X account identity), with a dark set */
   :root {
@@ -9,14 +10,14 @@
     --bg:#F3F5F8; --surf:#FFFFFF; --surf-a:rgba(255,255,255,.6); --nav:rgba(255,255,255,.9); --border:#DCE3EC; --text:#0B1F3A; --muted:#5A6B82;
     --navy:#0A2F5C; --soft:#E6EEF7; --line:#2F6FB0; --btn:#0A2F5C; --btn-h:#0B1F3A; --shadow:rgba(10,47,92,.08); --glow:rgba(10,47,92,.28); --bg-motion:.5;
     --cta-bg:#FFFFFF; --cta-border:#DCE3EC; --cta-title:#0A2F5C; --cta-text:#5A6B82; --cta-btn:#0A2F5C; --cta-btn-text:#FFFFFF; --cta-btn-h:#0B1F3A;
-    --grid:rgba(10,47,92,.07); --tile-a:#0A2F5C; --tile-b:#0B1F3A; --band:#050A16;
+    --grid:rgba(10,47,92,.07); --tile-a:#0A2F5C; --tile-b:#0B1F3A; --band:#050A16; --warm:#E8871E;
   }
   :root.dark {
     color-scheme: dark;
     --bg:#0A111E; --surf:#111B2C; --surf-a:rgba(17,27,44,.55); --nav:rgba(17,27,44,.88); --border:#22324D; --text:#E8EEF7; --muted:#9BABC2;
     --navy:#8DB8F2; --soft:#18294A; --line:#7FB2F0; --btn:#1F5BA8; --btn-h:#2A6CC4; --shadow:rgba(0,0,0,.35); --glow:rgba(127,178,240,.35); --bg-motion:1;
     --cta-bg:linear-gradient(180deg,#0A2F5C 0%,#0B1F3A 100%); --cta-border:#22324D; --cta-title:#FFFFFF; --cta-text:#C9D6E8; --cta-btn:#FFFFFF; --cta-btn-text:#0A2F5C; --cta-btn-h:#E6EEF7;
-    --grid:rgba(127,178,240,.07); --tile-a:#1B4E8A; --tile-b:#0A2F5C; --band:linear-gradient(180deg,#0D2546 0%,#081428 100%);
+    --grid:rgba(127,178,240,.07); --tile-a:#1B4E8A; --tile-b:#0A2F5C; --band:linear-gradient(180deg,#0D2546 0%,#081428 100%); --warm:#FFA63D;
   }
   @layer base {
     html { scroll-behavior: smooth; background: var(--bg); transition: background-color .2s; }
@@ -115,7 +116,7 @@
   .tl-fill { position: absolute; inset: 0; border-radius: 2px; transform-origin: top; scale: 1 var(--p, 0);
     background: linear-gradient(to bottom, var(--navy), var(--line)); box-shadow: 0 0 6px var(--line), 0 0 18px var(--glow), 0 0 36px var(--glow); }
   .tl-rail::after { content: ""; position: absolute; left: 50%; top: calc(var(--p, 0) * 100%); width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%;
-    background: var(--line); box-shadow: 0 0 0 4px var(--soft), 0 0 16px 4px var(--glow); opacity: calc(min(1, var(--p, 0) * 40)); }
+    background: var(--warm); box-shadow: 0 0 0 4px var(--soft), 0 0 16px 4px var(--glow); opacity: calc(min(1, var(--p, 0) * 40)); }
   .timeline.is-live .tl-dot { transition: background-color .35s, box-shadow .35s, scale .35s; }
   .timeline.is-live .tl-item.is-on .tl-dot { background: var(--line); box-shadow: 0 0 0 5px var(--soft), 0 0 14px var(--glow); }
   .timeline.is-live .tl-item:not(.is-on) .tl-dot { scale: .8; }
@@ -131,6 +132,22 @@
   .hero-scene { height: min(760px, 62%); overflow: hidden; isolation: isolate; background: #0A2F5C; -webkit-mask-image: linear-gradient(transparent, #000 45%); mask-image: linear-gradient(transparent, #000 45%); }
   .hero-scene > * { mix-blend-mode: screen; }
   :root.dark .hero-scene { background: #050A16; }
+  /* Hero layout: statement and details on one side, the demo on the other. The warm colour marks results and things that react. */
+  @media (min-width: 1024px) {
+    .hero-top { grid-template-columns: 1fr 1.12fr; grid-template-rows: 1fr auto auto 1fr; }
+    .hero-say { grid-area: 2 / 1; } .hero-more { grid-area: 3 / 1; } .hero-play { grid-area: 1 / 2 / 5 / 3; }
+  }
+  .play-canvas { height: 320px; cursor: crosshair; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+  @media (min-width: 1024px) { .play-canvas { height: 460px; } }
+  .play-canvas:focus-visible { outline-offset: -4px; border-radius: 24px; }
+  .play-read { position: absolute; inset-inline-start: 12px; bottom: 12px; margin: 0; padding: 6px 12px; border-radius: 10px; background: var(--surf); font-size: 14px; font-weight: 600; line-height: 1.6; pointer-events: none; }
+  .play-read i, .play .dot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: var(--line); } .play-read i { margin-inline-end: 8px; vertical-align: -1px; }
+  .play-read i.is-warm, .play .dot.is-warm { background: var(--warm); }
+  /* The 99.14% band: dark in both themes. */
+  .result { background: linear-gradient(160deg, #0A2F5C, #050A16 70%); color: #fff; }
+  .result-num { margin: 0; font-family: Inter, sans-serif; font-weight: 700; font-size: clamp(76px, 21vw, 168px); line-height: 1; letter-spacing: -.05em; color: #FFA63D; font-variant-numeric: tabular-nums; }
+  .result-pick { min-height: 44px; padding-inline: 16px; border-radius: 10px; border: 1px solid rgba(255,255,255,.28); font: 600 14px Inter, sans-serif; color: #fff; cursor: pointer; transition: background-color .2s, color .2s, border-color .2s; }
+  .result-pick:hover { border-color: #fff; } .result-pick.is-on { background: #FFA63D; border-color: #FFA63D; color: #1A1300; } .result-pick:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
   .guides { inset-inline: max(20px, calc(50% - 650px)); border-inline: 1px dashed var(--border); }
   .window { box-shadow: 0 30px 70px -34px var(--glow); }
   .th, .td { padding: 14px 20px; text-align: start; border-bottom: 1px solid var(--border); font-weight: 500; }
