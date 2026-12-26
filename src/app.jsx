@@ -1,8 +1,13 @@
+import {Bridge,Motion} from "./Motion.jsx";
+import Story from "./Story.jsx";
+import {Journey,Lab,Flow,Mateen,Finale} from "./Explore.jsx";
+import {Gallery,Ask} from "./Scenes.jsx";
+import { Opening } from "./Opening.jsx";
 import React from "react";
 import { MetalShader } from "./metal.jsx";
 import { CountUp, Palette, Tick, copyText, useLiveLine, ScrollWords } from "./extras.jsx";
 import { TOOLS, ToolLogo } from "./logos.jsx";
-import { KnnPlay, Result } from "./play.jsx";
+import { KnnPlay } from "./play.jsx";
 import { Bayan } from "./bayan.jsx";
 import { TikTok, TikTokMark } from "./tiktok.jsx";
 
@@ -201,7 +206,7 @@ export function Portfolio({ initialLang }) {
   const [dark, setDark] = React.useState(() => typeof document !== "undefined" && document.documentElement.classList.contains("dark"));
   const [here, setHere] = React.useState("");
   const [scrolled, setScrolled] = React.useState(false);
-  React.useEffect(() => { document.documentElement.classList.toggle("dark", dark); }, [dark]);
+  React.useEffect(() => { document.documentElement.classList.toggle("dark", dark);document.querySelector('meta[name="theme-color"]')?.setAttribute("content",dark?"#031327":"#f6f9ff"); }, [dark]);
   React.useEffect(() => {
     // Follow the device setting until the visitor picks a mode.
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
@@ -210,7 +215,8 @@ export function Portfolio({ initialLang }) {
     return () => mq.removeEventListener("change", onChange);
   }, []);
   const pickTheme = next => {
-    setDark(next);
+    if(next!==dark)window.dispatchEvent(new CustomEvent("enad-cue",{detail:"switch"}));
+    if(document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.startViewTransition(()=>{document.documentElement.classList.toggle("dark",next);setDark(next)}); else setDark(next);
     try { localStorage.setItem("theme", next ? "dark" : "light"); } catch {}
   };
   const t = S.t[lang];
@@ -239,7 +245,7 @@ export function Portfolio({ initialLang }) {
         entries.forEach(e => {
           e.target.dataset.state = e.isIntersecting ? "in" : (e.boundingClientRect.top < 0 ? "above" : "below");
         });
-      }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" }) };
+      }, { threshold: 0.01, rootMargin: "0px 0px -2% 0px" }) };
     }
     const { set, io } = seen.current;
     document.querySelectorAll("[data-reveal]").forEach(el => {
@@ -253,7 +259,7 @@ export function Portfolio({ initialLang }) {
     const path = lang === "en" ? "/en/" : "/";
     const q = new URLSearchParams(location.search); q.delete("lang");
     const rest = (q.toString() ? "?" + q : "") + location.hash;
-    if (location.pathname !== path || location.search !== (q.toString() ? "?" + q : "")) history.replaceState(null, "", path + rest);
+    if (location.pathname !== path || location.search !== (q.toString() ? "?" + q : "")) location.protocol!=="file:" && history.replaceState(null, "", path + rest);
     document.title = t.pageTitle;
   }, [lang]);
 
@@ -281,6 +287,7 @@ export function Portfolio({ initialLang }) {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
   const findable = [
+    ...["lab","journey"].map((key,i)=>({href:"#"+key,title:(lang==="ar"?["المختبر","رحلتي"]:["Lab","Journey"])[i],find:key,kind:t.kindSection})),
     ...Object.entries(t.nav).map(([k, v]) => ({ href: "#" + k, title: v, find: k, kind: t.kindSection })),
     ...S.projects.map(p => ({ href: "https://github.com/IDE21/" + p.repo, title: p[lang][0], find: p.ar[0] + " " + p.en[0] + " " + p.repo + " " + p.lang + " " + S.categories[p.cat].ar + " " + S.categories[p.cat].en, kind: t.kindProject, ext: true })),
     ...S.publications.map(p => ({ href: p.url, title: p.title, find: p.venue + " IEEE ورقة بحث الزهايمر", kind: t.kindPaper, ext: true })),
@@ -300,7 +307,7 @@ export function Portfolio({ initialLang }) {
     <div id="top" className="relative w-full min-h-dvh overflow-x-clip bg-[var(--bg)]">
       {/* For keyboard and screen reader users: jump past the header straight to the content. */}
       <a href="#main" className="skip">{t.skip}</a>
-      <header className="fixed top-0 inset-x-0 z-30 px-3 pt-3">
+      <button className="lite-toggle" onClick={()=>{localStorage.lite=document.documentElement.classList.contains("lite")?"0":"1";location.reload()}}>{lang==="ar"?"الأداء":"Mode"} <span/></button><header className="fixed top-0 inset-x-0 z-30 px-3 pt-3">
         <div className={"head mx-auto flex items-center justify-between gap-3 rounded-[16px] border ps-4 pe-2 py-2 " + (scrolled ? "is-floating" : "max-w-[1220px]")}>
           <a href="#top" className="ix brand inline-flex items-center gap-[10px] rounded-[8px] font-bold text-[16px] whitespace-nowrap"><span className="brand-mark inline-flex text-[var(--navy)]"><Logo size={22} /></span><span className="fold brand-name" aria-hidden={scrolled || undefined}>{t.name}</span></a>
           <nav className="hidden lg:flex gap-3 xl:gap-6 text-[14px] xl:text-[15px] font-medium text-[var(--muted)]">
@@ -326,7 +333,8 @@ export function Portfolio({ initialLang }) {
 
       <main id="main" tabIndex={-1} className="relative z-[1] outline-none">
         {/* Hero: his line beside a model the visitor can teach, then the top three projects over the metal light. */}
-        <section className="relative px-5 pt-[104px] lg:pt-[136px] pb-14 lg:pb-20">
+        <Motion lang={lang}/><Story t={t} lang={lang} />
+        <section id="intro" className="relative px-5 pt-[104px] lg:pt-[136px] pb-14 lg:pb-20">
           <div aria-hidden="true" className="hero-scene absolute inset-x-0 bottom-0"><MetalShader className="absolute inset-0 w-full h-full" /></div>
           <div aria-hidden="true" className="guides absolute inset-y-0 hidden lg:block" />
           <div className="relative max-w-[1220px] mx-auto flex flex-col gap-12 lg:gap-16">
@@ -334,7 +342,7 @@ export function Portfolio({ initialLang }) {
             <div className="hero-top grid grid-cols-1 gap-x-14 gap-y-7">
               <h1 className="hero-say flex flex-col gap-4 lg:gap-5">
                 <span className="text-[17px] lg:text-[20px] font-semibold leading-[1.6]">{t.name}<span className="block font-medium text-[var(--muted)]">{t.role}</span></span>
-                <span className="text-[clamp(30px,9.2vw,52px)] lg:text-[60px] font-bold leading-[1.3] tracking-[-0.02em]">{t.statement.map(x => <span key={x} className="block text-balance">{x} </span>)}</span>
+                <span className="text-[clamp(30px,9.2vw,52px)] lg:text-[60px] font-bold leading-[1.3] tracking-[-0.02em]">{lang==="ar"?"جرّب كيف يصنّف النموذج النقاط":"Explore how a model classifies points"}</span>
               </h1>
               <div className="hero-play min-w-0"><KnnPlay t={t} /></div>
               <div className="hero-more flex flex-col gap-5">
@@ -347,18 +355,12 @@ export function Portfolio({ initialLang }) {
               </div>
             </div>
             {/* The three strongest projects come first, right under the introduction. */}
-            <div id="top-projects" className="flex flex-col gap-5 scroll-mt-[90px]">
-              <div className="flex flex-wrap items-end justify-between gap-3">
-                <h2 className="text-[24px] lg:text-[30px] font-bold">{t.topProjects}</h2>
-                <MoreButton href="#projects">{t.allProjectsBtn}</MoreButton>
-              </div>
-              <Showcase t={t} lang={lang} />
-            </div>
+
           </div>
         </section>
 
         {/* About */}
-        <Section id="about">
+        <Bridge kind={0}/><Lab ar={lang==="ar"}/><Section id="about">
           <div className="grid grid-cols-1 gap-5 lg:grid-cols-[1fr_1.6fr] lg:gap-12">
             <h2 data-reveal className="text-[34px] lg:text-[48px] font-bold leading-[1.25] tracking-[-0.02em]">{t.aboutTitle}</h2>
             <div className="flex flex-col gap-6">
@@ -384,7 +386,7 @@ export function Portfolio({ initialLang }) {
         </Section>
 
         {/* Experience: a timeline, with the tools I use as logos */}
-        <Section id="experience">
+        <Bridge kind={1}/><Journey ar={lang==="ar"}/><Section id="experience">
           <Heading title={t.experienceTitle} sub={t.experienceText} />
           <div data-reveal className="flex flex-col gap-4">
             <h3 className="text-[15px] font-semibold text-[var(--muted)]">{t.toolsLabel}</h3>
@@ -399,12 +401,19 @@ export function Portfolio({ initialLang }) {
           </div>
           <Timeline t={t} lang={lang} items={S.experience} />
         </Section>
+<Bridge kind={2}/><div className="portfolio-wrap">            <div id="top-projects" className="flex flex-col gap-5 scroll-mt-[90px]">
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <h2 className="text-[24px] lg:text-[30px] font-bold">{t.topProjects}</h2>
+                <MoreButton href="#projects">{t.allProjectsBtn}</MoreButton>
+              </div>
+              <Gallery t={t} lang={lang} /><Flow ar={lang==="ar"}/><Mateen ar={lang==="ar"}/>
+            </div></div>
 
         {/* TikTok videos */}
-        <TikTok t={t} href={L.tiktok} videos={videos} />
+        <Bridge kind={3}/><TikTok t={t} href={L.tiktok} videos={videos} />
 
         {/* Achievements: research and results only */}
-        <Section id="achievements">
+        <Bridge kind={4}/><Section id="achievements">
           <Heading title={t.achievementsTitle} sub={t.achievementsText} />
           <div className="grid grid-cols-1 gap-4 lg:grid-cols-3">
             <Cell className="lg:col-span-2" kind={A[0][0]} title={A[0][1]} text={A[0][2]}>
@@ -428,7 +437,6 @@ export function Portfolio({ initialLang }) {
         </Section>
 
         {/* The result: one full-width band, the only one of its kind on the page */}
-        <Result t={t} paper={S.publications[1].url} />
 
         {/* Education and certificates, side by side as plain lines */}
         <Section id="education">
@@ -487,9 +495,9 @@ export function Portfolio({ initialLang }) {
         )}
 
         {/* Contact */}
-        <section id="contact" className="px-3 lg:px-5 pt-8 pb-5">
+        <Bridge kind={5}/><Finale ar={lang==="ar"}/><section id="contact" className="px-3 lg:px-5 pt-8 pb-5">
           <div data-reveal className="contact relative overflow-hidden max-w-[1400px] mx-auto px-5 py-16 lg:py-28 rounded-[24px] lg:rounded-[32px] text-white">
-            <div className="relative flex flex-col items-center text-center gap-5">
+            <Opening t={t} lang={lang} end/> <div className="relative flex flex-col items-center text-center gap-5">
               <h2 className="text-[46px] lg:text-[80px] font-bold leading-[1.25] tracking-[-0.03em]">{t.contactTitle}</h2>
               <p className="text-[17px] lg:text-[19px] leading-[1.8] text-[#C9D6E8] max-w-[520px]">{t.contactText}</p>
               <a href={"mailto:" + L.email} aria-label={t.emailLabel} className="ix ulink text-[20px] sm:text-[26px] font-bold" dir="ltr">{L.email}</a>
@@ -517,7 +525,7 @@ export function Portfolio({ initialLang }) {
           </div>
           <div className="flex flex-wrap justify-between gap-3 pt-5 border-t border-[var(--border)] text-[14px] text-[var(--muted)]"><p>{t.footer}</p><a href="#top" className="ix ulink">{t.backTop}</a></div>
         </div>
-      </footer>
+      </footer><Ask key={lang} t={t} lang={lang}/>
     </div>
   );
 }

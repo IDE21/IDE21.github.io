@@ -6,10 +6,24 @@ createRoot(document.getElementById("root")).render(<Portfolio />);
 
 // Optional visitor counter: GoatCounter needs no cookies. Turned on by links.goatcounter in content.js.
 const gc = window.SITE.links.goatcounter;
-if (gc) {
+if (gc && location.hostname === "enadalruqi.sa") {
   const s = document.createElement("script");
   s.async = true;
   s.src = "https://gc.zgo.at/count.js";
   s.dataset.goatcounter = "https://" + gc + ".goatcounter.com/count";
   document.head.appendChild(s);
 }
+if(matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matches){
+ let active;
+ document.addEventListener('pointermove',e=>{
+  const target=e.target.closest('.btn,.ask,.work a');
+  if(active&&active!==target)active.style.translate='';
+  active=target;
+  if(!target)return;
+  const r=target.getBoundingClientRect();
+  target.style.translate=Math.max(-6,Math.min(6,(e.clientX-r.left-r.width/2)*.13))+'px '+(e.clientY-r.top-r.height/2)*.19+'px';
+ });
+}
+document.documentElement.classList.toggle('lite',localStorage.lite==='1'||(localStorage.lite!=='0'&&(matchMedia('(prefers-reduced-motion:reduce)').matches||navigator.hardwareConcurrency<=4)));
+const pointer=document.createElement('div');pointer.className='orb';document.body.append(pointer);
+window.addEventListener('pointermove',e=>{pointer.style.transform='translate('+e.clientX+'px,'+e.clientY+'px)';pointer.classList.toggle('on',!!e.target.closest('button,a,input,.volume'))})

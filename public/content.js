@@ -285,6 +285,9 @@ window.SITE = {
         metrics: [["0.699", "mAP50 on 3,053 test images the model never saw"], ["16%", "of the official validation images are copies of training images"]] } },
   ],
   projects: [
+    { repo: "mateen", cat: "llm", lang: "Windows · macOS", result: { value: "Excel + Word", ar: "مصفوفة تحقق ومسودة تقرير", en: "Attainment matrix and report draft" },
+      ar: ["متين | مساعد جودة المقرر", "يقرأ متين توصيف المقرر وأسئلة الاختبارات على جهازك، ويقترح مخرج التعلّم لكل سؤال. بعد مراجعتك وإدخال الدرجات، يحسب نسب التحقق ويجهّز مصفوفة Excel ومسودة تقرير Word وملف تدقيق يوضّح مصدر كل رقم."],
+      en: ["Mateen | Course quality assistant", "Mateen reads course specifications and exams locally and suggests a learning outcome for each question. Once you review the mapping and enter grades, it calculates attainment and produces an Excel matrix, a Word report draft and an audit trail for each figure."] },
     { repo: "Bayan-Project", cat: "finance", lang: "Python", featured: true,
       demo: "https://enadalruqi.sa/Bayan-Project/reports/showcase.html", demoLabel: { ar: "صفحة العرض", en: "Showcase" },
       ar: ["بيان: توقّع أرباح الشركات السعودية", "يقرأ التقارير المالية للشركات السعودية المدرجة، حتى الممسوح منها ضوئياً، ويتحقق من كل رقم بفحوص محاسبية، ثم يتوقع اتجاه أرباحها في الربع القادم ويشرح كل توقع بالأرقام التي دفعته. أداة دعم قرار مفسَّرة، وليست توصية استثمارية."],

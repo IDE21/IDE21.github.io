@@ -1,0 +1,76 @@
+import React,{useRef,useEffect,useState} from 'react';
+import {volume} from './volume';
+const clamp=x=>Math.max(0,Math.min(1,x)),smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
+const rows=window.SITE.showcase[1].chart.rows;
+export default function Story({lang,t}){
+ const ar=lang==='ar',root=useRef(),model=useRef(0),[choice,choose]=useState(0),[step,set]=useState(0);
+ const wrong=i=>Math.round((100-rows[i][1])*10);
+ function go(i){const el=root.current;window.scrollTo({top:scrollY+el.getBoundingClientRect().top+(el.offsetHeight-el.firstChild.offsetHeight)*[0,.445,.87][i],behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})}
+ useEffect(()=>{
+ const el=root.current,host=el.querySelector('.galaxy'),canvas=host.firstChild,ctx=canvas.getContext('2d'),lite=document.documentElement.classList.contains('lite'),reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const mesh=!lite&&!reduce&&volume(host);
+ let w,h,frame,old=0,targets=[],mx=-999,my=-999,prev=-1;
+ const image=new Image();
+ image.onload=()=>{
+ const temp=document.createElement('canvas');temp.width=214;temp.height=186;const g=temp.getContext('2d');g.drawImage(image,0,0,214,186);
+ const data=g.getImageData(0,0,214,186).data;
+ for(let j=0;j<data.length;j+=4)if(data[j+3]>128)targets.push([(j/4%214-107)/214,(Math.floor(j/856)-93)/214]);wake()
+ };image.src='/logo-e.png';
+ const TAU=2*Math.PI;
+ function wake(){if(!frame)frame=requestAnimationFrame(paint)}
+ function resize(){w=host.clientWidth;h=host.clientHeight;const d=Math.min(devicePixelRatio,2);canvas.width=w*d;canvas.height=h*d;ctx.setTransform(d,0,0,d,0,0);mesh?.resize(w,h);wake()}
+ function move(e){const b=host.getBoundingClientRect();mx=e.clientX-b.left;my=e.clientY-b.top;wake()}
+ function leave(){mx=my=-999}
+ function paint(now){
+ frame=0;const b=el.getBoundingClientRect();if(b.bottom<=0||b.top>=innerHeight)return;
+ if(!reduce&&now-old<(lite?55:22)){wake();return}old=now;
+ const p=clamp(-b.top/(b.height-el.firstChild.offsetHeight)),idx=p<.245?0:p<.67?1:2;
+ if(prev!==idx){prev=idx;set(idx)}
+ const q=reduce?idx/2:p,A=smooth((q-.07)/.27),B=smooth((q-.56)/.23),grid=A-B;
+ const quiet=document.documentElement.classList.contains("reading7");if(!reduce&&!quiet&&grid<1)wake();
+ const t=reduce||quiet?0:now*.00032,s=Math.min(w*.88,h*.97),cx=w*.5,cy=h*.5,err=wrong(model.current);
+ ctx.clearRect(0,0,w,h);
+ const dark=document.documentElement.classList.contains('dark');
+ const n=lite?2000:5000;
+ let count=0;
+ for(let i=0;i<n;i++){
+ const j=i%1000,phi=(j*.61803398875%1)*TAU+t,band=i%5,v=TAU*(i/n)+t*.25;
+ const a=phi+.4*Math.sin(v*3),r=.31+.095*Math.cos(v*3+2*a)+.035*Math.cos(4*phi+v);
+ const z=.155*Math.sin(2*a+v*3)+.035*Math.sin(7*a+t);
+ let x=cx+s*(r*Math.cos(a)*.89-z*.4),y=cy+s*(r*Math.sin(a)*.74+z*.62+.13*Math.cos(a));
+ const error=j>=1000-err;
+ const pitch=s/40;
+ x+=(cx+((j%40)-19.5)*pitch-x)*A;y+=(cy+(Math.floor(j/40)-12)*pitch-y)*A;
+ const target=targets[(i*2089)%targets.length];
+ if(target){x+=(cx+target[0]*s*.87-x)*B;y+=(cy+target[1]*s*.87-y)*B}
+ const dx=x-mx,dy=y-my,force=reduce||quiet?0:clamp(1-Math.hypot(dx,dy)/95)*(1-grid);
+ x+=dx*force*1.6;y+=dy*force*1.6;
+ if(i>=1000&&grid>.999)continue;
+ const size=Math.max(.68,s*(.0022+.0022*(i%23/23)+.001*Math.sin(a)))*(1-grid)+(i<1000?pitch*(error?.435:.302)*grid:0);
+ const color=grid>.52?(error?(dark?'#ffad4b':'#c54408'):(dark?'#508fc7':'#4986bb')):band===0?'#ffb359':band===1?(dark?'#edfaff':'#0055bb'):band===2?'#19b9e4':band===3?(dark?'#61e9ff':'#013a87'):'#1879ff';
+ if(mesh)mesh.add(count++,x,y,z*.69*(1-A)+.012*B*Math.sin(phi),size,color);
+ else{ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,size,0,TAU);ctx.fill()}
+ }
+ if(mesh)mesh.paint(count,t*(1-grid),0,cx,cy)
+ }
+ const obs=new MutationObserver(wake);obs.observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+ el.addEventListener('pointermove',move);el.addEventListener('pointerleave',leave);el.addEventListener('change',wake);
+ window.addEventListener('resize',resize);window.addEventListener('scroll',wake,{passive:true});resize();el.redraw=wake;
+ return ()=>{cancelAnimationFrame(frame);obs.disconnect();mesh?.stop();image.onload=null;el.removeEventListener('pointermove',move);el.removeEventListener('pointerleave',leave);el.removeEventListener('change',wake);window.removeEventListener('resize',resize);window.removeEventListener('scroll',wake)}
+ },[]);
+ const names=ar?['السؤال','التجربة','عناد']:['Question','Explore','Enad'];
+ return <div className="story" ref={root}><div className="frame4">
+ <div className="galaxy" aria-hidden="true"><canvas/></div>
+ <div className="words4" key={step}>
+ {step===0?<><p className="who4">{t.name}　·　{ar?'علم البيانات والذكاء الاصطناعي':'Data science & AI'}</p>
+ <h2>{t.statement[0]}<br/><span>{t.statement[1]}</span></h2>
+ <p>{ar?'إذا كانت دقّة النموذج 99.14٪، كم صورة بيخطئ فيها من كل ألف؟':'At 99.14% accuracy, how many images out of a thousand would the model get wrong?'}</p>
+ <button className="enter4" onClick={()=>go(1)}>{ar?'شوفها بالنقاط':'See the dots'}　↓</button>
+ <a href="#top-projects">{ar?'مشاريعي':'Projects'} ↗</a></>:step===1?<><p className="who4" dir="ltr">ADNI　/　IEEE FICAC 2025</p>
+ <h2 aria-live="polite"><span>{wrong(choice)}</span> {ar?(wrong(choice)===9?'أخطاء تقريبًا':'خطأ تقريبًا'):'est. errors'}</h2><p>{ar?'كل نقطة صورة. البرتقالي أخطاء متوقعة لكل ألف صورة، بحساب تقريبي من دقة البحث.':'Each dot is one image. Orange dots estimate errors per 1,000 using the reported accuracy.'}</p>
+ <div className="models4">{rows.map(([name,val],i)=><button key={i} dir="ltr" aria-pressed={choice===i} onClick={()=>{choose(i);model.current=i;root.current.redraw?.()}}>{name} <b>{val}%</b></button>)}</div>
+ <a href={window.SITE.publications[1].url} target="_blank" rel="noopener">{ar?'الورقة العلمية':'Read the paper'} ↗</a></>:<><p className="who4">{ar?'وراء الأرقام':'Behind the numbers'}</p><h2>{t.name}</h2><p>{t.role}</p><div className="choices">{['lab','journey'].map((id,i)=><a key={id} href={'#'+id}>{(ar?['المختبر','رحلتي']:['Lab','Journey'])[i]} ↓</a>)}</div></>}
+ </div>
+ <div className="rail4">{names.map((n,i)=><button key={i} aria-pressed={step===i} onClick={()=>go(i)}>0{i+1}　{n}</button>)}</div>
+ </div></div>
+}

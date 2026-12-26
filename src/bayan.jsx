@@ -20,7 +20,7 @@ export function Bayan({ t, lang, link, code }) {
   const next = React.useRef(null), ask = React.useRef(null), moved = React.useRef(false);
   // Keep the keyboard where the visitor is: on "next" after a guess, on the first answer after moving on.
   React.useEffect(() => { if (!moved.current) return; (open ? next : ask).current?.focus({ preventScroll: true }); }, [open, at]);
-  const pick = g => { moved.current = true; setGuesses(a => [...a, g]); };
+  const pick = g => { if(g===c.grew) window.dispatchEvent(new CustomEvent("enad-cue",{detail:"thumb"})); moved.current = true; setGuesses(a => [...a, g]); };
   const go = () => { moved.current = true; if (done) { setGuesses([]); setAt(0); } else setAt(at + 1); };
   const ok = (c.prob > 50) === c.grew;
   return (
@@ -41,7 +41,7 @@ export function Bayan({ t, lang, link, code }) {
             <h3 className="text-[18px] lg:text-[20px] font-bold">{b.company(c[lang])}</h3>
             <span className="text-[14px] text-[var(--muted)] whitespace-nowrap">{b.round(at + 1, CASES.length)}</span>
           </div>
-          <ul className="flex flex-col">
+          <ul key={at} className="flex flex-col">
             {c.rows.map(([k, v, s]) => (
               <li key={k} className="sheet-row">
                 <span className="text-[15px] leading-[1.6]">{b.figures[k]}</span>
