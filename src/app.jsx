@@ -216,7 +216,8 @@ export function Portfolio({ initialLang }) {
   }, []);
   const pickTheme = next => {
     if(next!==dark)window.dispatchEvent(new CustomEvent("enad-cue",{detail:"switch"}));
-    if(document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.startViewTransition(()=>{document.documentElement.classList.toggle("dark",next);setDark(next)}); else setDark(next);
+    document.documentElement.classList.toggle("dark", next);
+    setDark(next);
     try { localStorage.setItem("theme", next ? "dark" : "light"); } catch {}
   };
   const t = S.t[lang];
@@ -307,7 +308,7 @@ export function Portfolio({ initialLang }) {
     <div id="top" className="relative w-full min-h-dvh overflow-x-clip bg-[var(--bg)]">
       {/* For keyboard and screen reader users: jump past the header straight to the content. */}
       <a href="#main" className="skip">{t.skip}</a>
-      <button className="lite-toggle" onClick={()=>{localStorage.lite=document.documentElement.classList.contains("lite")?"0":"1";location.reload()}}>{lang==="ar"?"الأداء":"Mode"} <span/></button><header className="fixed top-0 inset-x-0 z-30 px-3 pt-3">
+      <button className="lite-toggle" onClick={()=>{localStorage.lite=document.documentElement.classList.contains("lite")?"0":"1";location.reload()}}>{lang==="ar"?"الأداء":"Motion"} <span/></button><header className="fixed top-0 inset-x-0 z-30 px-3 pt-3">
         <div className={"head mx-auto flex items-center justify-between gap-3 rounded-[16px] border ps-4 pe-2 py-2 " + (scrolled ? "is-floating" : "max-w-[1220px]")}>
           <a href="#top" className="ix brand inline-flex items-center gap-[10px] rounded-[8px] font-bold text-[16px] whitespace-nowrap"><span className="brand-mark inline-flex text-[var(--navy)]"><Logo size={22} /></span><span className="fold brand-name" aria-hidden={scrolled || undefined}>{t.name}</span></a>
           <nav className="hidden lg:flex gap-3 xl:gap-6 text-[14px] xl:text-[15px] font-medium text-[var(--muted)]">
@@ -320,8 +321,8 @@ export function Portfolio({ initialLang }) {
             </button>
             <div role="group" aria-label={t.themeLabel} className="relative shrink-0 flex gap-[2px] p-[2px] rounded-[12px] border border-[var(--border)] bg-[var(--surf)]">
               <span aria-hidden="true" className={"thumb " + (dark ? "is-dark" : "")} />
-              <button type="button" onClick={() => pickTheme(false)} aria-pressed={!dark} aria-label={t.lightMode} className={seg(!dark)}>{sun}</button>
-              <button type="button" onClick={() => pickTheme(true)} aria-pressed={dark} aria-label={t.darkMode} className={seg(dark)}>{moon}</button>
+              <button type="button" data-theme="light" title={t.lightMode} onClick={() => pickTheme(false)} aria-pressed={!dark} aria-label={t.lightMode} className={seg(!dark)}>{sun}</button>
+              <button type="button" data-theme="dark" title={t.darkMode} onClick={() => pickTheme(true)} aria-pressed={dark} aria-label={t.darkMode} className={seg(dark)}>{moon}</button>
             </div>
             <button type="button" onClick={() => setLang(lang === "ar" ? "en" : "ar")} aria-label={lang === "ar" ? "English" : "العربية"}
               className="ix hb shrink-0 border border-[var(--border)] bg-[var(--surf)] text-[14px] font-bold cursor-pointer hover:border-[var(--navy)]">{t.other}</button>

@@ -119,8 +119,35 @@ ${(lang === "en" ? ["inter-latin"] : ["noto-arabic", "noto-latin"]).map(f => `<l
   // Theme: the visitor's saved choice, else the device setting.
   (function () {
     var saved = null; try { saved = localStorage.getItem("theme"); } catch (e) {}
+    var target = new URL(location.href);
+    var choice = target.searchParams.get("theme");
+    if (choice === "light" || choice === "dark") {
+      saved = choice;
+      try { localStorage.setItem("theme", choice); } catch {}
+      target.searchParams.delete("theme");
+      history.replaceState(null, "", target.href);
+    }
     var dark = saved ? saved === "dark" : window.matchMedia("(prefers-color-scheme: dark)").matches;
-    document.documentElement.classList.toggle("dark", dark);
+    function applyTheme(isDark) {
+      document.documentElement.classList.toggle("dark", isDark);
+      document.querySelector('meta[name="theme-color"]').content = isDark ? "#031327" : "#f6f9ff";
+    }
+    function syncButtons() {
+      if (!document.documentElement.classList.contains("static-view")) return;
+      document.querySelectorAll("button[data-theme]").forEach(function(button) {
+        button.setAttribute("aria-pressed", String((button.dataset.theme === "dark") === document.documentElement.classList.contains("dark")));
+      });
+    }
+    document.addEventListener("DOMContentLoaded", syncButtons);
+    applyTheme(dark);
+    document.addEventListener("click", function(event) {
+      if (!document.documentElement.classList.contains("static-view")) return;
+      var button = event.target.closest("button[data-theme]");
+      if (!button) return;
+      applyTheme(button.dataset.theme === "dark");
+      syncButtons();
+      try { localStorage.setItem("theme", button.dataset.theme); } catch {}
+    });
   })();
 </script>
 </head>

@@ -845,3 +845,10 @@ html.static-view .words4{position:static;transform:none;translate:none;opacity:1
 html.static-view :is(.galaxy,.rail4,.enter4,.ask,.lite-toggle,.bridge,button,canvas,.orb){display:none!important}
 html.static-view [data-reveal]{opacity:1!important;transform:none!important;translate:none!important}
 html.static-view body:after{display:none}
+
+.head .thumb,.head .hs svg{pointer-events:none}
+.head .hs{touch-action:manipulation}
+html.static-view .tools button.hs[data-theme]{display:inline-flex!important}
+html.static-view .thumb{display:none}
+html.static-view.dark [data-theme=dark],html.static-view:not(.dark) [data-theme=light]{background:var(--soft);color:var(--navy)}
+@media(prefers-reduced-motion:no-preference){#top{transition:background-color .18s,color .18s}}
