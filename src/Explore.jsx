@@ -79,7 +79,9 @@ export function Flow({ar}){
 
 export function Mateen({ar}){
  const [step,select]=useState(0);
- const [title,copy]=window.SITE.projects.find(p=>p.repo==='mateen')[ar?'ar':'en'];
+ const project=window.SITE.projects.find(p=>p.repo==='mateen');
+ if(!project)return null;
+ const [title,copy]=project[ar?'ar':'en'];
  const tabs=ar?['ملفات المقرر','النتائج']:['Course files','Results'];
  return <article className="work" id="mateen">
  <div><small dir="ltr">05 / 05　·　MATEEN</small><h3>{title}</h3><p>{copy}</p>

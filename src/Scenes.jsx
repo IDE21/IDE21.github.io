@@ -63,8 +63,8 @@ export function Ask({lang,t}){
  const section=topic||guide.section;dialog.current.querySelector('input').value=q;guide.link("");
  if(!q.trim())return;
  const id=++request.current;
- if(topic==='mateen'||/متين|mateen/i.test(q)){
  const project=S.projects.find(p=>p.repo==='mateen');
+ if(project&&(topic==='mateen'||/متين|mateen/i.test(q))){
  busy(false);finish(true);guide.link('mateen');
  set([null,project[lang][1]+(ar?' متاح لويندوز وماك، والنموذج اختياري.':' Available for Windows and macOS with an optional local model.'),null,null,[['GitHub · Mateen','https://github.com/IDE21/mateen']]]);
  return;

@@ -3,6 +3,7 @@ import { build } from "esbuild";
 import { execFileSync } from "node:child_process";
 import { cpSync, mkdirSync, rmSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
+import { createHash } from "node:crypto";
 import vm from "node:vm";
 import { updateArticles } from "./scripts/medium.mjs";
 import { updateVideos } from "./scripts/tiktok.mjs";
@@ -25,6 +26,8 @@ await build({
 });
 execFileSync("npx", ["@tailwindcss/cli", "-i", "src/input.css", "-o", "dist/styles.css", "--minify"], { stdio: "inherit" });
 cpSync("public", "dist", { recursive: true });
+
+const asset = file => '/' + file + '?v=' + createHash('sha256').update(readFileSync('dist/' + file)).digest('hex').slice(0,12);
 
 // Build-time renderer: load content.js the way the browser does, then render each language.
 const sandbox = { window: {} };
@@ -107,10 +110,10 @@ const template = lang => {
 <meta name="twitter:image" content="${SITE_URL}/og-card.jpg">
 <script type="application/ld+json">${JSON.stringify(person)}</script>
 ${(lang === "en" ? ["inter-latin"] : ["noto-arabic", "noto-latin"]).map(f => `<link rel="preload" href="/fonts/${f}.woff2" as="font" type="font/woff2" crossorigin>`).join("")}
-<link rel="stylesheet" href="/styles.css">
-<script src="/content.js"></script>
-<script src="/articles.js"></script>
-<script src="/tiktok.js"></script>
+<link rel="stylesheet" href="${asset('styles.css')}">
+<script defer src="${asset('content.js')}"></script>
+<script defer src="${asset('articles.js')}"></script>
+<script defer src="${asset('tiktok.js')}"></script>
 <script>
   // Theme: the visitor's saved choice, else the device setting.
   (function () {
@@ -122,7 +125,7 @@ ${(lang === "en" ? ["inter-latin"] : ["noto-arabic", "noto-latin"]).map(f => `<l
 </head>
 <body>
 <div id="root">${hide(render(lang))}</div>
-<script src="/app.js"></script>
+<script defer src="${asset('app.js')}"></script>
 </body>
 </html>
 `;

@@ -8,7 +8,7 @@ export default function Story({lang,t}){
  function go(i){const el=root.current;window.scrollTo({top:scrollY+el.getBoundingClientRect().top+(el.offsetHeight-el.firstChild.offsetHeight)*[0,.445,.87][i],behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})}
  useEffect(()=>{
  const el=root.current,host=el.querySelector('.galaxy'),canvas=host.firstChild,ctx=canvas.getContext('2d'),lite=document.documentElement.classList.contains('lite'),reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
- const mesh=!lite&&!reduce&&volume(host);
+ const mesh=lite||reduce||matchMedia("(pointer:coarse)").matches ? null : volume(host);
  let w,h,frame,old=0,targets=[],mx=-999,my=-999,prev=-1;
  const image=new Image();
  image.onload=()=>{
