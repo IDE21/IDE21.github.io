@@ -379,7 +379,7 @@ export function Portfolio({ initialLang }) {
             {t.stats.map(([n, l]) => (
               <div key={l} className="flex flex-col-reverse justify-end items-center text-center gap-1 px-2 lg:px-4 py-7 lg:py-10 bg-[var(--surf)]">
                 <dt className="text-[14px] lg:text-[15px] leading-[1.6] text-[var(--muted)]">{l}</dt>
-                <dd className="text-[30px] lg:text-[44px] leading-[1.2] font-bold text-[var(--navy)]" dir="ltr"><CountUp value={n} /></dd>
+                <dd className="text-[30px] lg:text-[44px] leading-[1.2] font-bold text-[var(--navy)]" dir="ltr"><CountUp value={n === "repositories" ? String(new Set([...S.projects, ...S.showcase].map(p => p.repo.toLowerCase())).size) : n} /></dd>
               </div>
             ))}
           </dl>
