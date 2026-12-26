@@ -13,7 +13,29 @@ function restorePage(error) {
   root.replaceWith(snapshot);
 }
 function Site(){
-  React.useLayoutEffect(()=>{html.classList.remove("static-view")},[]);
+  React.useLayoutEffect(()=>{
+    html.classList.remove("static-view");
+    // The static first screen is shorter than the interactive story. Resolve
+    // direct links against the final layout, without stealing a user's scroll.
+    const fragment=location.hash;
+    const nav=performance.getEntriesByType("navigation")[0];
+    if(!fragment || (nav && nav.type!=="navigate"))return;
+    const target=document.getElementById(fragment.slice(1));
+    if(!target)return;
+    let cancelled=false;
+    const events=["pointerdown","touchstart","wheel","keydown"];
+    function stop(){
+      cancelled=true;
+      for(const name of events)window.removeEventListener(name,stop,true);
+    }
+    function align(){
+      if(!cancelled&&location.hash===fragment)target.scrollIntoView({behavior:"instant",block:"start"});
+    }
+    for(const name of events)window.addEventListener(name,stop,{capture:true,passive:true});
+    align();
+    Promise.resolve(document.fonts?.ready).then(()=>requestAnimationFrame(()=>{align();stop()}));
+    return stop;
+  },[]);
   return <Portfolio />;
 }
 if(new URLSearchParams(location.search).get("safe")!=="1"){

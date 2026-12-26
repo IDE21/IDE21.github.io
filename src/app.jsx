@@ -213,6 +213,11 @@ export function Portfolio({ initialLang }) {
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);
   }, []);
+  const toggleMotion = () => {
+    const lite = document.documentElement.classList.toggle("lite");
+    try { localStorage.lite = lite ? "1" : "0"; } catch { /* Use the in-memory setting. */ }
+    window.dispatchEvent(new Event("motionchange"));
+  };
   const pickTheme = next => {
     if(next!==dark)window.dispatchEvent(new CustomEvent("enad-cue",{detail:"switch"}));
     document.documentElement.classList.toggle("dark", next);
@@ -314,7 +319,7 @@ export function Portfolio({ initialLang }) {
     <div id="top" className="relative w-full min-h-dvh overflow-x-clip bg-[var(--bg)]">
       {/* For keyboard and screen reader users: jump past the header straight to the content. */}
       <a href="#main" className="skip">{t.skip}</a>
-      <button className="lite-toggle" onClick={()=>{localStorage.lite=document.documentElement.classList.contains("lite")?"0":"1";location.reload()}}>{lang==="ar"?"الأداء":"Motion"} <span/></button><header className="fixed top-0 inset-x-0 z-30 px-3 pt-3">
+      <button className="lite-toggle" onClick={toggleMotion}>{lang==="ar"?"الأداء":"Motion"} <span/></button><header className="fixed top-0 inset-x-0 z-30 px-3 pt-3">
         <div className={"head mx-auto flex items-center justify-between gap-3 rounded-[16px] border ps-4 pe-2 py-2 " + (scrolled ? "is-floating" : "max-w-[1220px]")}>
           <a href="#top" className="ix brand inline-flex items-center gap-[10px] rounded-[8px] font-bold text-[16px] whitespace-nowrap"><span className="brand-mark inline-flex text-[var(--navy)]"><Logo size={22} /></span><span className="fold brand-name" aria-hidden={scrolled || undefined}>{t.name}</span></a>
           <nav className="hidden lg:flex gap-3 xl:gap-6 text-[14px] xl:text-[15px] font-medium text-[var(--muted)]">

@@ -7,9 +7,16 @@ export default function Story({lang,t}){
  const wrong=i=>Math.round((100-rows[i][1])*10);
  function go(i){const el=root.current;window.scrollTo({top:scrollY+el.getBoundingClientRect().top+(el.offsetHeight-el.firstChild.offsetHeight)*[0,.445,.87][i],behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})}
  useEffect(()=>{
- const el=root.current,host=el.querySelector('.galaxy'),canvas=host.firstChild,ctx=canvas.getContext('2d'),lite=document.documentElement.classList.contains('lite'),reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ const el=root.current,host=el.querySelector('.galaxy'),canvas=host.firstChild,ctx=canvas.getContext('2d'),reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
  const mobile=matchMedia("(pointer:coarse), (max-width:930px)").matches;
- const mesh=lite||reduce||mobile ? null : volume(host);
+ let lite=document.documentElement.classList.contains('lite');
+ let mesh=lite||reduce||mobile ? null : volume(host);
+ function mode(){
+   lite=document.documentElement.classList.contains('lite');
+   if(lite&&mesh){mesh.stop();mesh=null}
+   if(!lite&&!mesh&&!reduce&&!mobile){mesh=volume(host);mesh?.resize(w,h)}
+   wake();
+ }
  let w,h,frame,old=0,targets=[],mx=-999,my=-999,prev=-1;
  const image=new Image();
  image.onload=()=>{
@@ -29,7 +36,7 @@ export default function Story({lang,t}){
  const idx=p<(prev === 0 ? .26 : .23)?0:p<(prev === 2 ? .65 : .69)?1:2;
  if(prev!==idx){prev=idx;set(idx)}
  const q=reduce?idx/2:p,A=smooth((q-.07)/.27),B=smooth((q-.56)/.23),grid=A-B;
- const quiet=document.documentElement.classList.contains("reading7");if(!reduce&&!quiet&&grid<1)wake();
+ const quiet=document.documentElement.classList.contains("reading7");if(!reduce&&!quiet&&!lite&&grid<1)wake();
  const t=reduce||quiet?0:now*.00032,s=Math.min(w*.88,h*.97),cx=w*.5,cy=h*.5,err=wrong(model.current);
  ctx.clearRect(0,0,w,h);
  const dark=document.documentElement.classList.contains('dark');
@@ -57,8 +64,8 @@ export default function Story({lang,t}){
  }
  const obs=new MutationObserver(wake);obs.observe(document.documentElement,{attributes:true,attributeFilter:['class']});
  el.addEventListener('pointermove',move);el.addEventListener('pointerleave',leave);el.addEventListener('change',wake);
- window.addEventListener('resize',resize);window.addEventListener('scroll',wake,{passive:true});resize();el.redraw=wake;
- return ()=>{cancelAnimationFrame(frame);obs.disconnect();mesh?.stop();image.onload=null;el.removeEventListener('pointermove',move);el.removeEventListener('pointerleave',leave);el.removeEventListener('change',wake);window.removeEventListener('resize',resize);window.removeEventListener('scroll',wake)}
+ window.addEventListener('motionchange',mode);window.addEventListener('resize',resize);window.addEventListener('scroll',wake,{passive:true});resize();el.redraw=wake;
+ return ()=>{cancelAnimationFrame(frame);obs.disconnect();mesh?.stop();image.onload=null;el.removeEventListener('pointermove',move);el.removeEventListener('pointerleave',leave);el.removeEventListener('change',wake);window.removeEventListener('motionchange',mode);window.removeEventListener('resize',resize);window.removeEventListener('scroll',wake)}
  },[]);
  const names=ar?['السؤال','التجربة','عناد']:['Question','Explore','Enad'];
  return <div className="story" ref={root}><div className="frame4">

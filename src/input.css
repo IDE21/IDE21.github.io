@@ -561,7 +561,7 @@ html[lang=ar] .words4 h2{font-size:min(3.72vw,7.2vh)}
 /* V5 · the ribbon links the six chapters */
 .bridge{display:block;width:100%;height:clamp(80px,10vw,158px);pointer-events:none}
 .bridge5{height:clamp(132px,19vw,270px);background:linear-gradient(var(--bg),#031630)}
-.lite .bridge{height:1px;background:var(--border)}
+.lite .bridge{visibility:hidden}
 :root{--side:1;--curve:cubic-bezier(.2,.78,.18,1)}
 [dir=rtl]{--side:-1}
 .story + #intro{background:linear-gradient(180deg,var(--bg),transparent)}
@@ -830,7 +830,7 @@ html:not(.lite) [data-mode=thumb] .arm6{animation:thumb7 .8s ease}
 html.reading7{scroll-behavior:auto}
 html.reading7 [data-motion],html.reading7 .visual{clip-path:none!important;translate:none!important;rotate:none!important;scale:none!important;transform:none!important;opacity:1!important}
 html.reading7 .endmark,html.reading7 .work::before,html.reading7 .work::after,html.reading7 .cell::before,html.reading7 .roads::before,html.reading7 .visual::after{display:none}
-html.reading7 .bridge{height:24px}
+
 @media(max-width:930px){.tour7 .ask{bottom:auto;top:17px;inset-inline-end:10px}.tour7 .ask .companion{width:42px}}
 #mateen .mateen-demo{aspect-ratio:auto;padding:5%;gap:16px}
 .mateen-demo img{width:100%;height:auto;border-radius:10px}
@@ -881,9 +881,6 @@ html.static-view.dark [data-theme=dark],html.static-view:not(.dark) [data-theme=
   html .bridge5{height:36px;background:linear-gradient(var(--bg),var(--soft))}
   footer{padding-bottom:calc(90px + env(safe-area-inset-bottom))!important;border-top:1px solid var(--border)}
   .qa,.contact{overflow-wrap:anywhere}
-  html.reading7 .bridge{height:78px}
-  html.reading7 .bridge5{height:36px}
-  html.lite .bridge{height:1px}
 }
 @media (max-width:640px){
   body:has(.head.is-floating) .progress7{display:none}
@@ -895,7 +892,6 @@ html.static-view.dark [data-theme=dark],html.static-view:not(.dark) [data-theme=
   .tour7 header{padding-inline-end:76px}
   .tour7 .ask{top:17px;bottom:auto}
   .bridge{height:52px}
-  html.reading7 .bridge:not(.bridge5){height:52px}
   .words4{top:42%}
   .galaxy{height:31%;top:10%}
   .frame4 .rail4{bottom:calc(60px + env(safe-area-inset-bottom))}
@@ -932,7 +928,6 @@ html.static-view.dark [data-theme=dark],html.static-view:not(.dark) [data-theme=
 }
 @media (prefers-reduced-motion:reduce){
   .finale canvas{display:none}.closing-text{display:block}
-  html.reading7 .bridge{height:1px}
 }
 @media (pointer:coarse), (max-width:930px){
   #contact{background:var(--soft)}
@@ -970,4 +965,26 @@ html.static-view.dark [data-theme=dark],html.static-view:not(.dark) [data-theme=
   .frame4 .words4 .models4 button{font-size:10px;line-height:1.3;min-height:28px;padding:3px}
   .frame4 .words4 .models4{margin-block:4px}
   .frame4 .words4 a,.frame4 .enter4{padding:5px 8px;margin-top:3px}
+}
+
+@media (pointer:coarse), (max-width:930px){
+  dialog.qa[open]{padding-block-start:0;scroll-padding-top:70px}
+  .qa .ask-header{display:flex;align-items:center;position:sticky;top:0;z-index:3;background:var(--surf);padding-block:6px;gap:8px}
+  .qa .ask-header button{order:1;margin-inline-start:auto;min-width:42px;min-height:42px}
+  .qa .ask-header .bot-title{font-size:clamp(18px,5vw,25px)}
+  .qa .ask-header .bot-title .companion{width:52px}
+  .qa [aria-live=polite]{overflow-wrap:anywhere}
+  .qa [aria-live=polite] p{margin-top:6px}
+  .qa .go7{min-height:44px}
+  .qa .questions7 button{min-height:42px}
+  .qa input{touch-action:manipulation}
+}
+@media (prefers-reduced-motion:reduce){
+  html .bridge,html .bridge5{height:1px}
+}
+
+html.static-view{scroll-behavior:auto}
+@media (pointer:coarse), (max-width:930px){
+  html{scroll-behavior:auto}
+  #top-projects{scroll-margin-top:80px}
 }

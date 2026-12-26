@@ -29,6 +29,7 @@ export function Companion({id,mode}){
   function reset(){center();blink?.cancel();schedule()}
   window.addEventListener('pointermove',move,{passive:true});
   document.documentElement.addEventListener('pointerleave',center);
+  window.addEventListener('motionchange',reset);
   window.addEventListener('blur',center);
   document.addEventListener('visibilitychange',reset);
   media.addEventListener('change',reset);
@@ -37,6 +38,7 @@ export function Companion({id,mode}){
    clearTimeout(blinkTimer);blink?.cancel();cancelAnimationFrame(frame);
    window.removeEventListener('pointermove',move);
    document.documentElement.removeEventListener('pointerleave',center);
+   window.removeEventListener('motionchange',reset);
    window.removeEventListener('blur',center);
    document.removeEventListener('visibilitychange',reset);media.removeEventListener('change',reset);
   }

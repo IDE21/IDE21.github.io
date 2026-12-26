@@ -126,7 +126,7 @@ export function Motion({lang}){
  }
  configure();
  window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule);
- media.addEventListener('change',configure);
- return ()=>{cancelAnimationFrame(frame);window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule);io.disconnect();media.removeEventListener('change',configure)}
+ media.addEventListener('change',configure);window.addEventListener('motionchange',configure);
+ return ()=>{cancelAnimationFrame(frame);window.removeEventListener('scroll',schedule);window.removeEventListener('resize',schedule);io.disconnect();media.removeEventListener('change',configure);window.removeEventListener('motionchange',configure)}
  },[lang]);return null
 }
