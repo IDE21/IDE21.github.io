@@ -2,7 +2,25 @@ import React from "react";
 import { createRoot } from "react-dom/client";
 import { Portfolio } from "./app.jsx";
 
-createRoot(document.getElementById("root")).render(<Portfolio />);
+const root = document.getElementById("root");
+const html = document.documentElement;
+const snapshot = root.cloneNode(true);
+function restorePage(error) {
+  console.error(error);
+  html.classList.remove("cinema","reveal-on","reading7","tour7");
+  html.classList.add("static-view");
+  document.body.style.removeProperty("overflow");
+  root.replaceWith(snapshot);
+}
+function Site(){
+  React.useLayoutEffect(()=>{html.classList.remove("static-view")},[]);
+  return <Portfolio />;
+}
+if(new URLSearchParams(location.search).get("safe")!=="1"){
+  const guard=new MutationObserver(()=>{if(!root.firstElementChild){guard.disconnect();restorePage("Empty app root")}});
+  guard.observe(root,{childList:true});
+  createRoot(root,{onUncaughtError:restorePage}).render(<Site />);
+}
 
 // Optional visitor counter: GoatCounter needs no cookies. Turned on by links.goatcounter in content.js.
 const gc = window.SITE.links.goatcounter;
@@ -24,6 +42,8 @@ if(matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matche
   target.style.translate=Math.max(-6,Math.min(6,(e.clientX-r.left-r.width/2)*.13))+'px '+(e.clientY-r.top-r.height/2)*.19+'px';
  });
 }
-document.documentElement.classList.toggle('lite',localStorage.lite==='1'||(localStorage.lite!=='0'&&(matchMedia('(prefers-reduced-motion:reduce)').matches||navigator.hardwareConcurrency<=4)));
+let preference;
+try { preference=localStorage.lite } catch {}
+document.documentElement.classList.toggle('lite',preference==='1'||(preference!=='0'&&(matchMedia('(prefers-reduced-motion:reduce)').matches||navigator.hardwareConcurrency<=4)));
 const pointer=document.createElement('div');pointer.className='orb';document.body.append(pointer);
 window.addEventListener('pointermove',e=>{pointer.style.transform='translate('+e.clientX+'px,'+e.clientY+'px)';pointer.classList.toggle('on',!!e.target.closest('button,a,input,.volume'))})

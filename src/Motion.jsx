@@ -8,6 +8,7 @@ export function Bridge({kind}){
  const ref=useRef();
  useEffect(()=>{
  const canvas=ref.current,ctx=canvas.getContext('2d');
+ if(!ctx)return;
  let id=0,visible=false,last=0;
  const media=matchMedia('(prefers-reduced-motion: reduce)');
  function wake(){if(!id&&visible&&!media.matches&&!document.documentElement.classList.contains('lite'))id=requestAnimationFrame(draw)}

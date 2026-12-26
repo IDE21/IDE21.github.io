@@ -80,7 +80,7 @@ const template = lang => {
   const t = S.t[lang];
   const url = SITE_URL + (lang === "en" ? "/en/" : "/");
   return `<!doctype html>
-<html lang="${lang}" dir="${t.dir}">
+<html class="static-view" lang="${lang}" dir="${t.dir}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">

@@ -838,3 +838,10 @@ html.reading7 .bridge{height:24px}
 .mateen-demo button[aria-pressed=true]{background:#61e9ff;color:#031630}
 @media(prefers-reduced-motion:no-preference){html:not(.lite) .mateen-demo img{animation:mateen-in .28s ease-out}}
 @keyframes mateen-in{from{opacity:.65;transform:translateY(3px)}}
+
+/* Keep server-rendered navigation and portfolio readable without graphics or JS. */
+html.static-view .story,html.static-view .frame4{height:auto;position:relative;min-height:0}
+html.static-view .words4{position:static;transform:none;translate:none;opacity:1;width:min(90%,760px);margin:auto;padding:120px 0 48px;animation:none}
+html.static-view :is(.galaxy,.rail4,.enter4,.ask,.lite-toggle,.bridge,button,canvas,.orb){display:none!important}
+html.static-view [data-reveal]{opacity:1!important;transform:none!important;translate:none!important}
+html.static-view body:after{display:none}

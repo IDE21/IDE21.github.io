@@ -32,8 +32,9 @@ export function Lab({ar}){
 export function Brain({level}){
  const ref=useRef(),val=useRef(level);val.current=level;
  useEffect(()=>{
+ if(matchMedia('(pointer:coarse), (prefers-reduced-motion:reduce)').matches||document.documentElement.classList.contains('lite'))return;
  const canvas=ref.current,gl=canvas.getContext('webgl2',{alpha:true,antialias:true});
- if(!gl||document.documentElement.classList.contains('lite')||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ if(!gl)return;
  const renderer=new T.WebGLRenderer({canvas,context:gl,alpha:true}),scene=new T.Scene(),cam=new T.PerspectiveCamera(40,1,.1,50);
  renderer.setSize(550,550,false);cam.position.z=6;
  const group=new T.Group();scene.add(group);const light=new T.DirectionalLight(0xffffff,3);light.position.set(2,4,3);scene.add(light,new T.AmbientLight(0xa8caff,.9));
@@ -56,6 +57,7 @@ export function Finale({ar}){
  const ref=useRef(),text=ar?'كل شيء يبدأ ببيانات.':'It starts with data.';
  useEffect(()=>{
  const el=ref.current,g=el.getContext('2d',{willReadFrequently:true});let id,dead=false;
+ if(!g||!document.fonts)return;
  document.fonts.ready.then(()=>{
  if(dead)return;g.font='800 88px Alexandria,Arial';g.textAlign='center';g.fillText(text,600,140);
  const a=g.getImageData(0,0,1200,220).data,pts=[];
