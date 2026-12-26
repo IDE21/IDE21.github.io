@@ -99,7 +99,8 @@ const template = lang => {
 <meta property="og:title" content="${esc(t.pageTitle)}">
 <meta property="og:description" content="${esc(t.metaDescription)}">
 <meta property="og:url" content="${url}">
-<meta property="og:image" content="${SITE_URL}/og-card.jpg">
+<meta property="og:image" content="${SITE_URL}${asset("enad-profile.jpg")}">
+<meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="${esc(t.pageTitle)}">
@@ -107,7 +108,7 @@ const template = lang => {
 <meta property="og:locale:alternate" content="${lang === "en" ? "ar_SA" : "en_US"}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@ID_E21">
-<meta name="twitter:image" content="${SITE_URL}/og-card.jpg">
+<meta name="twitter:image" content="${SITE_URL}${asset("enad-profile.jpg")}">
 <script type="application/ld+json">${JSON.stringify(person)}</script>
 ${(lang === "en" ? ["inter-latin"] : ["noto-arabic", "noto-latin"]).map(f => `<link rel="preload" href="/fonts/${f}.woff2" as="font" type="font/woff2" crossorigin>`).join("")}
 <link rel="stylesheet" href="${asset('styles.css')}">
