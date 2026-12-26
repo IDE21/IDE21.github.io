@@ -8,7 +8,8 @@ export default function Story({lang,t}){
  function go(i){const el=root.current;window.scrollTo({top:scrollY+el.getBoundingClientRect().top+(el.offsetHeight-el.firstChild.offsetHeight)*[0,.445,.87][i],behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})}
  useEffect(()=>{
  const el=root.current,host=el.querySelector('.galaxy'),canvas=host.firstChild,ctx=canvas.getContext('2d'),lite=document.documentElement.classList.contains('lite'),reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
- const mesh=lite||reduce||matchMedia("(pointer:coarse)").matches ? null : volume(host);
+ const mobile=matchMedia("(pointer:coarse), (max-width:930px)").matches;
+ const mesh=lite||reduce||mobile ? null : volume(host);
  let w,h,frame,old=0,targets=[],mx=-999,my=-999,prev=-1;
  const image=new Image();
  image.onload=()=>{
@@ -18,20 +19,21 @@ export default function Story({lang,t}){
  };image.src='/logo-e.png';
  const TAU=2*Math.PI;
  function wake(){if(!frame)frame=requestAnimationFrame(paint)}
- function resize(){w=host.clientWidth;h=host.clientHeight;const d=Math.min(devicePixelRatio,2);canvas.width=w*d;canvas.height=h*d;ctx.setTransform(d,0,0,d,0,0);mesh?.resize(w,h);wake()}
- function move(e){const b=host.getBoundingClientRect();mx=e.clientX-b.left;my=e.clientY-b.top;wake()}
+ function resize(){if(w===host.clientWidth&&h===host.clientHeight){wake();return}w=host.clientWidth;h=host.clientHeight;const d=Math.min(devicePixelRatio,mobile?1.5:2);canvas.width=w*d;canvas.height=h*d;ctx.setTransform(d,0,0,d,0,0);mesh?.resize(w,h);wake()}
+ function move(e){if(e.pointerType==="touch")return;const b=host.getBoundingClientRect();mx=e.clientX-b.left;my=e.clientY-b.top;wake()}
  function leave(){mx=my=-999}
  function paint(now){
  frame=0;const b=el.getBoundingClientRect();if(b.bottom<=0||b.top>=innerHeight)return;
- if(!reduce&&now-old<(lite?55:22)){wake();return}old=now;
- const p=clamp(-b.top/(b.height-el.firstChild.offsetHeight)),idx=p<.245?0:p<.67?1:2;
+ if(!reduce&&now-old<(lite?55:mobile?30:22)){wake();return}old=now;
+ const p=clamp(-b.top/Math.max(1,b.height-el.firstChild.offsetHeight));
+ const idx=p<(prev === 0 ? .26 : .23)?0:p<(prev === 2 ? .65 : .69)?1:2;
  if(prev!==idx){prev=idx;set(idx)}
  const q=reduce?idx/2:p,A=smooth((q-.07)/.27),B=smooth((q-.56)/.23),grid=A-B;
  const quiet=document.documentElement.classList.contains("reading7");if(!reduce&&!quiet&&grid<1)wake();
  const t=reduce||quiet?0:now*.00032,s=Math.min(w*.88,h*.97),cx=w*.5,cy=h*.5,err=wrong(model.current);
  ctx.clearRect(0,0,w,h);
  const dark=document.documentElement.classList.contains('dark');
- const n=lite||w<650?2000:5000;
+ const n=lite?1000:mobile?1500:5000;
  let count=0;
  for(let i=0;i<n;i++){
  const j=i%1000,phi=(j*.61803398875%1)*TAU+t,band=i%5,v=TAU*(i/n)+t*.25;

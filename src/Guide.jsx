@@ -64,7 +64,11 @@ export function useGuide(ar,dialog){
   function update(){
    frame=0;const max=document.documentElement.scrollHeight-innerHeight;
    const p=Math.min(1,Math.max(0,scrollY/Math.max(1,max)));percent(Math.round(100*p));
-   const id=p>.985?'contact':els.filter(el=>el.getBoundingClientRect().top<=innerHeight*.48).at(-1)?.id||'top';
+   let id='top';
+   if(p>.985)id='contact';
+   else for(let i=els.length-1;i>=0;i--){
+     if(els[i].getBoundingClientRect().top<=innerHeight*.48){id=els[i].id;break}
+   }
    mark(id);
    if(id!==last){last=id;clearTimeout(delay);if(id!=='top')delay=setTimeout(()=>{try{localStorage.setItem('reading7',id)}catch{}},1000)}
   }

@@ -77,7 +77,7 @@ export function KnnPlay({ t }) {
   React.useEffect(() => {
     const el = canvas.current, g = el.getContext("2d"), st = live.current;
     let w = 0, h = 0, field = null, old = null, t0 = 0, raf = 0, shown = false, col = {}, last = "";
-    const CELL = 2;
+    const CELL = matchMedia("(pointer:coarse)").matches ? 4 : 2;
     const colours = () => { col = { a: cssVar("--line"), b: cssVar("--warm"), bg: cssVar("--surf"), text: cssVar("--text") }; };
 
     const compute = () => {
@@ -184,7 +184,7 @@ export function KnnPlay({ t }) {
         <div role="group" aria-label={t.play.kLabel} className={group}>
           {[1, 5, 15].map(n => <button key={n} type="button" aria-pressed={k === n} onClick={() => pickK(n)} className={seg(k === n)} dir="ltr">k={n}</button>)}
         </div>
-        {added > 0 && <button type="button" onClick={() => { setAdded(0); api.current.reset(); }} className="ix ulink min-h-[40px] px-2 text-[14px] font-semibold text-[var(--navy)] cursor-pointer">{t.play.reset}</button>}
+        <button type="button" disabled={!added} style={{visibility:added?"visible":"hidden"}} onClick={() => { setAdded(0); api.current.reset(); }} className="ix ulink min-h-[40px] px-2 text-[14px] font-semibold text-[var(--navy)] cursor-pointer">{t.play.reset}</button>
       </div>
       <p className="text-[14px] leading-[1.8] text-[var(--muted)]">{t.play.note}</p>
       <span className="sr-only" aria-live="polite">{added > 0 ? t.play.said(added) : ""}</span>

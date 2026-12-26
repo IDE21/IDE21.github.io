@@ -2,7 +2,6 @@ import {Bridge,Motion} from "./Motion.jsx";
 import Story from "./Story.jsx";
 import {Journey,Lab,Flow,Mateen,Finale} from "./Explore.jsx";
 import {Gallery,Ask} from "./Scenes.jsx";
-import { Opening } from "./Opening.jsx";
 import React from "react";
 import { MetalShader } from "./metal.jsx";
 import { CountUp, Palette, Tick, copyText, useLiveLine, ScrollWords } from "./extras.jsx";
@@ -224,22 +223,29 @@ export function Portfolio({ initialLang }) {
 
   // The header becomes a compact floating bar once the page moves.
   React.useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 40);
+    const phone = matchMedia("(pointer:coarse), (max-width:930px)");
+    let frame=0;
+    const update = () => {
+      frame=0;
+      if(phone.matches&&innerWidth<=640){setScrolled(false);return}
+      setScrolled(prev=>window.scrollY > (prev ? 14 : 62));
+      if(phone.matches)return;
       // The section being read is the last one whose top has passed 40% of the screen.
       let now = "";
       document.querySelectorAll("main section[id]").forEach(el => { if (el.getBoundingClientRect().top < window.innerHeight * 0.4) now = el.id; });
       setHere(now);
     };
-    onScroll();
+    const onScroll=()=>{if(!frame)frame=requestAnimationFrame(update)};
+    update();
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    window.addEventListener("resize",onScroll);
+    return () => {cancelAnimationFrame(frame);window.removeEventListener("resize",onScroll);window.removeEventListener("scroll", onScroll)};
   }, []);
 
   // Watch every [data-reveal] block; state is kept in data-state so React re-renders don't reset it.
   const seen = React.useRef(null);
   React.useEffect(() => {
-    if (!("IntersectionObserver" in window)) return;
+    if (!("IntersectionObserver" in window) || matchMedia("(pointer:coarse), (max-width:930px)").matches) return;
     document.documentElement.classList.add("reveal-on");
     if (!seen.current) {
       seen.current = { set: new WeakSet(), io: new IntersectionObserver(entries => {
@@ -498,7 +504,7 @@ export function Portfolio({ initialLang }) {
         {/* Contact */}
         <Bridge kind={5}/><Finale ar={lang==="ar"}/><section id="contact" className="px-3 lg:px-5 pt-8 pb-5">
           <div data-reveal className="contact relative overflow-hidden max-w-[1400px] mx-auto px-5 py-16 lg:py-28 rounded-[24px] lg:rounded-[32px] text-white">
-            <Opening t={t} lang={lang} end/> <div className="relative flex flex-col items-center text-center gap-5">
+            <div className="relative flex flex-col items-center text-center gap-5">
               <h2 className="text-[46px] lg:text-[80px] font-bold leading-[1.25] tracking-[-0.03em]">{t.contactTitle}</h2>
               <p className="text-[17px] lg:text-[19px] leading-[1.8] text-[#C9D6E8] max-w-[520px]">{t.contactText}</p>
               <a href={"mailto:" + L.email} aria-label={t.emailLabel} className="ix ulink text-[20px] sm:text-[26px] font-bold" dir="ltr">{L.email}</a>

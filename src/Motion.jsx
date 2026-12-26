@@ -10,13 +10,20 @@ export function Bridge({kind}){
  const canvas=ref.current,ctx=canvas.getContext('2d');
  if(!ctx)return;
  let id=0,visible=false,last=0;
+ const mobile=matchMedia('(pointer:coarse), (max-width:930px)').matches;
+ if(mobile){
+   window.addEventListener('scroll',wake,{passive:true});
+   window.addEventListener('resize',wake);
+ }
  const media=matchMedia('(prefers-reduced-motion: reduce)');
  function wake(){if(!id&&visible&&!media.matches&&!document.documentElement.classList.contains('lite'))id=requestAnimationFrame(draw)}
  function draw(now){
  id=0;if(!visible||media.matches)return;
- wake();if(now-last<32)return;last=now;
+ if(now-last<40){wake();return}
+ if(!mobile)wake();
+ last=now;
  const {width:w,height:h,top}=canvas.getBoundingClientRect();if(!w||!h)return;
- const ratio=Math.min(2,devicePixelRatio);
+ const ratio=Math.min(w<800?1.25:2,devicePixelRatio);
  if(canvas.width!==Math.round(w*ratio)||canvas.height!==Math.round(h*ratio)){
  canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio)}
  ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,w,h);
@@ -49,7 +56,7 @@ export function Bridge({kind}){
  }}
  }
  const mo=new MutationObserver(wake);mo.observe(document.documentElement,{attributes:true,attributeFilter:["class"]});const io=new IntersectionObserver(([e])=>{visible=e.isIntersecting;wake()});io.observe(canvas);media.addEventListener('change',wake);
- return ()=>{cancelAnimationFrame(id);mo.disconnect();io.disconnect();media.removeEventListener('change',wake)}
+ return ()=>{window.removeEventListener('scroll',wake);window.removeEventListener('resize',wake);cancelAnimationFrame(id);mo.disconnect();io.disconnect();media.removeEventListener('change',wake)}
  },[kind]);
  return <canvas className={'bridge bridge'+kind} ref={ref} aria-hidden="true"/>
 }
@@ -70,6 +77,18 @@ const entries=[
 export function Motion({lang}){
  useEffect(()=>{
  const media=matchMedia('(prefers-reduced-motion: reduce)');
+ // Touch scroll runs independently of JS. Keep layout still and animate accents once.
+ const phone=matchMedia('(pointer:coarse), (max-width:930px)');
+ if(phone.matches){
+   const once=new IntersectionObserver(entries=>{
+     for(const {target,isIntersecting} of entries)if(isIntersecting){
+       once.unobserve(target);
+       target.classList.add('mobile-arrived');
+     }
+   },{rootMargin:'0px 0px 36px'});
+   document.querySelectorAll('.work .visual,.map,.labview,.phone,.sheet,.auc-bars,.roads,.finale h2').forEach(el=>once.observe(el));
+   return ()=>once.disconnect()
+ }
  const near=new Set();
  let frame=0;
  const schedule=()=>{if(!frame)frame=requestAnimationFrame(render)};

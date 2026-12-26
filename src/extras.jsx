@@ -383,7 +383,7 @@ export function ScrollWords({ text, className }) {
   const words = text.split(" ");
   React.useEffect(() => {
     const p = ref.current;
-    if (!p || calm()) return;
+    if (!p || calm() || matchMedia("(pointer:coarse), (max-width:930px)").matches) return;
     const spans = [...p.querySelectorAll("[data-w]")];
     let raf = 0, last = -1;
     const paint = () => {

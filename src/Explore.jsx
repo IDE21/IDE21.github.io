@@ -23,7 +23,7 @@ export function Lab({ar}){
  return <section className="duo" id="lab"><div><small>01　/　LAB</small><h2>{ar?'جرّب بنفسك':'Try it yourself'}</h2>
  <div className="choices"><button onClick={()=>toggle(false)} aria-pressed={!active}>{ar?'الانحدار':'Regression'}</button><button onClick={()=>toggle(true)} aria-pressed={active}>{ar?'شبكة عصبية':'Neural net'}</button><a href="#intro">KNN ↑</a></div>
  <p>{active?(ar?'غيّر المدخل وعدد العصبونات وراقب ناتج شبكة تجريبية بأوزان ثابتة.':'Adjust inputs and units in this fixed-weight demo.'):(ar?'اسحب النقاط رأسيًا وشاهد كيف يتغيّر خط الانحدار.':'Drag points vertically to refit the line.')}</p>
- {active?<><label>{ar?'العصبونات':'Units'} {nodes}<input type="range" min="2" max="8" value={nodes} onChange={e=>change(+e.target.value)}/></label><label>{ar?'المدخل':'Input'} {value}<input type="range" min="0" max="1" step=".01" value={value} onChange={e=>input(+e.target.value)}/></label></>:<button onClick={()=>set([1,3,2,5,4,7,6])}>{ar?'إعادة ضبط':'Reset'} ↺</button>}</div>
+ <div className="lab-controls">{active?<><label>{ar?'العصبونات':'Units'} {nodes}<input type="range" min="2" max="8" value={nodes} onChange={e=>change(+e.target.value)}/></label><label>{ar?'المدخل':'Input'} {value}<input type="range" min="0" max="1" step=".01" value={value} onChange={e=>input(+e.target.value)}/></label></>:<button onClick={()=>set([1,3,2,5,4,7,6])}>{ar?'إعادة ضبط':'Reset'} ↺</button>}</div></div>
  <div className="labview" dir="ltr"><svg key={String(active)} viewBox="0 0 400 240">{active?layers.map((col,l)=>col.map((v,i)=>{const [x,y]=xy(l,i);return <g key={i}>{layers[l+1]?.map((_,j)=><line className="fly" key={j} strokeDasharray="6 5" stroke="#61e9ff" opacity={.2+.8*v} x1={x} y1={y} x2={xy(l+1,j)[0]} y2={xy(l+1,j)[1]}/>)}<circle cx={x} cy={y} r="10" fill={l===2?'#ffaa48':'#61e9ff'}/></g>})):<>
  <line x1="32" x2="368" y1={216-24*(avg-3*m)} y2={216-24*(avg+3*m)} stroke="#ffb553" strokeWidth="3"/>
  {pts.map((v,i)=><circle key={i} cx={32+i*56} cy={216-v*24} r="11" fill="#61e9ff" style={{touchAction:'none',cursor:'grab'}} onPointerDown={e=>{e.target.dataset.y=e.clientY;e.target.setPointerCapture(e.pointerId)}} onPointerUp={e=>{if(Math.abs(e.clientY-e.target.dataset.y)>14)window.dispatchEvent(new CustomEvent("enad-cue",{detail:"thumb"}))}} onPointerMove={e=>{if(!e.target.hasPointerCapture(e.pointerId))return;const y=new DOMPoint(e.clientX,e.clientY).matrixTransform(e.target.getScreenCTM().inverse()).y;set(pts.map((p,j)=>i===j?Math.max(0,Math.min(8,(216-y)/24)):p))}}/>)}</>}</svg>
@@ -56,6 +56,7 @@ export function Brain({level}){
 export function Finale({ar}){
  const ref=useRef(),text=ar?'كل شيء يبدأ ببيانات.':'It starts with data.';
  useEffect(()=>{
+ if(matchMedia('(pointer:coarse), (max-width:930px), (prefers-reduced-motion:reduce)').matches)return;
  const el=ref.current,g=el.getContext('2d',{willReadFrequently:true});let id,dead=false;
  if(!g||!document.fonts)return;
  document.fonts.ready.then(()=>{
@@ -68,7 +69,7 @@ export function Finale({ar}){
  function update(){cancelAnimationFrame(id);id=requestAnimationFrame(draw)}
  el.refresh=update;update();window.addEventListener('scroll',update,{passive:true})});
  return ()=>{dead=true;cancelAnimationFrame(id);window.removeEventListener('scroll',el.refresh)}
- },[ar]);return <section className="finale"><canvas ref={ref} width="1200" height="220" aria-label={text}/><h2>{ar?'وش قصتك أنت؟':'What’s your story?'}</h2><a href="#contact">{ar?'خلّنا نتكلم':'Let’s talk'} ↓</a></section>
+ },[ar]);return <section className="finale"><p className="closing-text">{text}</p><canvas ref={ref} width="1200" height="220" aria-label={text}/><h2>{ar?'وش قصتك أنت؟':'What’s your story?'}</h2><a href="#contact">{ar?'خلّنا نتكلم':'Let’s talk'} ↓</a></section>
 }
 export function Flow({ar}){
  const [i,set]=useState(0),p=window.SITE.projects.find(p=>p.repo==='RAG-Pipeline-Development');

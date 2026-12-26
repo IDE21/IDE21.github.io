@@ -80,6 +80,7 @@ export function MetalShader({ className }) {
   const [failed, setFailed] = React.useState(false);
 
   React.useEffect(() => {
+    if (matchMedia("(pointer:coarse), (max-width:930px), (prefers-reduced-motion: reduce)").matches || document.documentElement.classList.contains("lite")) { setFailed(true); return; }
     const canvas = ref.current;
     const gl = canvas && (canvas.getContext("webgl", { antialias: false, alpha: false, powerPreference: "low-power" }));
     if (!gl) { setFailed(true); return; }
