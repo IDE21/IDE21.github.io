@@ -884,7 +884,7 @@ html.static-view.dark [data-theme=dark],html.static-view:not(.dark) [data-theme=
 }
 @media (max-width:640px){
   body:has(.head.is-floating) .progress7{display:none}
-  .head,.head.is-floating{--hb:36px;--hs:32px;--hg:5px;gap:6px}
+  .head,.head.is-floating{--hb:44px;--hs:40px;--hg:5px;gap:6px}
   .head.is-floating{max-width:100%}
   .head.is-floating .fold.brand-name{max-width:150px;opacity:1}
   .head.is-floating .brand{gap:10px;font-size:16px}
@@ -976,7 +976,8 @@ html.static-view.dark [data-theme=dark],html.static-view:not(.dark) [data-theme=
   .qa [aria-live=polite]{overflow-wrap:anywhere}
   .qa [aria-live=polite] p{margin-top:6px}
   .qa .go7{min-height:44px}
-  .qa .questions7 button{min-height:42px}
+  .qa .questions7 button,.ask,.qa .ask-header button{min-height:44px}
+  .qa .ask-header button{min-width:44px}
   .qa input{touch-action:manipulation}
 }
 @media (prefers-reduced-motion:reduce){

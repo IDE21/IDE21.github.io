@@ -72,7 +72,10 @@ export function Ask({lang,t}){
    timeout.current=setTimeout(()=>react('idle'),2600);
  }
  async function ask(q,topic){
- const section=topic||guide.section;dialog.current.querySelector('input').value=q;guide.link("");
+ const query=norm(q);
+ topic ||= guide.prompts.find(([text])=>norm(text)===query)?.[1];
+ if(!topic&&['من هو عناد الروقي','عرفني علي عناد','who is enad alruqi'].includes(query))topic='top';
+ dialog.current.querySelector('input').value=q;guide.link("");
  if(!q.trim())return;
  if(matchMedia('(pointer:coarse)').matches)dialog.current.querySelector('input').blur();
  const id=++request.current;
@@ -101,18 +104,19 @@ export function Ask({lang,t}){
  const row=[words,copy,'#'+key,guide.label(key)];
  direct[key]=row;rows.unshift(row);
  }
- if(topic&&direct[topic]){guide.link(topic);finish(true);set(direct[topic]);return}
+ if(topic&&direct[topic]){guide.link(topic==="top"?"about":topic);finish(true);set(direct[topic]);return}
  const tokens=norm(q).split(' ').filter(w=>w.length>1&&!['عن','في','من','هو','وش','ما','هل','كيف','عناد','علي','the','is','what'].includes(w));
  let best=0,hit=null;
  for(const row of rows){const keys=norm(row[0]).split(' ');const score=tokens.reduce((s,w)=>s+(keys.includes(w)?3:keys.some(k=>k.length>=4&&(w.includes(k)||k.includes(w)&&w.length>=4))?1:0),0);if(score>best){best=score;hit=row}}
- if(hit)guide.link(hit[2].startsWith("#")?hit[2].slice(1):section);finish(!!hit);set(hit||[null,ar?'ما لقيت إجابة موثّقة. جرّب اسم مشروع أو جهة عمل.':'No matching source. Try a project name.']);
+ if(hit?.[2]?.startsWith("#"))guide.link(hit[2].slice(1));
+ finish(!!hit);set(hit||[null,ar?'ما لقيت إجابة موثّقة. جرّب اسم مشروع أو جهة عمل.':'No matching source. Try a project name.']);
  }
  return <><Demo RobotPreview={Companion}/>{guide.bar}<button className="ask" aria-haspopup="dialog" onClick={()=>{guide.show(false);dialog.current.showModal();dialog.current.scrollTop=0}}><Companion id="dock"/><span>{ar?'اسأل عناد':'Ask Enad'}</span></button>
- <dialog ref={dialog} className="qa" onClick={greet} onClose={()=>{request.current++;busy(false);reading("");guide.show(false)}}><div className="ask-header"><button style={{float:ar?'left':'right'}} aria-label={ar?'إغلاق':'Close'} onClick={()=>dialog.current.close()}>✕</button>
- <h2 className="bot-title"><Companion id="chat" mode={pending?"typing":mood!=="idle"?mood:writing?"reading":"idle"}/>{ar?'اسأل عناد':'Ask Enad'}</h2></div>{guide.panel}{!guide.menu&&<>
+ <dialog ref={dialog} className="qa" aria-labelledby="ask-title" onClick={greet} onClose={()=>{request.current++;busy(false);reading("");guide.show(false)}}><div className="ask-header"><button style={{float:ar?'left':'right'}} aria-label={ar?'إغلاق':'Close'} onClick={()=>dialog.current.close()}>✕</button>
+ <h2 id="ask-title" className="bot-title"><Companion id="chat" mode={pending?"typing":mood!=="idle"?mood:writing?"reading":"idle"}/>{ar?'اسأل عناد':'Ask Enad'}</h2></div>{guide.panel}{!guide.menu&&<>
  <p className="local7">{ar?"إجابات محلية من الموقع والسيرة. راجع المصادر.":"Local answers from this site and CV. Check the sources."}</p>
- <form onSubmit={e=>{e.preventDefault();ask(e.target.elements.q.value)}}><input enterKeyHint="send" name="q" onFocus={e=>reading(e.target.value)} onChange={e=>reading(e.target.value)} onBlur={()=>{if(writing)reading("")}} required placeholder={ar?'اكتب سؤالك هنا':'Type a question'}/><button>{ar?'ابحث':'Search'}</button></form>
- {answer&&<div aria-live="polite"><p>{answer[1]}</p>{guide.related}{answer[4]&&<small>{ar?'مصادر الاسترجاع':'Retrieved sources'}{answer[4].map(([label,url],i)=><a style={{display:'block'}} key={i} href={url} onClick={()=>dialog.current.close()}>{label} ↗</a>)}</small>}{answer[2]&&<a href={answer[2]} onClick={()=>dialog.current.close()}>{answer[3]} ↗</a>}</div>}
+ <form onSubmit={e=>{e.preventDefault();ask(e.target.elements.q.value)}}><input enterKeyHint="send" name="q" aria-label={ar?"سؤالك لعناد":"Your question for Enad"} onFocus={e=>reading(e.target.value)} onChange={e=>reading(e.target.value)} onBlur={()=>{if(writing)reading("")}} required placeholder={ar?'اكتب سؤالك هنا':'Type a question'}/><button>{ar?'ابحث':'Search'}</button></form>
+ {answer&&<div aria-live="polite"><p>{answer[1]}</p>{guide.related}{answer[4]&&<small>{ar?'مصادر الاسترجاع':'Retrieved sources'}{answer[4].map(([label,url],i)=><a style={{display:'block'}} key={i} href={url} onClick={()=>dialog.current.close()}>{label} ↗</a>)}</small>}{answer[2]&&(!guide.related||!answer[2].startsWith("#"))&&<a href={answer[2]} onClick={()=>dialog.current.close()}>{answer[3]} ↗</a>}</div>}
  <div className="questions7"><small>{ar?'أسئلة من قسم ':'Explore '}{guide.label(guide.section)}</small>{guide.questions.map(([question,topic])=><button key={topic} onClick={()=>ask(question,topic)}>{question}</button>)}</div>
 </>}</dialog></>
 }

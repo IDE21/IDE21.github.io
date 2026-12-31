@@ -105,5 +105,6 @@ export function useGuide(ar,dialog){
  };
  const questions=[section,...companions[section]].map(id=>[chapters[id][2+l],id]);
  const related=target&&chapters[target]&&<button className="go7" onClick={()=>jumps(target)}>{ar?'انتقل إلى':'Go to'} {label(target)} ↓</button>;
- return {section,bar,panel,menu,show,questions,related,link,label};
+ const prompts=Object.entries(chapters).map(([id,entry])=>[entry[2+l],id]);
+ return {prompts,section,bar,panel,menu,show,questions,related,link,label};
 }
