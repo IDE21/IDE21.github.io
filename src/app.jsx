@@ -3,7 +3,6 @@ import Story from "./Story.jsx";
 import {Journey,Lab,Flow,Mateen,Finale} from "./Explore.jsx";
 import {Gallery,Ask} from "./Scenes.jsx";
 import React from "react";
-import { MetalShader } from "./metal.jsx";
 import { CountUp, Palette, Tick, copyText, useLiveLine, ScrollWords } from "./extras.jsx";
 import { TOOLS, ToolLogo } from "./logos.jsx";
 import { KnnPlay } from "./play.jsx";
@@ -155,8 +154,8 @@ function ProjectList({ t, lang }) {
   const box = React.useRef(null);
   const showAll = () => { setAll(true); requestAnimationFrame(() => box.current.querySelectorAll("summary")[FIRST]?.focus({ preventScroll: true })); };
   return (
-    <div className="flex flex-col gap-6">
-      <ul ref={box} data-reveal className="flex flex-col border-t border-[var(--border)]">
+    <div data-reveal className="flex flex-col gap-6">
+      <ul ref={box} className="flex flex-col border-t border-[var(--border)]">
         {list.map((p, i) => (
           <li key={p.repo} hidden={!all && i >= FIRST} className="border-b border-[var(--border)]">
             <details className="proj">
@@ -347,7 +346,6 @@ export function Portfolio({ initialLang }) {
         {/* Hero: his line beside a model the visitor can teach, then the top three projects over the metal light. */}
         <Motion lang={lang}/><Story t={t} lang={lang} />
         <section id="intro" className="relative px-5 pt-[104px] lg:pt-[136px] pb-14 lg:pb-20">
-          <div aria-hidden="true" className="hero-scene absolute inset-x-0 bottom-0"><MetalShader className="absolute inset-0 w-full h-full" /></div>
           <div aria-hidden="true" className="guides absolute inset-y-0 hidden lg:block" />
           <div className="relative max-w-[1220px] mx-auto flex flex-col gap-12 lg:gap-16">
             {/* On phones the demo comes right after the statement, so the first screen has something to touch. */}

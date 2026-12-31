@@ -17,15 +17,27 @@ export function Bridge({kind}){
  }
  const media=matchMedia('(prefers-reduced-motion: reduce)');
  function wake(){if(!id&&visible&&!media.matches&&!document.documentElement.classList.contains('lite'))id=requestAnimationFrame(draw)}
+ // Keep the bitmap aligned with the layout, but animate only in view.
+ function fit(w,h){
+ const ratio=Math.min(2,devicePixelRatio);
+ const width=Math.round(w*ratio),height=Math.round(h*ratio);
+ if(canvas.width!==width||canvas.height!==height){
+ canvas.width=width;canvas.height=height;
+ }
+ return ratio;
+ }
+ const sizeObserver=new ResizeObserver(([entry])=>{
+ const {width,height}=entry.contentRect;
+ if(width&&height){fit(width,height);wake()}
+ });
+ sizeObserver.observe(canvas);
  function draw(now){
  id=0;if(!visible||media.matches)return;
  if(now-last<40){wake();return}
  if(!mobile)wake();
  last=now;
  const {width:w,height:h,top}=canvas.getBoundingClientRect();if(!w||!h)return;
- const ratio=Math.min(w<800?1.25:2,devicePixelRatio);
- if(canvas.width!==Math.round(w*ratio)||canvas.height!==Math.round(h*ratio)){
- canvas.width=Math.round(w*ratio);canvas.height=Math.round(h*ratio)}
+ const ratio=fit(w,h);
  ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,w,h);
  const rtl=document.dir==='rtl',dark=document.documentElement.classList.contains('dark');
  const palette=dark?['#61e9ff','#589dfd','#cdeeff','#ffb859']:['#005ccc','#117ccc','#033775','#c25107'];
@@ -56,7 +68,7 @@ export function Bridge({kind}){
  }}
  }
  const mo=new MutationObserver(wake);mo.observe(document.documentElement,{attributes:true,attributeFilter:["class"]});const io=new IntersectionObserver(([e])=>{visible=e.isIntersecting;wake()});io.observe(canvas);media.addEventListener('change',wake);
- return ()=>{window.removeEventListener('scroll',wake);window.removeEventListener('resize',wake);cancelAnimationFrame(id);mo.disconnect();io.disconnect();media.removeEventListener('change',wake)}
+ return ()=>{window.removeEventListener('scroll',wake);window.removeEventListener('resize',wake);cancelAnimationFrame(id);sizeObserver.disconnect();mo.disconnect();io.disconnect();media.removeEventListener('change',wake)}
  },[kind]);
  return <canvas className={'bridge bridge'+kind} ref={ref} aria-hidden="true"/>
 }

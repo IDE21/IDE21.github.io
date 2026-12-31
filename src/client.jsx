@@ -67,5 +67,22 @@ if(matchMedia('(hover:hover) and (prefers-reduced-motion:no-preference)').matche
 let preference;
 try { preference=localStorage.lite } catch {}
 document.documentElement.classList.toggle('lite',preference==='1'||(preference!=='0'&&(matchMedia('(prefers-reduced-motion:reduce)').matches||navigator.hardwareConcurrency<=4)));
-const pointer=document.createElement('div');pointer.className='orb';document.body.append(pointer);
-window.addEventListener('pointermove',e=>{pointer.style.transform='translate('+e.clientX+'px,'+e.clientY+'px)';pointer.classList.toggle('on',!!e.target.closest('button,a,input,.volume'))})
+const finePointer=matchMedia('(pointer:fine)');
+const pointer=document.createElement('div');
+pointer.className='orb';
+function followPointer(e){
+ if(e.pointerType==='touch')return;
+ pointer.style.transform='translate('+e.clientX+'px,'+e.clientY+'px)';
+ pointer.classList.toggle('on',!!e.target.closest('button,a,input,.volume'));
+}
+function syncPointer(){
+ if(finePointer.matches){
+  document.body.append(pointer);
+  window.addEventListener('pointermove',followPointer);
+ }else{
+  window.removeEventListener('pointermove',followPointer);
+  pointer.remove();
+ }
+}
+finePointer.addEventListener('change',syncPointer);
+syncPointer();

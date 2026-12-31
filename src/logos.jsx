@@ -22,7 +22,7 @@ export function ToolLogo({ name, size = 28 }) {
   if (m) return <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" style={{ color: m.c }}><path fill="currentColor" d={m.d} /></svg>;
   if (o) return (
     <span aria-hidden="true" className="mono inline-flex items-center justify-center shrink-0 rounded-[6px] font-bold leading-none"
-      style={{ width: size, height: size, background: o.c, fontSize: Math.round(size * (o.t.length > 2 ? 0.34 : 0.44)), fontFamily: "Inter, sans-serif", color: o.c === "#E8B500" || o.c === "#FF9900" ? "#1A1300" : "#fff" }}>{o.t}</span>
+      style={{ minWidth: size, paddingInline: 4, height: Math.max(20, size), background: o.c, fontSize: 12, fontFamily: "Inter, sans-serif", color: o.c === "#E8B500" || o.c === "#FF9900" ? "#1A1300" : "#fff" }}>{o.t}</span>
   );
   return null;
 }

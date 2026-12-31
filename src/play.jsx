@@ -135,7 +135,7 @@ export function KnnPlay({ t }) {
     const paint = () => { if (!raf) raf = requestAnimationFrame(draw); };
     const again = () => { compute(); paint(); };
     const size = () => {
-      const r = el.getBoundingClientRect(), dpr = Math.min(2, window.devicePixelRatio || 1);
+      const r = {width:el.clientWidth,height:el.clientHeight}, dpr = Math.min(2, window.devicePixelRatio || 1);
       if (!r.width || (r.width === w && r.height === h)) return;
       w = r.width; h = r.height; el.width = Math.round(w * dpr); el.height = Math.round(h * dpr); g.setTransform(dpr, 0, 0, dpr, 0, 0);
       st.probe = null; field = null; compute(); old = null; paint();
@@ -145,7 +145,7 @@ export function KnnPlay({ t }) {
       st.pts = [...st.pts, { x: x / w, y: y / h, c: st.colour, born: performance.now() }].slice(-MAX);
       setAdded(n => n + 1); again();
     };
-    const at = e => { const r = el.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    const at = e => { const r = el.getBoundingClientRect(); return [(e.clientX - r.left)*w/r.width, (e.clientY - r.top)*h/r.height]; };
     const move = e => { if (e.pointerType !== "mouse") return; const [x, y] = at(e); st.touched = true; st.probe = { x, y }; paint(); };
     const click = e => add(...at(e));
     // Keyboard: arrows move the test point, Enter or Space adds a point there.
@@ -169,7 +169,7 @@ export function KnnPlay({ t }) {
 
   const pickColour = c => { live.current.colour = c; setColour(c); };
   const pickK = n => { live.current.k = n; setK(n); api.current.again(); };
-  const seg = on => "ix inline-flex items-center justify-center gap-2 min-h-[40px] px-3 rounded-[9px] text-[14px] font-semibold cursor-pointer transition-colors " + (on ? "bg-[var(--soft)] text-[var(--text)]" : "text-[var(--muted)] hover:text-[var(--text)]");
+  const seg = on => "ix inline-flex items-center justify-center gap-2 min-h-[44px] min-w-[44px] px-3 rounded-[9px] text-[14px] font-semibold cursor-pointer transition-colors " + (on ? "bg-[var(--soft)] text-[var(--text)]" : "text-[var(--muted)] hover:text-[var(--text)]");
   const group = "inline-flex gap-[2px] p-[3px] rounded-[12px] border border-[var(--border)] bg-[var(--surf)]";
   return (
     <div className="play flex flex-col gap-3">

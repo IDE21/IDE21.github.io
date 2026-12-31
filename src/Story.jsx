@@ -26,7 +26,7 @@ export default function Story({lang,t}){
  };image.src='/logo-e.png';
  const TAU=2*Math.PI;
  function wake(){if(!frame)frame=requestAnimationFrame(paint)}
- function resize(){if(w===host.clientWidth&&h===host.clientHeight){wake();return}w=host.clientWidth;h=host.clientHeight;const d=Math.min(devicePixelRatio,mobile?1.5:2);canvas.width=w*d;canvas.height=h*d;ctx.setTransform(d,0,0,d,0,0);mesh?.resize(w,h);wake()}
+ function resize(){if(w===host.clientWidth&&h===host.clientHeight){wake();return}w=host.clientWidth;h=host.clientHeight;const d=Math.min(devicePixelRatio,2);canvas.width=w*d;canvas.height=h*d;ctx.setTransform(d,0,0,d,0,0);mesh?.resize(w,h);wake()}
  function move(e){if(e.pointerType==="touch")return;const b=host.getBoundingClientRect();mx=e.clientX-b.left;my=e.clientY-b.top;wake()}
  function leave(){mx=my=-999}
  function paint(now){

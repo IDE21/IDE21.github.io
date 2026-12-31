@@ -381,7 +381,7 @@ html[lang=ar] :is(.motion-lead,.identity) strong{font-size:clamp(34px,4.15vw,78p
 .volume:before{content:"";position:absolute;inset-inline-start:auto;right:100%;height:100%;width:26px;transform-origin:right;transform:rotateY(-90deg);background:repeating-linear-gradient(90deg,#eff3f7 0 2px,#abbad3 2px 3px)}
 .volume img{width:100%;transform-origin:right;user-select:none}
 .brain{display:none}
-.brain.live{display:block;width:78%;height:68%;object-fit:contain}
+.brain.live{display:block;width:auto;max-width:78%;height:68%;aspect-ratio:1;object-fit:contain}
 .brain.live+svg{display:none}
 .flow p,.flow small,.report{color:#9eefff}
 .flow h3{font-size:clamp(24px,2.6vw,42px);direction:ltr;text-align:center}
@@ -953,7 +953,7 @@ html.static-view.dark [data-theme=dark],html.static-view:not(.dark) [data-theme=
   .frame4 .words4{top:clamp(206px,calc(48svh - 75px),44svh)}
   .frame4 .rail4{bottom:max(68px,calc(60px + env(safe-area-inset-bottom)))}
   .frame4 .words4 h2{font-size:clamp(20px,min(7vw,3.6svh),36px)}
-  .frame4 .words4 .who4{display:block;font-size:clamp(10px,1.4svh,13px)}
+  .frame4 .words4 .who4{display:block;font-size:clamp(12px,1.4svh,13px)}
   .frame4 .words4 p{font-size:clamp(13px,1.85svh,17px)}
   .frame4 .words4 a,.frame4 .enter4{margin-top:9px;padding-block:8px}
   .frame4 .words4 .models4{margin-top:6px}
@@ -961,7 +961,7 @@ html.static-view.dark [data-theme=dark],html.static-view:not(.dark) [data-theme=
   .tour7 .head{padding-inline:8px}
 }
 @media (orientation:landscape) and (max-height:360px){
-  .frame4 .words4{top:51%}
+  .frame4 .words4{top:56%}
   .frame4 .words4 .models4 button{font-size:10px;line-height:1.3;min-height:28px;padding:3px}
   .frame4 .words4 .models4{margin-block:4px}
   .frame4 .words4 a,.frame4 .enter4{padding:5px 8px;margin-top:3px}
@@ -997,3 +997,18 @@ html[lang] body{font-family:"Enad Text 03",Inter,"Noto Sans Arabic",sans-serif}
 html :is(h1,h2,h3,h4,.brand-name,.closing-text,.proj-name,.phone-title){font-family:"Enad Display 03",Inter,"Noto Sans Arabic",sans-serif}
 html :is(button,input,nav,summary,.btn,.tools,.choices,.rail4,.tourbar,.progress7,.ask,.tag,.ulink,.palette,.who4,.work small){font-family:"Enad UI 03",Inter,"Noto Sans Arabic",sans-serif}
 html[lang=ar] :is(h1,h2,h3,h4,.brand-name,.proj-name){letter-spacing:normal}
+
+/* Keep controls usable with touch and keyboard navigation. */
+.skip,.lite-toggle,.head .brand,.head nav a,.frame4 .rail4 button,.frame4 .words4 a,.frame4 .enter4{min-height:44px}
+.head .brand,.head .hb,.head .hs{min-width:44px;min-height:44px}
+.head,.head.is-floating{--hs:44px}
+.frame4 .rail4 button{font-size:max(12px,0.8rem)}
+.hero-more .ulink,.choices button,.choices a,.lab-controls button,.tl-more summary{min-height:44px}
+.hero-more .ulink,.tl-more summary{display:inline-flex;align-items:center}
+.head nav a{min-width:44px;text-align:center}
+.qa .routes7,.qa .routes7 button{grid-template-columns:minmax(0,1fr);overflow-wrap:anywhere}
+#main .ulink,.work a,.finale a,footer a,dialog.qa a{
+  display:inline-flex;align-items:center;min-height:44px;min-width:44px;max-width:100%;overflow-wrap:anywhere
+}
+.work :is(button,input[type=range]),.paper .btn,.qa button{min-height:44px}
+.visual .report{font-size:12px}
