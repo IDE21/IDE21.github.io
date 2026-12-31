@@ -988,3 +988,11 @@ html.static-view{scroll-behavior:auto}
   html{scroll-behavior:auto}
   #top-projects{scroll-margin-top:80px}
 }
+
+@font-face{font-family:"Enad Text 03";src:url("/fonts/Enad-Text-03.woff2") format("woff2");font-display:swap;unicode-range:U+060C,U+061F,U+0621-063A,U+0640-064A,U+064B-0652,U+0660-066A,U+061B}
+@font-face{font-family:"Enad Display 03";src:url("/fonts/Enad-Display-03.woff2") format("woff2");font-display:swap;unicode-range:U+060C,U+061F,U+0621-063A,U+0640-064A,U+064B-0652,U+0660-066A,U+061B}
+@font-face{font-family:"Enad UI 03";src:url("/fonts/Enad-UI-03.woff2") format("woff2");font-display:swap;unicode-range:U+060C,U+061F,U+0621-063A,U+0640-064A,U+064B-0652,U+0660-066A,U+061B}
+html[lang] body{font-family:"Enad Text 03",Inter,"Noto Sans Arabic",sans-serif}
+html :is(h1,h2,h3,h4,.brand-name,.closing-text,.proj-name,.phone-title){font-family:"Enad Display 03",Inter,"Noto Sans Arabic",sans-serif}
+html :is(button,input,nav,summary,.btn,.tools,.choices,.rail4,.tourbar,.progress7,.ask,.tag,.ulink,.palette,.who4,.work small){font-family:"Enad UI 03",Inter,"Noto Sans Arabic",sans-serif}
+html[lang=ar] :is(h1,h2,h3,h4,.brand-name,.proj-name){letter-spacing:normal}

@@ -60,7 +60,7 @@ export function Finale({ar}){
  const el=ref.current,g=el.getContext('2d',{willReadFrequently:true});let id,dead=false;
  if(!g||!document.fonts)return;
  document.fonts.ready.then(()=>{
- if(dead)return;g.font='800 88px Alexandria,Arial';g.textAlign='center';g.fillText(text,600,140);
+ if(dead)return;g.font='700 88px "Enad Display 03",Inter,Arial';g.textAlign='center';g.fillText(text,600,140);
  const a=g.getImageData(0,0,1200,220).data,pts=[];
  for(let x=0;x<1200;x+=3)for(let y=0;y<220;y+=3)if(a[4*(y*1200+x)+3]>100)pts.push([x,y,Math.random()*6.28]);
  function draw(t){const r=el.getBoundingClientRect(),p=document.documentElement.classList.contains("reading7")?1:Math.min(1,Math.max(0,(innerHeight-r.top)/(.36*innerHeight)));
