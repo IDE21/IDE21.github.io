@@ -285,28 +285,8 @@
  .opening{height:300svh}
  .stage{position:sticky}
 }
-@font-face{
-  font-family:"Enad Text";src:url("/fonts/Enad-Text.woff2") format("woff2");
-  font-display:swap;unicode-range:U+060C,U+061F,U+0621-063A,U+0640-064A,U+0660-0669;
-}
-@font-face{
-  font-family:"Enad Display";src:url("/fonts/Enad-Display.woff2") format("woff2");
-  font-display:swap;unicode-range:U+060C,U+061F,U+0621-063A,U+0640-064A,U+0660-0669;
-}
-@font-face{
-  font-family:"Enad UI";src:url("/fonts/Enad-UI.woff2") format("woff2");
-  font-display:swap;unicode-range:U+060C,U+061F,U+0621-063A,U+0640-064A,U+0660-0669;
-}
-html[lang=ar] body,html[lang=en] body{
-  font-family:"Enad Text",Inter,"Noto Sans Arabic",sans-serif
-}
-:is(h1,h2,h3,h4,.brand-name,.closing-text,.proj-name,.phone-title){
-  font-family:"Enad Display",Inter,"Noto Sans Arabic",sans-serif
-}
-:is(button,input,nav,summary,.btn,.tools,.choices,.rail4,.tourbar,.progress7,.ask,.tag,.ulink,.palette,.who4,.work small){
-  font-family:"Enad UI",Inter,"Noto Sans Arabic",sans-serif
-}
-
+@font-face{font-family:Alexandria;src:url('/fonts/alexandria.woff2') format('woff2');font-weight:100 900;font-display:swap}
+html[lang=ar] body{font-family:Alexandria,"Noto Sans Arabic",sans-serif}
 html[lang=ar] :is(.motion-lead,.identity) strong{font-size:clamp(34px,4.15vw,78px);font-weight:800;line-height:1.55;letter-spacing:normal}
 @media(max-width:759px){html[lang=ar] :is(.motion-lead,.identity) strong{font-size:clamp(24px,7.25vw,44px)}}
 @source "./Scenes.jsx";

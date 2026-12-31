@@ -110,7 +110,7 @@ const template = lang => {
 <meta name="twitter:site" content="@ID_E21">
 <meta name="twitter:image" content="${SITE_URL}${asset("enad-profile.jpg")}">
 <script type="application/ld+json">${JSON.stringify(person)}</script>
-${(lang === "en" ? ["inter-latin"] : ["Enad-Display", "Enad-Text", "Enad-UI", "inter-latin"]).map(f => `<link rel="preload" href="/fonts/${f}.woff2" as="font" type="font/woff2" crossorigin>`).join("")}
+${(lang === "en" ? ["inter-latin"] : ["noto-arabic", "noto-latin"]).map(f => `<link rel="preload" href="/fonts/${f}.woff2" as="font" type="font/woff2" crossorigin>`).join("")}
 <link rel="stylesheet" href="${asset('styles.css')}">
 <script defer src="${asset('content.js')}"></script>
 <script defer src="${asset('articles.js')}"></script>
