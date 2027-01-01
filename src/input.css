@@ -92,7 +92,7 @@
   .head .btn { transition: min-height .5s var(--ease), padding .5s var(--ease), font-size .5s var(--ease), background-color .2s; }
   .head.is-floating .btn { min-height: 34px; padding-inline: 14px; font-size: 14px; border-radius: 10px; }
   /* Floating, the bar is a small island on every screen: the mark and the four controls. */
-  .head.is-floating { max-width: 206px; }
+  .head.is-floating { max-width: 274px; }
   @media (max-width: 1023px) { .head { max-width: 100%; } }
   /* Theme switch: the leading edge moves first, so the marker stretches on its way. */
   .thumb { position: absolute; top: 2px; bottom: 2px; inset-inline: 2px calc(var(--hs) + 4px); border-radius: calc(var(--hs) * .27); background: var(--soft); transition: inset-inline-start .2s ease-out, inset-inline-end .28s ease-out .1s; }
@@ -866,7 +866,6 @@ html.static-view.dark [data-theme=dark],html.static-view:not(.dark) [data-theme=
   dialog.qa,dialog.palette{max-height:82dvh;overscroll-behavior:contain}
   dialog input{font-size:16px}
   .head,.head.is-floating{backdrop-filter:none;background:var(--surf);transition:none}
-  .head.is-floating{max-width:222px}
   .head .fold,.head .brand,.head .tools,.head .hb,.head .hs{transition:none}
   .ask .companion{overflow:hidden;filter:none}
   .ask,.lite-toggle,.exit7{bottom:calc(10px + env(safe-area-inset-bottom))}
@@ -889,9 +888,6 @@ html.static-view.dark [data-theme=dark],html.static-view:not(.dark) [data-theme=
 @media (max-width:640px){
   body:has(.head.is-floating) .progress7{display:none}
   .head,.head.is-floating{--hb:44px;--hs:40px;--hg:5px;gap:6px}
-  .head.is-floating{max-width:100%}
-  .head.is-floating .fold.brand-name{max-width:150px;opacity:1}
-  .head.is-floating .brand{gap:10px;font-size:16px}
   .tour7 .head .brand-name{display:none}
   .tour7 header{padding-inline-end:76px}
   .tour7 .ask{top:17px;bottom:auto}
@@ -1187,4 +1183,15 @@ html .paused10,html .paused10 *{animation-play-state:paused!important}
  .cinema:not(.lite,.reading7) .work .visual:hover{rotate:y 1.6deg;box-shadow:0 12px 40px #005ccc14}
  .cinema:not(.lite,.reading7) #main :is(#lab,#experience,#projects,#achievements){background:radial-gradient(ellipse at 50% 48%,var(--glow11,#005ccc0a),transparent 68%)}
  #main #lab{--glow11:#61e9ff10}#main #achievements{--glow11:#ffb5530b}
+}
+
+@media (prefers-reduced-motion:no-preference){
+  html:not(.lite) .head{transition:max-width .34s var(--ease),padding .34s var(--ease),background-color .25s}
+  html:not(.lite) .head .fold{transition:max-width .31s var(--ease),opacity .18s ease,margin .31s var(--ease)}
+  html:not(.lite) .head .brand{transition:gap .31s var(--ease)}
+}
+.head.is-floating .brand{justify-content:center}
+@media(max-width:360px){
+  .tour7 .head .brand{display:none}
+  .tour7 .head{justify-content:center;padding-inline:3px}
 }
