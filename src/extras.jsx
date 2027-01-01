@@ -341,7 +341,9 @@ export function useLiveLine() {
   React.useEffect(() => {
     const ol = ref.current;
     if (!ol) return;
-    let raf = 0, top = 0, len = 0, stops = [];
+    const tip = ol.querySelector(".tl-fill");
+    const items = [...ol.querySelectorAll(".tl-item")];
+    let raf = 0, top = 0, len = 0, stops = [], last = -1;
     const measure = () => {
       const dots = [...ol.querySelectorAll(".tl-dot")];
       if (dots.length < 2) return;
@@ -349,25 +351,27 @@ export function useLiveLine() {
       const mid = d => { let x = d.offsetWidth / 2, y = d.offsetHeight / 2, el = d; while (el && el !== ol) { x += el.offsetLeft; y += el.offsetTop; el = el.offsetParent; } return { x, y }; };
       const pts = dots.map(mid);
       top = pts[0].y; len = pts[pts.length - 1].y - top;
-      stops = pts.map(p => (p.y - top) / len);
+      stops = pts.map(p => p.y - top);
+      last = -1;
       ol.style.setProperty("--rail-x", pts[0].x + "px");
       ol.style.setProperty("--rail-top", top + "px");
       ol.style.setProperty("--rail-h", len + "px");
       ol.classList.add("is-live");
-      paint();
+      onScroll();
     };
     const paint = () => {
       raf = 0;
       if (!len) return;
-      // The line's tip follows a point 60% down the screen.
-      const y = window.innerHeight * 0.6 - ol.getBoundingClientRect().top - top;
-      const p = Math.max(0, Math.min(1, y / len));
-      ol.style.setProperty("--p", p.toFixed(4));
-      ol.querySelectorAll(".tl-item").forEach((li, i) => li.classList.toggle("is-on", p >= stops[i] - 0.001));
+      const y = tip.getBoundingClientRect().top - ol.getBoundingClientRect().top - top;
+      const reached = stops.filter(stop => y >= stop - 1.5).length;
+      if (last === reached) return;
+      last = reached;
+      items.forEach((li, i) => li.classList.toggle("is-on", i < reached));
     };
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(paint); };
     const ro = new ResizeObserver(measure);
     ro.observe(ol);
+    items.forEach(item => ro.observe(item));
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", measure);
     measure();

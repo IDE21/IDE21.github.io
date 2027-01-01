@@ -120,10 +120,13 @@
   .tl-rail { display: none; }
   .timeline.is-live .tl-item::before { display: none; }
   .timeline.is-live .tl-rail { display: block; position: absolute; left: calc(var(--rail-x) - 1.5px); top: var(--rail-top); height: var(--rail-h); width: 3px; border-radius: 3px; background: var(--border); pointer-events: none; }
-  .tl-fill { position: absolute; inset: 0; border-radius: 2px; transform-origin: top; scale: 1 var(--p, 0);
-    background: linear-gradient(to bottom, var(--navy), var(--line)); box-shadow: 0 0 6px var(--line), 0 0 18px var(--glow), 0 0 36px var(--glow); }
-  .tl-rail::after { content: ""; position: absolute; left: 50%; top: calc(var(--p, 0) * 100%); width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%;
-    background: var(--warm); box-shadow: 0 0 0 4px var(--soft), 0 0 16px 4px var(--glow); opacity: calc(min(1, var(--p, 0) * 40)); }
+  /* Native sticky positioning keeps the illuminated track and tip in the same scroll frame. */
+  .tl-rail { clip-path: inset(-5px -24px); }
+  .tl-fill { position: sticky; display: block; top: 60vh; top: 60svh; height: 1px; width: 100%; }
+  .tl-fill::before { content: ""; position: absolute; bottom: 0; left: 0; width: 100%; height: var(--rail-h);
+    background: linear-gradient(to bottom, var(--navy), var(--line)); box-shadow: 0 0 6px var(--line), 0 0 18px var(--glow); }
+  .tl-fill::after { content: ""; position: absolute; left: 50%; top: 0; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%;
+    background: var(--warm); box-shadow: 0 0 0 4px var(--soft), 0 0 16px 4px var(--glow); }
   .timeline.is-live .tl-dot { transition: background-color .35s, box-shadow .35s, scale .35s; }
   .timeline.is-live .tl-item.is-on .tl-dot { background: var(--line); box-shadow: 0 0 0 5px var(--soft), 0 0 14px var(--glow); }
   .timeline.is-live .tl-item:not(.is-on) .tl-dot { scale: .8; }
