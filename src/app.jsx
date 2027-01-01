@@ -312,7 +312,9 @@ export function Portfolio({ initialLang }) {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, []);
+  const progressTitle = lang === "ar" ? "مشاريع قيد الإنجاز" : "Projects in progress";
   const findable = [
+    {href:"#in-progress",title:progressTitle,find:"مشاريع قيد الإنجاز projects in progress",kind:t.kindSection},
     ...["lab","journey"].map((key,i)=>({href:"#"+key,title:(lang==="ar"?["المختبر","رحلتي"]:["Lab","Journey"])[i],find:key,kind:t.kindSection})),
     ...Object.entries(t.nav).map(([k, v]) => ({ href: "#" + k, title: v, find: k, kind: t.kindSection })),
     ...S.projects.map(p => ({ href: "https://github.com/IDE21/" + p.repo, title: p[lang][0], find: p.ar[0] + " " + p.en[0] + " " + p.repo + " " + p.lang + " " + S.categories[p.cat].ar + " " + S.categories[p.cat].en, kind: t.kindProject, ext: true })),
@@ -427,6 +429,17 @@ export function Portfolio({ initialLang }) {
           <Timeline t={t} lang={lang} items={S.experience} />
         </Section>
 <Bridge kind={2}/><div className="portfolio-wrap">            <div id="top-projects" className="flex flex-col gap-5 scroll-mt-[90px]">
+              <section id="in-progress" aria-labelledby="progress-heading" className="scroll-mt-[90px] mb-8" data-reveal>
+                <h2 id="progress-heading" className="text-[24px] lg:text-[30px] font-bold mb-5">{progressTitle}</h2>
+                <figure className="preview8">
+                  <img loading="lazy" decoding="async" width="2172" height="724" src="/projects/preview-30.webp" alt={lang==="ar"?"جزء من شعار ذهبي يتكشّف من الأسفل":"A gold logo partially revealed from below"}/>
+                  <figcaption>
+                    <span>{lang==="ar"?"مشروع جديد":"New project"}</span>
+                    <bdi>{lang==="ar"?"اكتمل ٣٠٪":"30% complete"}</bdi>
+                    <progress max="100" value="30" aria-label={lang==="ar"?"نسبة الإنجاز":"Project progress"}/>
+                  </figcaption>
+                </figure>
+              </section>
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <h2 className="text-[24px] lg:text-[30px] font-bold">{t.topProjects}</h2>
                 <MoreButton href="#projects">{t.allProjectsBtn}</MoreButton>
