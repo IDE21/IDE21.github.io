@@ -34,7 +34,17 @@ export function Brain({level}){
  const ref=useRef(),val=useRef(level);val.current=level;
  useEffect(()=>{
  if(matchMedia('(pointer:coarse), (prefers-reduced-motion:reduce)').matches||document.documentElement.classList.contains('lite'))return;
- const canvas=ref.current,gl=canvas.getContext('webgl2',{alpha:true,antialias:true});
+ const canvas=ref.current;
+ let dispose;
+ const preload=new IntersectionObserver(([entry])=>{
+ if(!entry.isIntersecting)return;
+ preload.disconnect();
+ dispose=initialize();
+ },{rootMargin:'600px 0px'});
+ preload.observe(canvas);
+ return ()=>{preload.disconnect();dispose?.()};
+ function initialize(){
+ const gl=canvas.getContext('webgl2',{alpha:true,antialias:true});
  if(!gl)return;
  const renderer=new T.WebGLRenderer({canvas,context:gl,alpha:true}),scene=new T.Scene(),cam=new T.PerspectiveCamera(40,1,.1,50);
  renderer.setSize(550,550,false);cam.position.z=6;
@@ -54,6 +64,7 @@ export function Brain({level}){
  const io=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;cancelAnimationFrame(frame);if(visible)frame=requestAnimationFrame(draw)});io.observe(canvas);
  canvas.classList.add('live');
  return ()=>{window.removeEventListener("region8",highlight);io.disconnect();cancelAnimationFrame(frame);group.children.forEach(m=>{m.geometry.dispose();m.material.dispose()});renderer.dispose()}
+ }
  },[]);return <canvas ref={ref} className="brain"/>
 }
 export function Finale({ar}){

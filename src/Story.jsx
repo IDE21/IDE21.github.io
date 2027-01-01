@@ -5,7 +5,16 @@ const rows=window.SITE.showcase[1].chart.rows;
 export default function Story({lang,t}){
  const ar=lang==='ar',root=useRef(),model=useRef(0),[choice,choose]=useState(0),[step,set]=useState(0);
  const wrong=i=>Math.round((100-rows[i][1])*10);
- function go(i){const el=root.current;window.scrollTo({top:scrollY+el.getBoundingClientRect().top+(el.offsetHeight-el.firstChild.offsetHeight)*[0,.445,.87][i],behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'instant':'smooth'})}
+ const transition=useRef(null),position=useRef(0);
+ function go(i){
+   const el=root.current,range=el.offsetHeight-el.firstChild.offsetHeight;
+   const target=[0,.445,.87][i];
+   // The chosen panel is immediate. Only the illustration interpolates.
+   transition.current={from:position.current,target,start:performance.now()};
+   set(i);
+   window.scrollTo({top:scrollY+el.getBoundingClientRect().top+range*target,behavior:'instant'});
+   el.redraw?.();
+ }
  useEffect(()=>{
  const el=root.current,host=el.querySelector('.galaxy'),canvas=host.firstChild,ctx=canvas.getContext('2d'),reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
  const mobile=matchMedia("(pointer:coarse), (max-width:930px)").matches;
@@ -32,17 +41,25 @@ export default function Story({lang,t}){
  function leave(){mx=my=-999}
  function paint(now){
  frame=0;const b=el.getBoundingClientRect();if(b.bottom<=0||b.top>=innerHeight)return;
- if(!reduce&&now-old<(lite?55:mobile?30:22)){wake();return}old=now;
+ if(!transition.current&&!reduce&&now-old<(lite?55:mobile?30:22)){wake();return}old=now;
  const p=clamp(-b.top/Math.max(1,b.height-el.firstChild.offsetHeight));
  const idx=p<(prev === 0 ? .26 : .23)?0:p<(prev === 2 ? .65 : .69)?1:2;
- if(prev!==idx){prev=idx;set(idx)}
- const q=reduce?idx/2:p,A=smooth((q-.07)/.27),B=smooth((q-.56)/.23),grid=A-B;
+ if(prev!==idx||transition.current) {prev=idx;set(idx)}
+ const motion=transition.current;
+ let visual=p;
+ if(motion){
+   const elapsed=clamp((now-motion.start)/235);
+   if(reduce||lite||elapsed>=1||Math.abs(p-motion.target)>.01)transition.current=null;
+   else{visual=motion.from+(p-motion.from)*smooth(elapsed);wake()}
+ }
+ position.current=visual;
+ const q=reduce?idx/2:visual,A=smooth((q-.07)/.27),B=smooth((q-.56)/.23),grid=A-B;
  const quiet=document.documentElement.classList.contains("reading7");if(!reduce&&!quiet&&!lite&&grid<1)wake();
  const t=reduce||quiet?0:now*.00032,s=Math.min(w*.88,h*.97),cx=w*.5,cy=h*.5,err=wrong(model.current);
  ctx.clearRect(0,0,w,h);
  const dark=document.documentElement.classList.contains('dark');
  const start=performance.now();
- const n=lite?1000:mobile?1500:limited?2400:5000;
+ const n=grid>.999||lite?1000:mobile?1500:limited?2400:5000;
  let count=0;
  for(let i=0;i<n;i++){
  const j=i%1000,phi=(j*.61803398875%1)*TAU+t,band=i%5,v=TAU*(i/n)+t*.25;
@@ -56,7 +73,7 @@ export default function Story({lang,t}){
  if(target){x+=(cx+target[0]*s*.87-x)*B;y+=(cy+target[1]*s*.87-y)*B}
  const dx=x-mx,dy=y-my,force=reduce||quiet?0:clamp(1-Math.hypot(dx,dy)/95)*(1-grid);
  x+=dx*force*1.6;y+=dy*force*1.6;
- if(i>=1000&&grid>.999)continue;
+
  const size=Math.max(.68,s*(.0022+.0022*(i%23/23)+.001*Math.sin(a)))*(1-grid)+(i<1000?pitch*(error?.435:.302)*grid:0);
  const color=grid>.52?(error?(dark?'#ffad4b':'#c54408'):(dark?'#508fc7':'#4986bb')):band===0?'#ffb359':band===1?(dark?'#edfaff':'#0055bb'):band===2?'#19b9e4':band===3?(dark?'#61e9ff':'#013a87'):'#1879ff';
  if(mesh)mesh.add(count++,x,y,z*.69*(1-A)+.012*B*Math.sin(phi),size,color);
@@ -65,10 +82,17 @@ export default function Story({lang,t}){
  if(mesh)mesh.paint(count,t*(1-grid),0,cx,cy);
  cost=cost*.9+Math.min(32,performance.now()-start)*.1; if(cost>13)limited=true
  }
- const obs=new MutationObserver(wake);obs.observe(document.documentElement,{attributes:true,attributeFilter:['class']});
+ let visible=true;
+ const schedule=()=>{if(visible)wake()};
+ const viewport=new IntersectionObserver(([entry])=>{
+   visible=entry.isIntersecting;
+   if(visible)wake();else transition.current=null;
+ });
+ viewport.observe(el);
+ const obs=new MutationObserver(schedule);obs.observe(document.documentElement,{attributes:true,attributeFilter:['class']});
  el.addEventListener('pointermove',move);el.addEventListener('pointerleave',leave);el.addEventListener('change',wake);
- window.addEventListener('motionchange',mode);window.addEventListener('resize',resize);window.addEventListener('scroll',wake,{passive:true});resize();el.redraw=wake;
- return ()=>{cancelAnimationFrame(frame);obs.disconnect();mesh?.stop();image.onload=null;el.removeEventListener('pointermove',move);el.removeEventListener('pointerleave',leave);el.removeEventListener('change',wake);window.removeEventListener('motionchange',mode);window.removeEventListener('resize',resize);window.removeEventListener('scroll',wake)}
+ window.addEventListener('motionchange',mode);window.addEventListener('resize',resize);window.addEventListener('scroll',schedule,{passive:true});resize();el.redraw=wake;
+ return ()=>{cancelAnimationFrame(frame);obs.disconnect();viewport.disconnect();mesh?.stop();image.onload=null;el.removeEventListener('pointermove',move);el.removeEventListener('pointerleave',leave);el.removeEventListener('change',wake);window.removeEventListener('motionchange',mode);window.removeEventListener('resize',resize);window.removeEventListener('scroll',schedule)}
  },[]);
  const names=ar?['السؤال','التجربة','عناد']:['Question','Explore','Enad'];
  return <div className="story" ref={root}><div className="frame4">

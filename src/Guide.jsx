@@ -68,17 +68,17 @@ export function useGuide(ar,dialog){
  useEffect(()=>{
   try{const old=localStorage.getItem('reading7');if(old&&chapters[old]&&document.getElementById(old))save(old)}catch{}
   const els=[...document.querySelectorAll("[id]")].filter(el=>el.id!=="top"&&Object.hasOwn(chapters,el.id));
-  let frame,delay,last;
+  let frame,delay,last,lastPercent;
   function update(){
    frame=0;const max=document.documentElement.scrollHeight-innerHeight;
-   const p=Math.min(1,Math.max(0,scrollY/Math.max(1,max)));percent(Math.round(100*p));
+   const p=Math.min(1,Math.max(0,scrollY/Math.max(1,max)));const value=Math.round(100*p);
+   if(value!==lastPercent){lastPercent=value;percent(value)}
    let id='top';
    if(p>.985)id='contact';
-   else for(let i=els.length-1;i>=0;i--){
+   else if(els[0]?.getBoundingClientRect().top<=innerHeight*.48)for(let i=els.length-1;i>=0;i--){
      if(els[i].getBoundingClientRect().top<=innerHeight*.48){id=els[i].id;break}
    }
-   mark(id);
-   if(id!==last){last=id;clearTimeout(delay);if(id!=='top')delay=setTimeout(()=>{try{localStorage.setItem('reading7',id)}catch{}},1000)}
+   if(id!==last){mark(id);last=id;clearTimeout(delay);if(id!=='top')delay=setTimeout(()=>{try{localStorage.setItem('reading7',id)}catch{}},1000)}
   }
   function schedule(){if(!frame)frame=requestAnimationFrame(update)}
   update();window.addEventListener('scroll',schedule,{passive:true});window.addEventListener('resize',schedule);

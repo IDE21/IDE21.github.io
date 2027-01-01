@@ -370,12 +370,18 @@ export function useLiveLine() {
     };
     const onScroll = () => { if (!raf) raf = requestAnimationFrame(paint); };
     const ro = new ResizeObserver(measure);
+    const visible = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        window.addEventListener("scroll", onScroll, {passive:true});
+        onScroll();
+      } else window.removeEventListener("scroll", onScroll);
+    }, {rootMargin:"160px 0px"});
+    visible.observe(ol);
     ro.observe(ol);
     items.forEach(item => ro.observe(item));
-    window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", measure);
     measure();
-    return () => { ro.disconnect(); window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", measure); cancelAnimationFrame(raf); };
+    return () => { visible.disconnect(); ro.disconnect(); window.removeEventListener("scroll", onScroll); window.removeEventListener("resize", measure); cancelAnimationFrame(raf); };
   }, []);
   return ref;
 }
