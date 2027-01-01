@@ -8,6 +8,7 @@ import vm from "node:vm";
 import { updateArticles } from "./scripts/medium.mjs";
 import { updateVideos } from "./scripts/tiktok.mjs";
 
+import {cards,syncProjects} from './scripts/projects.mjs';
 const SITE_URL = "https://enadalruqi.sa";
 // Fresh Medium articles and TikTok videos first (set OFFLINE=1 to build from the saved copy).
 if (!process.env.OFFLINE) {
@@ -29,9 +30,16 @@ cpSync("public", "dist", { recursive: true });
 
 const asset = file => '/' + file + '?v=' + createHash('sha256').update(readFileSync('dist/' + file)).digest('hex').slice(0,12);
 
+if(!process.env.OFFLINE){
+ try{
+ const feed=await syncProjects();
+ const original=readFileSync('dist/content.js','utf8');
+ writeFileSync('dist/content.js',original.replace('for (const item of window.SITE.github',()=> 'window.SITE.github='+JSON.stringify(feed)+';\nfor (const item of window.SITE.github'));
+ }catch(err){console.warn('Using curated projects',err.message)}
+}
 // Build-time renderer: load content.js the way the browser does, then render each language.
 const sandbox = { window: {} };
-vm.runInNewContext(readFileSync("public/content.js", "utf8"), sandbox);
+vm.runInNewContext(readFileSync("dist/content.js", "utf8"), sandbox);
 vm.runInNewContext(readFileSync("public/articles.js", "utf8"), sandbox);
 vm.runInNewContext(readFileSync("public/tiktok.js", "utf8"), sandbox);
 const S = sandbox.window.SITE;
@@ -174,3 +182,5 @@ ${["/", "/en/"].map(p => `  <url>
 `);
 writeFileSync("dist/robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`);
 console.log("Built dist/ (ar + en pages, sitemap, robots)");
+
+cards(S,esc,(route,html)=>{mkdirSync('dist/'+route,{recursive:true});writeFileSync('dist/'+route+'index.html',html)});

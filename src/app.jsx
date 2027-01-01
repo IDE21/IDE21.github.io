@@ -1,3 +1,4 @@
+import {Brief,Current,Share,switchLang} from "./V8.jsx";
 import {Bridge,Motion} from "./Motion.jsx";
 import Story from "./Story.jsx";
 import {Journey,Lab,Flow,Mateen,Finale} from "./Explore.jsx";
@@ -151,6 +152,14 @@ function Showcase({ t, lang }) {
 function ProjectList({ t, lang }) {
   const FIRST = 5, top = S.showcase.map(p => p.repo), list = S.projects.filter(p => !top.includes(p.repo));
   const [all, setAll] = React.useState(false);
+  React.useLayoutEffect(()=>{
+    function reveal(){
+      if(!location.hash.startsWith('#repo-'))return;
+      const item=document.getElementById(location.hash.slice(1));
+      if(item?.matches('details.proj')){setAll(true);item.open=true;requestAnimationFrame(()=>item.scrollIntoView({block:'center',behavior:'instant'}))}
+    }
+    reveal();window.addEventListener('hashchange',reveal);return ()=>window.removeEventListener('hashchange',reveal)
+  },[lang]);
   const box = React.useRef(null);
   const showAll = () => { setAll(true); requestAnimationFrame(() => box.current.querySelectorAll("summary")[FIRST]?.focus({ preventScroll: true })); };
   return (
@@ -158,7 +167,7 @@ function ProjectList({ t, lang }) {
       <ul ref={box} className="flex flex-col border-t border-[var(--border)]">
         {list.map((p, i) => (
           <li key={p.repo} hidden={!all && i >= FIRST} className="border-b border-[var(--border)]">
-            <details className="proj">
+            <details id={"repo-"+p.repo} className="proj">
               <summary className="ix">
                 <span className="proj-name">{p[lang][0]}<span className="block text-[14px] font-medium text-[var(--muted)]">{S.categories[p.cat][lang]}</span></span>
                 <span className="proj-result"><b dir="ltr">{p.result.value}</b><span>{p.result[lang]}</span></span>
@@ -166,7 +175,7 @@ function ProjectList({ t, lang }) {
               </summary>
               <div className="flex flex-col items-start gap-3 pb-7">
                 <p className="text-[15px] lg:text-[16px] leading-[1.9] text-[var(--muted)] max-w-[680px]">{p[lang][1]}</p>
-                <a href={"https://github.com/IDE21/" + p.repo} {...ext} aria-label={t.seeProject + ": " + p[lang][0]} className="ix ulink text-[15px] font-semibold text-[var(--navy)]">{t.seeProject}</a>
+                <a href={"https://github.com/IDE21/" + p.repo} {...ext} aria-label={t.seeProject + ": " + p[lang][0]} className="ix ulink text-[15px] font-semibold text-[var(--navy)]">{t.seeProject}</a>{p.updated&&<small dir="ltr">GitHub · ★ {p.stars} · {p.updated.slice(0,10)} {p.archived&&(lang==="ar"?" · مؤرشف":" · Archived")}</small>}<Share p={p} ar={lang==="ar"}/>
               </div>
             </details>
           </li>
@@ -217,7 +226,13 @@ export function Portfolio({ initialLang }) {
     try { localStorage.lite = lite ? "1" : "0"; } catch { /* Use the in-memory setting. */ }
     window.dispatchEvent(new Event("motionchange"));
   };
-  const pickTheme = next => {
+  const pickTheme = (next,e) => {
+    if(e&&next!==dark&&document.startViewTransition&&!matchMedia('(prefers-reduced-motion:reduce)').matches&&!document.documentElement.classList.contains('lite')){
+      const r=e.currentTarget.getBoundingClientRect();
+      const transition=document.startViewTransition(()=>pickTheme(next));
+      transition.ready.then(()=>document.documentElement.animate({clipPath:['circle(0px at '+r.x+'px '+r.y+'px)','circle(150vmax at '+r.x+'px '+r.y+'px)']},{duration:390,easing:'ease-out',pseudoElement:'::view-transition-new(root)'})).catch(()=>{});
+      return
+    }
     if(next!==dark)window.dispatchEvent(new CustomEvent("enad-cue",{detail:"switch"}));
     document.documentElement.classList.toggle("dark", next);
     setDark(next);
@@ -331,10 +346,10 @@ export function Portfolio({ initialLang }) {
             </button>
             <div role="group" aria-label={t.themeLabel} className="relative shrink-0 flex gap-[2px] p-[2px] rounded-[12px] border border-[var(--border)] bg-[var(--surf)]">
               <span aria-hidden="true" className={"thumb " + (dark ? "is-dark" : "")} />
-              <button type="button" data-theme="light" title={t.lightMode} onClick={() => pickTheme(false)} aria-pressed={!dark} aria-label={t.lightMode} className={seg(!dark)}>{sun}</button>
-              <button type="button" data-theme="dark" title={t.darkMode} onClick={() => pickTheme(true)} aria-pressed={dark} aria-label={t.darkMode} className={seg(dark)}>{moon}</button>
+              <button type="button" data-theme="light" title={t.lightMode} onClick={e => pickTheme(false,e)} aria-pressed={!dark} aria-label={t.lightMode} className={seg(!dark)}>{sun}</button>
+              <button type="button" data-theme="dark" title={t.darkMode} onClick={e => pickTheme(true,e)} aria-pressed={dark} aria-label={t.darkMode} className={seg(dark)}>{moon}</button>
             </div>
-            <button type="button" onClick={() => setLang(lang === "ar" ? "en" : "ar")} aria-label={lang === "ar" ? "English" : "العربية"}
+            <button type="button" onClick={() => switchLang(setLang,lang === "ar" ? "en" : "ar")} aria-label={lang === "ar" ? "English" : "العربية"}
               className="ix hb shrink-0 border border-[var(--border)] bg-[var(--surf)] text-[14px] font-bold cursor-pointer hover:border-[var(--navy)]">{t.other}</button>
             <span className="fold cta hidden sm:inline-flex"><Button href="#contact" tabIndex={scrolled ? -1 : undefined} aria-hidden={scrolled || undefined}>{t.ctaContact}</Button></span>
           </div>
@@ -358,7 +373,7 @@ export function Portfolio({ initialLang }) {
               <div className="hero-more flex flex-col gap-5">
                 <p className="text-[16px] lg:text-[17px] leading-[1.9] text-[var(--muted)] max-w-[560px]">{t.heroText}</p>
                 <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
-                  <Button href="#top-projects">{t.ctaProjects}</Button>
+                  <Brief lang={lang}/><Button href="#top-projects">{t.ctaProjects}</Button>
                   <a {...cv} className="ix ulink inline-flex items-center gap-2 text-[15px] font-semibold text-[var(--navy)]">{down}{t.cvRequest}</a>
                   <a href={videos.length ? "#tiktok" : L.tiktok} className="ix ulink inline-flex items-center gap-2 text-[15px] font-semibold text-[var(--navy)]"><TikTokMark size={16} />{t.tiktok.short}</a>
                 </div>
@@ -416,7 +431,7 @@ export function Portfolio({ initialLang }) {
                 <h2 className="text-[24px] lg:text-[30px] font-bold">{t.topProjects}</h2>
                 <MoreButton href="#projects">{t.allProjectsBtn}</MoreButton>
               </div>
-              <Gallery t={t} lang={lang} /><Flow ar={lang==="ar"}/><Mateen ar={lang==="ar"}/>
+              <Current lang={lang}/><Gallery t={t} lang={lang} /><Flow ar={lang==="ar"}/><Mateen ar={lang==="ar"}/>
             </div></div>
 
         {/* TikTok videos */}

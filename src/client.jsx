@@ -86,3 +86,8 @@ function syncPointer(){
 }
 finePointer.addEventListener('change',syncPointer);
 syncPointer();
+
+document.addEventListener('click',e=>{
+ if(e.target.closest('a[href="#top"]')&&!html.classList.contains('lite')&&!matchMedia('(prefers-reduced-motion:reduce)').matches)
+ document.querySelector('.brand-mark')?.animate([{scale:1},{scale:.84,rotate:'-8deg'},{scale:1}],{duration:520});
+});

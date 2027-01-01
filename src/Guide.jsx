@@ -1,3 +1,4 @@
+
 import React,{useState,useEffect} from 'react';
 const chapters={
  top:['البداية','Start','من هو عناد؟','Who is Enad?'],
@@ -55,6 +56,7 @@ export function useGuide(ar,dialog){
  const still=matchMedia('(prefers-reduced-motion:reduce)').matches||document.documentElement.classList.contains('lite');
  const top=Math.max(0,scrollY+e.getBoundingClientRect().top-(id==='top'?0:70));
  window.scrollTo({top,behavior:far||still?'instant':'smooth'});
+ if(!still&&e.matches('.work'))e.animate([{boxShadow:'0 0 0 3px var(--accent)'},{boxShadow:'0 0 0 3px transparent'}],{duration:2000});
  if(far&&!still)e.animate([{opacity:.62},{opacity:1}],{duration:310,easing:'ease-out'});
  };
  useEffect(()=>{

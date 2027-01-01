@@ -1,3 +1,4 @@
+import {Trial} from "./V8.jsx";
 import React,{useState,useEffect,useRef} from 'react';
 import * as T from 'three';
 import shape from './sa.json';
@@ -46,11 +47,13 @@ export function Brain({level}){
  g.computeVertexNormals();
  const part=new T.Mesh(g,new T.MeshPhongMaterial({color:0x72afef,shininess:22}));part.position.x=side*.88;group.add(part);
  const heat=new T.Mesh(new T.SphereGeometry(.38,36,22),new T.MeshBasicMaterial({color:0xff8035,transparent:true}));heat.position.set(side*.86,side*.41,1.12);group.add(heat)}
- let frame,visible=false;
- function draw(time){if(!visible)return;group.rotation.y=document.documentElement.classList.contains("reading7")?0:.6*Math.sin(time*.00045);group.rotation.x=-.25;group.children.forEach(m=>{if(m.material.transparent)m.material.opacity=val.current/100});renderer.render(scene,cam);frame=requestAnimationFrame(draw)}
+ let frame,visible=false,region=null;
+ const highlight=e=>{region=e.detail};
+ window.addEventListener('region8',highlight);
+ function draw(time){if(!visible)return;group.rotation.y=document.documentElement.classList.contains("reading7")?0:.6*Math.sin(time*.00045);group.rotation.x=-.25;group.children.forEach(m=>{if(m.material.transparent)m.material.opacity=val.current/100*(region===null||region===Number(m.position.x>0)?1:.12)});renderer.render(scene,cam);frame=requestAnimationFrame(draw)}
  const io=new IntersectionObserver(([entry])=>{visible=entry.isIntersecting;cancelAnimationFrame(frame);if(visible)frame=requestAnimationFrame(draw)});io.observe(canvas);
  canvas.classList.add('live');
- return ()=>{io.disconnect();cancelAnimationFrame(frame);group.children.forEach(m=>{m.geometry.dispose();m.material.dispose()});renderer.dispose()}
+ return ()=>{window.removeEventListener("region8",highlight);io.disconnect();cancelAnimationFrame(frame);group.children.forEach(m=>{m.geometry.dispose();m.material.dispose()});renderer.dispose()}
  },[]);return <canvas ref={ref} className="brain"/>
 }
 export function Finale({ar}){
@@ -73,7 +76,7 @@ export function Finale({ar}){
 }
 export function Flow({ar}){
  const [i,set]=useState(0),p=window.SITE.projects.find(p=>p.repo==='RAG-Pipeline-Development');
- return <article className="work" id="work3"><div><small>04 / 05　·　RAG</small><h3>{p[ar?'ar':'en'][0]}</h3><p>{p[ar?'ar':'en'][1]}</p><a href={'https://github.com/IDE21/'+p.repo}>GitHub ↗</a></div>
+ return <article className="work" id="work3"><div><small>04 / 05　·　RAG</small><h3>{p[ar?'ar':'en'][0]}</h3><p>{p[ar?'ar':'en'][1]}</p><a href={'https://github.com/IDE21/'+p.repo}>GitHub ↗</a><Trial i={3} ar={ar}/></div>
  <div className="visual flow"><div className="tokens5" aria-hidden="true" data-step={i}>{Array.from({length:48},(_,j)=>{
  const x=[(j%8)*7+Math.floor(j/24)*120, j%16*11, (j%8)*9+(j<24?0:105),j%12*12][i];
  const y=[Math.floor(j%24/8)*14,Math.floor(j/16)*22+Math.sin(j*4)*8,Math.floor(j%24/8)*15+Math.sin(j)*5,Math.floor(j/12)*13][i];
@@ -89,7 +92,7 @@ export function Mateen({ar}){
  return <article className="work" id="mateen">
  <div><small dir="ltr">05 / 05　·　MATEEN</small><h3>{title}</h3><p>{copy}</p>
  <a href="https://github.com/IDE21/mateen">GitHub ↗</a>
- <a href="https://github.com/IDE21/mateen/releases/latest">{ar?'تنزيل لويندوز وماك':'Windows & Mac downloads'} ↗</a></div>
+ <a href="https://github.com/IDE21/mateen/releases/latest">{ar?'تنزيل لويندوز وماك':'Windows & Mac downloads'} ↗</a><Trial i={4} ar={ar}/></div>
  <div className="visual mateen-demo">
  <img key={step} width="1024" height="720" src={step?'/projects/mateen-results.png':'/projects/mateen.png'} alt={title+' · '+tabs[step]}/>
  <div>{tabs.map((name,i)=><button key={name} aria-pressed={step===i} onClick={()=>select(i)}>{name}</button>)}</div>

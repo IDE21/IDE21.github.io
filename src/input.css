@@ -1012,3 +1012,45 @@ html[lang=ar] :is(h1,h2,h3,h4,.brand-name,.proj-name){letter-spacing:normal}
 }
 .work :is(button,input[type=range]),.paper .btn,.qa button{min-height:44px}
 .visual .report{font-size:12px}
+
+/* V8 project controls and short profile */
+.trial8,.brief8,.sample8,.now8{display:flex;flex-wrap:wrap;gap:10px;align-items:center;min-width:0;max-width:100%}
+.brief8,.trial8{width:100%}
+.trial8{margin-top:16px}
+.now8,.sample8{padding:18px;background:var(--soft);border-radius:20px;flex-basis:100%;line-height:1.75;overflow-wrap:anywhere}
+.now8 h3{flex-basis:100%;font-weight:700}
+:is(.brief8,.trial8) button,.sub8,.explain8,.sample8 select,.brief8 summary,.now8 a{
+ min-height:44px;cursor:pointer;font-size:15px;line-height:1.55;padding:9px 15px;border-radius:16px;border:1px solid var(--border);background:var(--surf);color:var(--text);max-width:100%;text-align:start;white-space:normal
+}
+:is(.trial8,.brief8)>button:first-child,.explain8,.trial8 button[aria-pressed=true]{background:var(--action);color:var(--on-action)}
+:is(.brief8,.trial8) button:hover,.now8 a:hover,.sub8:hover{border-color:var(--accent)}
+.sample8 :is(input,label,p,output){width:100%;min-width:0;max-width:100%;font-size:16px;margin:0;color:var(--text)}
+.sample8 input{display:block;min-height:44px;accent-color:var(--action)}
+.sample8 output,.now8 bdi{color:var(--accent);font-weight:650}
+.compare8{position:relative;max-width:360px;width:100%;margin:auto}
+.compare8 img{width:100%;display:block}
+.compare8 img+img,.compare8 i{position:absolute;inset:0}
+.compare8 i{width:3px;background:#61e9ff}
+.explain8{position:fixed;bottom:calc(75px + env(safe-area-inset-bottom));inset-inline-end:12px;z-index:28}
+.brief8 dialog{margin:auto;padding:clamp(16px,4vw,34px);color:var(--text);background:var(--surf);width:min(94%,660px);max-height:86dvh;border-radius:24px;line-height:1.75;overflow-wrap:anywhere}
+.brief8 dialog::backdrop{background:#031630ac}
+.brief8 dialog h2{font-size:28px;font-weight:700}
+.brief8 dialog h3{margin-top:20px;font-size:20px;font-weight:650;color:var(--accent)}
+.brief8 dialog a{display:block;padding:10px 0;min-height:44px}
+.brief8 dialog button{margin:4px}
+.brief8 .close8{position:sticky;top:0;float:inline-end;z-index:1}
+.brief8 details[open]{width:100%}
+#print8{display:none}
+@media print{
+ body:has(>#print8)>:not(#print8){display:none!important}
+ body:has(>#print8),html:has(#print8){background:white!important;overflow:visible!important}
+ #print8{display:block;padding:1cm;color:#031630;background:white;font:11pt/1.55 "Enad UI 03",Inter,sans-serif}
+ #print8 h2{font-size:21pt;font-weight:bold}
+ #print8 h3{margin-block:12pt 3pt;color:#005ccc;font-weight:bold;font-size:13pt}
+ #print8 p{break-inside:avoid}
+}
+@media(prefers-reduced-motion:no-preference){
+ html:not(.lite) .sample8{animation:enter8 .25s ease-out}
+ @keyframes enter8{from{opacity:0;translate:0 5px}}
+ ::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+}

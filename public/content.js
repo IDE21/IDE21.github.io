@@ -343,3 +343,12 @@ window.SITE = {
       en: ["Python exercises with user records", "Build user records, convert lists to dictionaries and group users by email domain. Each function comes with tests."] },
   ],
 };
+
+// Build-time public GitHub metadata. The hand-written cards remain authoritative.
+for (const item of window.SITE.github || []) {
+  const p = window.SITE.projects.find(x => x.repo.toLowerCase() === item.repo.toLowerCase());
+  if (p) Object.assign(p, { updated:item.updated, stars:item.stars, archived:item.archived });
+  else if (!item.archived) window.SITE.projects.push({ ...item, cat:'other', result:{ value:'GitHub',ar:'مستودع عام',en:'Public repository' },
+    ar:[item.repo,item.description||'مشروع مفتوح المصدر'], en:[item.repo,item.description||'Open source project'] });
+}
+window.SITE.categories.other={ar:'مشاريع أخرى',en:'Other projects'};

@@ -1,3 +1,4 @@
+import {Trial,Selection,glossary,featured} from "./V8.jsx";
 import {useGuide,cue} from "./Guide.jsx";
 import {Demo} from './Personality.jsx';
 import {Companion} from "./Companion.jsx";
@@ -5,13 +6,14 @@ import {Brain} from "./Explore.jsx";
 import React from "react";
 const S=window.SITE;
 function Visual({i,p,ar}){
- const [level,set]=React.useState(65);
+ const [level,set]=React.useState(65),[spot,focus]=React.useState(null);
+ React.useEffect(()=>{if(i!==1)return;const change=e=>focus(e.detail);window.addEventListener('region8',change);return ()=>window.removeEventListener('region8',change)},[i]);
  return <figure className="visual">
  {i===0?<><div className="report" dir="ltr">PDF　→　2,159　→　AUC</div><div className="auc-bars" dir="ltr">{p.chart.rows.map(([l,n])=><div key={l}><b>{l}</b><em>{n}</em><i style={{width:n*100+'%'}}/></div>)}</div>
  <figcaption>{ar?'مقارنة AUC على 483 حالة اختبار':'AUC on 483 test cases'}</figcaption></>:i===1?<><Brain level={level}/><svg viewBox="0 0 400 290" aria-hidden="true">
  <defs><radialGradient id="heat"><stop stopColor="#fff48a"/><stop offset=".32" stopColor="#ff6522"/><stop offset="1" stopColor="#ff1166" stopOpacity="0"/></radialGradient></defs>
  {[1,-1].map(d=><g key={d} transform={'translate(200 145) scale('+d+' 1)'}>{Array.from({length:21},(_,j)=><path key={j} transform={'scale('+(1-j*.039)+')'} d="M5 -93 C6 -153 80 -137 91 -97 Q124 -88 114 -52 C153 -29 145 28 119 43 Q122 89 85 93 C60 147 9 138 6 98 Q-2 55 32 33 Q53 4 19 -24 Q0 -44 5 -93Z" stroke={j%4?'#86bcee':'#e5f5ff'} opacity=".7" fill="none"/>)}</g>)}
- <g opacity={level/100}><circle cx="119" cy="106" r="68" fill="url(#heat)"/><circle cx="280" cy="210" r="48" fill="url(#heat)"/></g></svg>
+ <g opacity={level/100}><circle opacity={spot===1?.12:1} cx="119" cy="106" r="68" fill="url(#heat)"/><circle opacity={spot===0?.12:1} cx="280" cy="210" r="48" fill="url(#heat)"/></g></svg>
  <figcaption>{ar?'رسم توضيحي لفكرة Grad-CAM، لا يعرض نتيجة طبية':'Illustrative Grad-CAM concept only'}</figcaption>
  <input aria-label={ar?'شدة الخريطة':'Heat intensity'} type="range" value={level} onChange={e=>set(+e.target.value)}/></>:<><div className="roads"><img src={p.img} alt={p[ar?'ar':'en'].alt}/><i/><i/></div><figcaption>YOLO11 · {ar?'رصد الحفر في صور الطرق':'Pothole detection'}</figcaption></>}
  </figure>
@@ -21,7 +23,7 @@ export function Gallery({t,lang}){
  return S.showcase.map((p,i)=>{const x=p[lang];return <article id={'work'+i} key={p.repo} className="work">
  <div data-reveal><small dir="ltr">0{i+1} / 05　 ·　 {['BAYAN','XAI','YOLO11'][i]}</small><h3>{x.title}</h3><p>{x.text}</p>
  <div className="metric"><b dir="ltr">{x.metrics[0][0]}</b> {x.metrics[0][1]}</div>
- {p.links.map(([k,url])=><a key={k} className="ix ulink" href={url||'https://github.com/IDE21/'+p.repo} target="_blank" rel="noopener">{k==='showcase'?t.showcaseLink:t[k]} ↗</a>)}</div>
+ {p.links.map(([k,url])=><a key={k} className="ix ulink" href={url||'https://github.com/IDE21/'+p.repo} target="_blank" rel="noopener">{k==='showcase'?t.showcaseLink:t[k]} ↗</a>)}<Trial i={i} ar={ar}/></div>
  <Visual {...{ar,i,p}}/></article>})
 }
 const norm=s=>s.toLowerCase().replace(/[أإآ]/g,'ا').replace(/ى/g,'ي').replace(/[\u064b-\u065f]/g,'').replace(/[^a-z0-9ء-ي]+/g,' ').trim();
@@ -71,7 +73,8 @@ export function Ask({lang,t}){
    clearTimeout(timeout.current);watch(false);react(ok?'smile':'confused');
    timeout.current=setTimeout(()=>react('idle'),2600);
  }
- async function ask(q,topic){
+ const context=React.useRef(null);
+ async function ask(q,topic,selected=false){
  const query=norm(q);
  topic ||= guide.prompts.find(([text])=>norm(text)===query)?.[1];
  if(!topic&&['من هو عناد الروقي','عرفني علي عناد','who is enad alruqi'].includes(query))topic='top';
@@ -79,6 +82,33 @@ export function Ask({lang,t}){
  if(!q.trim())return;
  if(matchMedia('(pointer:coarse)').matches)dialog.current.querySelector('input').blur();
  const id=++request.current;
+ const term=glossary.find(([rx])=>rx.test(q));
+ if(term&&(selected||/اشرح|يعني|explain|what is/i.test(q))){
+ busy(false);finish(true);guide.link(term[1]);set([null,term[ar?2:3]]);context.current=term[1];return
+ }
+ const keys=['work0','work1','work2','work3','mateen'];
+ const idx=[/بيان(?!ات)|bayan/i,/زهايمر|alzheimer/i,/الحفر|طرق|yolo|roads/i,/rag|الاسترجاع/i,/متين|mateen/i].findIndex(rx=>rx.test(q));
+ if(!topic&&idx>=0)topic=keys[idx];
+ if(!topic&&context.current&&/رابط|عنه|تفاصيل|كيف يعمل|نتيجته|more|link|result|how does it/i.test(query)){
+ const i=keys.indexOf(context.current);
+ if(i<0){
+ const previous=context.current;
+ const details={
+ top:t.heroText,about:t.skills.join(' · '),
+ experience:S.experience.slice(0,2).map(x=>x[lang][1][0]).join(' · '),
+ education:S.education.map(x=>x[lang]+' · '+x.org).join(' · '),
+ achievements:S.publications.map(x=>x.cite).join(' / '),
+ projects:S.showcase.map(x=>x[lang].title+' · '+x[lang].metrics[0].join(' ')).join(' / '),
+ lab:glossary[0][ar?2:3]
+ }[previous];
+ if(details){busy(false);finish(true);guide.link(previous==='top'?'about':previous);set([null,details]);return}
+ }
+ if(i>=0){
+ const p=S.projects.find(x=>x.repo===featured[i]);
+ busy(false);finish(true);guide.link(context.current);
+ set([null,p[lang][0]+' · '+(p.result?[p.result.value,p.result[lang]]:S.showcase[i][lang].metrics[0]).join(' ')+' — '+p[lang][1],'https://github.com/IDE21/'+p.repo,'GitHub']);return
+ }}
+ if(topic)context.current=topic;
  const project=S.projects.find(p=>p.repo==='mateen');
  if(project&&(topic==='mateen'||/متين|mateen/i.test(q))){
  busy(false);finish(true);guide.link('mateen');
@@ -98,7 +128,7 @@ export function Ask({lang,t}){
  ['bayan','تجربة demo',ar?'اختر توقّعك لنمو الأرباح ثم قارنه بتوقّع نموذج بيان.':'Predict earnings growth, then compare your forecast with Bayan.'],
  ['achievements','99 14',S.showcase[1][lang].metrics[0].join(' · ')]
  ];
- rows[3][1]+=' · '+(ar?'متين':'Mateen');
+ rows[3][1]+=' · RAG · '+(ar?'متين':'Mateen');
  const direct={top:rows[4],journey:rows[1],education:rows[1],experience:rows.find(r=>r[0].includes('Taif Health')),projects:rows[3],contact:rows[6],work0:rows[7],work1:rows[8],work2:rows[9],work3:rows.find(r=>r[0].includes('RAG-Pipeline'))};
  for(const [key,words,copy] of extra){
  const row=[words,copy,'#'+key,guide.label(key)];
@@ -108,10 +138,10 @@ export function Ask({lang,t}){
  const tokens=norm(q).split(' ').filter(w=>w.length>1&&!['عن','في','من','هو','وش','ما','هل','كيف','عناد','علي','the','is','what'].includes(w));
  let best=0,hit=null;
  for(const row of rows){const keys=norm(row[0]).split(' ');const score=tokens.reduce((s,w)=>s+(keys.includes(w)?3:keys.some(k=>k.length>=4&&(w.includes(k)||k.includes(w)&&w.length>=4))?1:0),0);if(score>best){best=score;hit=row}}
- if(hit?.[2]?.startsWith("#"))guide.link(hit[2].slice(1));
+ if(hit?.[2]?.startsWith("#")){context.current=hit[2].slice(1);guide.link(context.current)}
  finish(!!hit);set(hit||[null,ar?'ما لقيت إجابة موثّقة. جرّب اسم مشروع أو جهة عمل.':'No matching source. Try a project name.']);
  }
- return <><Demo RobotPreview={Companion}/>{guide.bar}<button className="ask" aria-haspopup="dialog" onClick={()=>{guide.show(false);dialog.current.showModal();dialog.current.scrollTop=0}}><Companion id="dock"/><span>{ar?'اسأل عناد':'Ask Enad'}</span></button>
+ return <><Selection ar={ar} onAsk={text=>{guide.show(false);dialog.current.showModal();ask(text,null,true)}}/><Demo RobotPreview={Companion}/>{guide.bar}<button className="ask" aria-haspopup="dialog" onClick={()=>{guide.show(false);dialog.current.showModal();dialog.current.scrollTop=0}}><Companion id="dock"/><span>{ar?'اسأل عناد':'Ask Enad'}</span></button>
  <dialog ref={dialog} className="qa" aria-labelledby="ask-title" onClick={greet} onClose={()=>{request.current++;busy(false);reading("");guide.show(false)}}><div className="ask-header"><button style={{float:ar?'left':'right'}} aria-label={ar?'إغلاق':'Close'} onClick={()=>dialog.current.close()}>✕</button>
  <h2 id="ask-title" className="bot-title"><Companion id="chat" mode={pending?"typing":mood!=="idle"?mood:writing?"reading":"idle"}/>{ar?'اسأل عناد':'Ask Enad'}</h2></div>{guide.panel}{!guide.menu&&<>
  <p className="local7">{ar?"إجابات محلية من الموقع والسيرة. راجع المصادر.":"Local answers from this site and CV. Check the sources."}</p>

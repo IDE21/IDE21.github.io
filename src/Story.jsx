@@ -17,6 +17,7 @@ export default function Story({lang,t}){
    if(!lite&&!mesh&&!reduce&&!mobile){mesh=volume(host);mesh?.resize(w,h)}
    wake();
  }
+ let cost=0,limited=false;
  let w,h,frame,old=0,targets=[],mx=-999,my=-999,prev=-1;
  const image=new Image();
  image.onload=()=>{
@@ -40,7 +41,8 @@ export default function Story({lang,t}){
  const t=reduce||quiet?0:now*.00032,s=Math.min(w*.88,h*.97),cx=w*.5,cy=h*.5,err=wrong(model.current);
  ctx.clearRect(0,0,w,h);
  const dark=document.documentElement.classList.contains('dark');
- const n=lite?1000:mobile?1500:5000;
+ const start=performance.now();
+ const n=lite?1000:mobile?1500:limited?2400:5000;
  let count=0;
  for(let i=0;i<n;i++){
  const j=i%1000,phi=(j*.61803398875%1)*TAU+t,band=i%5,v=TAU*(i/n)+t*.25;
@@ -60,7 +62,8 @@ export default function Story({lang,t}){
  if(mesh)mesh.add(count++,x,y,z*.69*(1-A)+.012*B*Math.sin(phi),size,color);
  else{ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,size,0,TAU);ctx.fill()}
  }
- if(mesh)mesh.paint(count,t*(1-grid),0,cx,cy)
+ if(mesh)mesh.paint(count,t*(1-grid),0,cx,cy);
+ cost=cost*.9+Math.min(32,performance.now()-start)*.1; if(cost>13)limited=true
  }
  const obs=new MutationObserver(wake);obs.observe(document.documentElement,{attributes:true,attributeFilter:['class']});
  el.addEventListener('pointermove',move);el.addEventListener('pointerleave',leave);el.addEventListener('change',wake);
