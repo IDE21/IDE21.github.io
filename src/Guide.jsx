@@ -21,9 +21,11 @@ const chapters={
  contact:['التواصل','Contact','كيف أتواصل مع عناد؟','How can I contact Enad?']
 };
 const routes=[
- ['مسؤول توظيف','Recruiter','about experience work0 education contact'],
+ ['دقيقة مع عناد','One minute with Enad','about experience work0 achievements lab contact'],
+ ['أبي أتعاون معك','Collaborate','achievements work1 mateen contact'],
+ ['أبي أوظفك','Hire Enad','about experience work0 education contact'],
  ['باحث','Researcher','work1 achievements work2 contact'],
- ['طالب','Student','intro lab tiktok articles'],
+ ['أبي أتعلم منك','Learn','intro lab tiktok articles'],
  ['استعراض المشاريع','Projects','work0 work1 work2 work3 mateen bayan projects']
 ];
 const hints={
@@ -86,18 +88,31 @@ export function useGuide(ar,dialog){
  },[]);
  function start(i){
   const stops=routes[i][2].split(' ').filter(id=>document.getElementById(id));
-  set({stops,pos:0});jumps(stops[0]);document.documentElement.classList.add('tour7')
+  set({stops,pos:0,timed:i===0});jumps(stops[0]);document.documentElement.classList.add('tour7')
  }
  function stop(){set(null);document.documentElement.classList.remove('tour7')}
  function next(n){if(n>=tour.stops.length)return stop();set({...tour,pos:n});jumps(tour.stops[n])}
  function reading(on){stop();dialog.current?.close();show(false);quiet(on);document.documentElement.classList.toggle('reading7',on)}
  useEffect(()=>{function key(e){if(e.key==='Escape'&&!dialog.current?.open){if(focus)reading(false);else stop()}}
  window.addEventListener('keydown',key);return()=>window.removeEventListener('keydown',key)},[focus]);
+ useEffect(()=>{
+  if(!tour?.timed||tour.paused)return;
+  const pause=()=>set(old=>old?.timed?{...old,paused:true}:old);
+  const events=['touchmove','wheel'];
+  events.forEach(k=>window.addEventListener(k,pause,{passive:true}));
+  let timer;
+  function schedule(){clearTimeout(timer);if(!document.hidden)timer=setTimeout(()=>next(tour.pos+1),10000)}
+  schedule();document.addEventListener('visibilitychange',schedule);
+  return()=>{events.forEach(k=>window.removeEventListener(k,pause));clearTimeout(timer);document.removeEventListener('visibilitychange',schedule)}
+ },[tour]);
+ const map=['top','intro','lab','about','journey','experience','work0','achievements','education','projects','contact'];
+ const active=map.includes(section)?section:section==='articles'?'projects':'work0';
  const current=tour?.stops[tour.pos];
- const bar=<>{focus?<button className="exit7" onClick={()=>reading(false)}>{ar?'إنهاء التركيز':'Exit focus'}</button>:tour?
+ const bar=<><nav className="map11" aria-label={ar?'خريطة الصفحة':'Page map'}>{map.map(id=><button key={id} title={label(id)} aria-label={label(id)} aria-current={active===id?'location':undefined} onClick={()=>jumps(id)}/>)}</nav>{focus?<button className="exit7" onClick={()=>reading(false)}>{ar?'إنهاء التركيز':'Exit focus'}</button>:tour?
  <div className="tourbar" role="region" aria-label={ar?'الجولة':'Tour'}>
  <button className="end7" onClick={stop} aria-label={ar?'إنهاء الجولة':'Exit tour'}>×</button>
  <div className="hint7" aria-live="polite"><button onClick={()=>jumps(current)}><bdi dir="ltr">{tour.pos+1} / {tour.stops.length}</bdi> · {label(current)}</button><small>{hints[current][l]}</small></div>
+ {tour.timed&&<button className="pause11" onClick={()=>set({...tour,paused:!tour.paused})} aria-label={tour.paused?(ar?'استئناف':'Resume'):(ar?'إيقاف مؤقت':'Pause')}>{tour.paused?'▶':'Ⅱ'}</button>}
  <button disabled={!tour.pos} onClick={()=>next(tour.pos-1)}>{ar?'السابق':'Back'}</button>
  <button className="next7" onClick={()=>next(tour.pos+1)}>{tour.pos===tour.stops.length-1?(ar?'إنهاء':'Finish'):(ar?'التالي':'Next')}</button></div>:
  <div className="progress7" aria-hidden="true"><span>{label(section)}</span><b dir="ltr">{progress}%</b></div>}</>;

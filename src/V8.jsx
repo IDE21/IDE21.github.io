@@ -8,7 +8,11 @@ export function Share({p,ar}){
  const [copied,set]=useState(false);
  const path=(ar?'/':'/en/')+'p/'+p.repo+'/';
  const url='https://enadalruqi.sa'+path;
- return <><a className="study10" href={path}>{ar?'دراسة المشروع':'Case study'} ↗</a><button className="sub8" onClick={async()=>{
+ return <><a className="study10" onClick={e=>{
+ if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||document.documentElement.matches('.lite,.reading7'))return;
+ const title=e.currentTarget.closest('.proj,.work')?.querySelector('.proj-name,h3');
+ if(title){title.style.viewTransitionName='project-title';window.addEventListener('pageshow',()=>title.style.removeProperty('view-transition-name'),{once:true})}
+ }} href={path}>{ar?'دراسة المشروع':'Case study'} ↗</a><button className="sub8" onClick={async()=>{
  try{if(navigator.share)await navigator.share({title:p[ar?'ar':'en'][0],url});
  else{await navigator.clipboard.writeText(url);set(true)}}
  catch(e){if(e.name!=='AbortError')prompt(ar?'انسخ الرابط':'Copy link',url)}

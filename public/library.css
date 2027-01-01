@@ -1,0 +1,17 @@
+@font-face{font-family:Enad;src:url(/fonts/Enad-Text-03.woff2);font-display:swap}
+@font-face{font-family:Display;src:url(/fonts/Enad-Display-03.woff2);font-display:swap}
+html{background:#f8fbff;color:#031630;--accent:#005ccc}
+html.dark{background:#031630;color:#f8fbff;--accent:#61e9ff}
+body{margin:auto;width:min(88%,820px);padding:4vh 0 10vh;font:18px/1.75 Enad,Arial;overflow-wrap:anywhere}
+nav{display:flex;justify-content:space-between;margin-bottom:8vh}
+a,small,time{color:var(--accent);text-decoration:none}
+time{display:block;font:15px/1.7 Arial;text-align:start}
+h1,h2,summary{font-family:Display,Arial;line-height:1.4}
+h1{font-size:clamp(36px,6vw,62px);margin:10px 0 24px}
+h2{font-size:26px}
+summary,button{cursor:pointer;font-weight:bold}
+input,button{background:transparent;border:1px solid var(--accent);color:inherit;font:inherit;border-radius:16px;padding:8px 18px;max-width:100%}
+input{width:100%}
+output{display:block;margin:10px 0}
+article,details{padding:24px 0;border-top:1px solid #7894ab60}
+@media print{html.dark,html{color:black;background:white;--accent:#031630}nav,button,small{display:none}body{font-size:11pt;padding:0;width:100%}summary,h2{break-after:avoid}li,article{break-inside:avoid}h1{font-size:24pt}h2{font-size:16pt}article,details{padding:6pt 0}}

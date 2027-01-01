@@ -96,3 +96,19 @@ if('serviceWorker' in navigator && window.isSecureContext){
  const offline=()=>navigator.serviceWorker.register('/sw.js').catch(()=>{});
  if(document.readyState==='complete')offline();else window.addEventListener('load',offline,{once:true});
 }
+
+// Collect performance entries in this tab only, without sending visitor data.
+if ('PerformanceObserver' in window) {
+ const metrics={layoutShift:0,slowTasks:0};
+ for(const type of ['largest-contentful-paint','layout-shift','longtask']){
+  if(!PerformanceObserver.supportedEntryTypes?.includes(type))continue;
+  new PerformanceObserver(list=>{
+   for(const e of list.getEntries()){
+    if(type==='largest-contentful-paint')metrics.contentMs=Math.round(e.startTime);
+    if(type==='layout-shift'&&!e.hadRecentInput)metrics.layoutShift+=e.value;
+    if(type==='longtask')metrics.slowTasks++;
+   }
+  }).observe({type,buffered:true})
+ }
+ window.enadPerformance=metrics
+}

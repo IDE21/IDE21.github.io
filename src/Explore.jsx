@@ -1,3 +1,5 @@
+import {EndMark} from "./EndMark.jsx";
+import Studio from './Studio.jsx';
 import {ExtraLab} from "./Lab10.jsx";
 import {Trial} from "./V8.jsx";
 import React,{useState,useEffect,useRef} from 'react';
@@ -29,10 +31,10 @@ export function Lab({ar}){
  layers.push([result]);
  const xy=(l,i)=>[40+320*l/(depth+1),240*(i+1)/(layers[l].length+1)];
  return <section className="duo" id="lab"><div><small dir="ltr">ENAD LAB　/　0{mode+1}</small><h2>{ar?'مختبر عناد':'Enad Lab'}</h2>
- <div className="choices">{(ar?['الانحدار','شبكة عصبية','شجرة القرار','فرط التعلّم','التجميع','تقسيم النص']:['Regression','Neural net','Decision tree','Overfitting','K-Means','Tokens']).map((n,i)=><button key={i} onClick={()=>toggle(i)} aria-pressed={mode===i}>{n}</button>)}<a href="#intro">KNN ↑</a></div>
+ <div className="choices">{(ar?['الانحدار','شبكة عصبية','شجرة القرار','فرط التعلّم','التجميع','تقسيم النص','الدقة','ارسم بياناتك','تصنيف الصور']:['Regression','Neural net','Decision tree','Overfitting','K-Means','Tokens','Accuracy','Plot data','Image classifier']).map((n,i)=><button key={i} onClick={()=>toggle(i)} aria-pressed={mode===i}>{n}</button>)}<a href="#intro">KNN ↑</a></div>
  {mode<2&&<><p>{active?(ar?'غيّر المدخل وعدد العصبونات وراقب ناتج شبكة تجريبية بأوزان ثابتة.':'Adjust inputs and units in this fixed-weight demo.'):(ar?'اسحب النقاط رأسيًا وشاهد كيف يتغيّر خط الانحدار.':'Drag points vertically to refit the line.')}</p>
  <div className="lab-controls">{active?<><label>{ar?'الطبقات المخفية':'Hidden layers'} {depth}<input type="range" min="1" max="4" value={depth} onChange={e=>stack(+e.target.value)}/></label><label>{ar?'العصبونات':'Units'} {nodes}<input type="range" min="2" max="8" value={nodes} onChange={e=>change(+e.target.value)}/></label><label>{ar?'المدخل':'Input'} {value}<input type="range" min="0" max="1" step=".01" value={value} onChange={e=>input(+e.target.value)}/></label></>:<button onClick={()=>set([1,3,2,5,4,7,6])}>{ar?'إعادة ضبط':'Reset'} ↺</button>}</div></>}</div>
- {mode>=2?<ExtraLab ar={ar} mode={mode}/>:<div className="labview" dir="ltr"><svg key={String(active)} viewBox="0 0 400 240">{active?layers.map((col,l)=>col.map((v,i)=>{const [x,y]=xy(l,i);return <g key={i}>{layers[l+1]?.map((_,j)=><line className="fly" key={j} strokeDasharray="6 5" stroke="#61e9ff" opacity={.2+.8*v} x1={x} y1={y} x2={xy(l+1,j)[0]} y2={xy(l+1,j)[1]}/>)}<circle cx={x} cy={y} r="10" fill={l===depth+1?'#ffaa48':'#61e9ff'}/></g>})):<>
+ {mode>=6?<Studio key={mode} ar={ar} mode={mode}/>:mode>=2?<ExtraLab ar={ar} mode={mode}/>:<div className="labview" dir="ltr"><svg key={String(active)} viewBox="0 0 400 240">{active?layers.map((col,l)=>col.map((v,i)=>{const [x,y]=xy(l,i);return <g key={i}>{layers[l+1]?.map((_,j)=><line className="fly" key={j} strokeDasharray="6 5" stroke="#61e9ff" opacity={.2+.8*v} x1={x} y1={y} x2={xy(l+1,j)[0]} y2={xy(l+1,j)[1]}/>)}<circle cx={x} cy={y} r="10" fill={l===depth+1?'#ffaa48':'#61e9ff'}/></g>})):<>
  <line x1="32" x2="368" y1={216-24*(avg-3*m)} y2={216-24*(avg+3*m)} stroke="#ffb553" strokeWidth="3"/>
  {pts.map((v,i)=><circle key={i} cx={32+i*56} cy={216-v*24} r="11" fill="#61e9ff" style={{touchAction:'none',cursor:'grab'}} onPointerDown={e=>{e.target.dataset.y=e.clientY;e.target.setPointerCapture(e.pointerId)}} onPointerUp={e=>{if(Math.abs(e.clientY-e.target.dataset.y)>14)window.dispatchEvent(new CustomEvent("enad-cue",{detail:"thumb"}))}} onPointerMove={e=>{if(!e.target.hasPointerCapture(e.pointerId))return;const y=new DOMPoint(e.clientX,e.clientY).matrixTransform(e.target.getScreenCTM().inverse()).y;set(pts.map((p,j)=>i===j?Math.max(0,Math.min(8,(216-y)/24)):p))}}/>)}</>}</svg>
  <b>{active?'σ = '+result.toFixed(3):'ŷ = '+m.toFixed(2)+'x + '+(avg-3*m).toFixed(2)}</b></div>}</section>
@@ -84,13 +86,13 @@ export function Finale({ar}){
  if(dead)return;g.font='700 88px "Enad Display 03",Inter,Arial';g.textAlign='center';g.fillText(text,600,140);
  const a=g.getImageData(0,0,1200,220).data,pts=[];
  for(let x=0;x<1200;x+=3)for(let y=0;y<220;y+=3)if(a[4*(y*1200+x)+3]>100)pts.push([x,y,Math.random()*6.28]);
- function draw(t){const r=el.getBoundingClientRect(),p=document.documentElement.classList.contains("reading7")?1:Math.min(1,Math.max(0,(innerHeight-r.top)/(.36*innerHeight)));
+ function draw(t){const r=el.getBoundingClientRect();if(r.top>innerHeight||r.bottom<0)return;const p=document.documentElement.classList.contains("reading7")?1:Math.min(1,Math.max(0,(innerHeight-r.top)/(.36*innerHeight)));
  g.clearRect(0,0,1200,220);for(const [x,y,v] of pts){g.fillStyle=v>4?'#61e9ff':'#effaff';g.fillRect(x+180*Math.cos(v+t*.0005)*(1-p),y+94*Math.sin(v+t*.001)*(1-p),2.6,2.6)}
  }
  function update(){cancelAnimationFrame(id);id=requestAnimationFrame(draw)}
  el.refresh=update;update();window.addEventListener('scroll',update,{passive:true})});
  return ()=>{dead=true;cancelAnimationFrame(id);window.removeEventListener('scroll',el.refresh)}
- },[ar]);return <section className="finale"><p className="closing-text">{text}</p><canvas ref={ref} width="1200" height="220" aria-label={text}/><h2>{ar?'وش قصتك أنت؟':'What’s your story?'}</h2><a href="#contact">{ar?'خلّنا نتكلم':'Let’s talk'} ↓</a></section>
+ },[ar]);return <section className="finale"><EndMark/><p className="closing-text">{text}</p><canvas ref={ref} width="1200" height="220" aria-label={text}/><h2>{ar?'وش قصتك أنت؟':'What’s your story?'}</h2><a href="#contact">{ar?'خلّنا نتكلم':'Let’s talk'} ↓</a></section>
 }
 export function Flow({ar}){
  const [i,set]=useState(0),p=window.SITE.projects.find(p=>p.repo==='RAG-Pipeline-Development');

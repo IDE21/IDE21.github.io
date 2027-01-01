@@ -1154,3 +1154,37 @@ html .paused10,html .paused10 *{animation-play-state:paused!important}
 .previews10 figure{scroll-margin-top:96px}
 @media(max-width:850px){.previews10 .art9{aspect-ratio:1.95}}
 .cover10{min-height:44px;display:inline-flex;align-items:center;color:#61e9ff}
+
+/* V11 */
+.studio11{min-width:0;display:grid;justify-items:center;gap:12px;background:radial-gradient(ellipse at top,#123760,#031630 74%);color:#f8fbff;border:1px solid #315477;border-radius:26px;padding:clamp(14px,3vw,32px);text-align:center}
+.studio11 h3{font-size:23px;font-weight:700}
+.studio11 p,.studio11 small{font-size:15px;color:#d1dfef;margin:0;letter-spacing:0}
+.studio11 svg{width:100%;max-width:440px;height:auto}
+.studio11 output{font:bold 18px/1.8 "Enad UI 03",Inter;color:#61e9ff}
+.studio11 label,.studio11 form,.studio11>div{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;align-items:center;margin:0}
+.studio11 label{width:100%}
+.studio11 form label{width:auto}
+.studio11 input[type=number]{width:62px;border:1px solid #557394;border-radius:8px;padding:5px}
+.studio11 button{border-color:#516888;min-height:42px}
+.studio11>div button:last-child{background:#61e9ff;color:#031630}
+.studio11 button:disabled{opacity:.45}
+.map11{display:none}
+@media(min-width:1350px){html:not(.reading7,.tour7) .map11{display:grid;position:fixed;inset-inline-end:4px;top:50%;transform:translateY(-50%);z-index:25}
+.map11 button{width:34px;height:32px;cursor:pointer;display:grid;place-items:center}
+.map11 button:after{content:"";background:var(--muted);opacity:.35;width:6px;height:6px;border-radius:5px}
+.map11 button[aria-current]:after,.map11 button:hover:after{opacity:1;background:var(--line);height:18px}}
+.finale canvas.end11{display:block!important;width:74px!important;height:auto!important;margin:0 auto 20px;position:static!important}
+.stats11{display:flex;flex-wrap:wrap;gap:10px 22px;margin-bottom:24px;color:var(--muted);align-items:center}
+.stats11 b{color:var(--line);font-size:21px}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+ html:not(.lite,.reading7) .paper{transition:transform .24s,box-shadow .24s}
+ html:not(.lite,.reading7) .paper:hover{transform:perspective(900px) translateY(-3px) rotateX(1deg);box-shadow:0 12px 28px #005ccc12}
+}
+@view-transition{navigation:auto}
+@media(prefers-reduced-motion:reduce){::view-transition-group(*){animation:none!important}}
+@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+ .cinema:not(.lite,.reading7) .work .visual{transition:rotate .25s ease,box-shadow .25s ease}
+ .cinema:not(.lite,.reading7) .work .visual:hover{rotate:y 1.6deg;box-shadow:0 12px 40px #005ccc14}
+ .cinema:not(.lite,.reading7) #main :is(#lab,#experience,#projects,#achievements){background:radial-gradient(ellipse at 50% 48%,var(--glow11,#005ccc0a),transparent 68%)}
+ #main #lab{--glow11:#61e9ff10}#main #achievements{--glow11:#ffb5530b}
+}

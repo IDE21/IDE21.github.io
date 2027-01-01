@@ -1,3 +1,4 @@
+import {impact} from './impact.mjs';
 // Inputs and methods from the curated project descriptions in public/content.js.
 const cases={
  mateen:['توصيف المقرر وأسئلة الاختبار','Course specification and exam questions','كيف نربط السؤال بمخرج التعلّم؟','How does each question map to an outcome?','مراجعة الاقتراح ثم حساب نسب التحقق','Review proposed matches and compute attainment','Excel · Word'],
@@ -27,13 +28,17 @@ export function casePage({S,p,lang,i,target,title,desc,esc,route,image,logo}){
  const schema={'@context':'https://schema.org','@type':'SoftwareSourceCode',name:p[lang][0],description:p[lang][1],url,codeRepository:repo,inLanguage:lang,author:{'@id':'https://enadalruqi.sa/#person'}};
  const labels=[t('البيانات','Input'),t('الطريقة','Method'),t('النتيجة','Result')];
  const steps=[C?.[l]||S.categories[p.cat][lang],C?.[4+l]||p[lang][1],result.join(' · ')];
+ if(impact[p.repo]){
+  labels.push(t('الأثر المتوقع','Potential impact'));
+  steps.push(impact[p.repo][l]);
+ }
  const tools=[...new Set([p.lang,...(C?.[6]||'').split(' · ')].filter(Boolean))];
  return `<!doctype html><html lang="${lang}" dir="${ar?'rtl':'ltr'}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${title} · ${t('عناد الروقي','Enad Alruqi')}</title><meta name="description" content="${desc}"><link rel="canonical" href="${url}">
  <meta property="og:type" content="website"><meta property="og:url" content="${url}"><meta property="og:title" content="${title}"><meta property="og:description" content="${desc}"><meta property="og:image" content="https://enadalruqi.sa/${image}"><meta name="twitter:card" content="summary_large_image">
  <script type="application/ld+json">${JSON.stringify(schema).replaceAll('<','\\u003c')}</script>
  <link rel="stylesheet" href="/case.css"><script defer src="/case.js"></script></head>
  <body><main><nav><a href="${target}">${t('عناد الروقي','Enad Alruqi')}</a><a href="/${ar?'en/':''}p/${p.repo}/">${t('English','العربية')}</a></nav>
- <small>${esc(S.categories[p.cat][lang])}</small><h1>${title}</h1>
+ <small>${esc(S.categories[p.cat][lang])}</small><h1 style="view-transition-name:project-title">${title}</h1>
  <p>${desc}</p><div class="tools">${tools.map(x=>'<span>'+logo(x)+esc(x)+'</span>').join('')}</div>
  <article><h2>${esc(C?.[2+l]||labels[1])}</h2>
  <div class="path">${labels.map((label,j)=>`<button aria-pressed="${j===0}">0${j+1}　${label}</button>`).join('')}</div>

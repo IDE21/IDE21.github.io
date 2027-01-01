@@ -1,3 +1,4 @@
+import {library} from './scripts/library.mjs';
 // Builds the static site into dist/: compiled JS and CSS, one ready-rendered page per language, and the SEO files.
 import { build } from "esbuild";
 import { execFileSync } from "node:child_process";
@@ -181,12 +182,14 @@ ${["/", "/en/"].map(p => `  <url>
     <xhtml:link rel="alternate" hreflang="ar" href="${SITE_URL}/"/>
     <xhtml:link rel="alternate" hreflang="en" href="${SITE_URL}/en/"/>
   </url>`).join("\n")}
+${['resume','reading'].flatMap(key=>['','en/'].map(prefix=>'<url><loc>'+SITE_URL+'/'+prefix+key+'/</loc></url>')).join('\n')}
 ${S.projects.flatMap(p=>['','en/'].map(prefix=>'<url><loc>'+SITE_URL+'/'+prefix+'p/'+p.repo+'/</loc></url>')).join('\n')}
 </urlset>
 `);
 writeFileSync("dist/robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`);
 console.log("Built dist/ (ar + en pages, sitemap, robots)");
 
+library(S,esc);
 cards(S,esc,(route,html)=>{mkdirSync('dist/'+route,{recursive:true});writeFileSync('dist/'+route+'index.html',html)},logo);
 
 for(const lang of ['ar','en']){
@@ -199,3 +202,12 @@ for(const lang of ['ar','en']){
 const shell=['/','/en/','/projects/preview-30.webp','/projects/preview-70.webp',...readdirSync('dist/chunks').filter(x=>x.startsWith('chunk-')).map(x=>'/chunks/'+x),...['app.js','content.js','styles.css','tiktok.js','articles.js'].map(asset),'/logo-e.png','/icon-192.png','/icon-512.png','/fonts/Enad-Display-03.woff2','/fonts/Enad-Text-03.woff2','/fonts/Enad-UI-03.woff2','/fonts/inter-latin.woff2'];
 const revision=createHash('sha256').update(readFileSync('dist/index.html')).update(readFileSync('dist/en/index.html')).digest('hex').slice(0,16);
 writeFileSync('dist/sw.js','const CACHE="enad-portfolio-'+revision+'",SHELL='+JSON.stringify(shell)+';\n'+readFileSync('scripts/offline.js','utf8'));
+
+// Publish a release only once the owner supplies an approved launch link.
+for(const item of JSON.parse(readFileSync('src/previews.json','utf8'))){
+ const {id,percent,history,launch}=item;
+ if(history.at(-1)[1]!==percent||percent<0||percent>100)throw Error('Inconsistent milestone '+id);
+ if(launch&&(!launch.startsWith('https://')||percent!==100))throw Error('Invalid release '+id);
+ const link=SITE_URL+'/#'+id;
+ writeFileSync('dist/'+id+'.xml',`<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>Enad Alruqi · ${esc(item.en)}</title><link>${link}</link><description>إشعار الإطلاق · Project launch</description>${launch?'<item><title>'+esc(item.ar)+' · Launched</title><link>'+esc(launch)+'</link><guid>'+link+'</guid></item>':''}</channel></rss>`)
+}

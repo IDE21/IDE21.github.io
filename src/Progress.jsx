@@ -3,9 +3,7 @@ import React,{useEffect,useRef} from 'react';
 import {cue} from './Guide.jsx';
 
 // Only ship artwork approved for the current milestone.
-const previews=[{id:'preview-01',history:[['2027-01-01',30]],src:'/projects/preview-30.webp',percent:30,ar:'مشروع ٠١',en:'Project 01'},
- {id:'preview-02',history:[['2027-01-01',70]],src:'/projects/preview-70.webp',percent:70,portrait:true,ar:'مشروع ٠٢',en:'Project 02'}];
-
+import previews from "./previews.json";
 function Preview({project,lang}){
  const card=useRef(null),image=useRef(null),number=useRef(null),meter=useRef(null),replay=useRef(null);
  const ar=lang==='ar',target=project.percent;
@@ -79,9 +77,16 @@ function Preview({project,lang}){
   </figcaption><Milestone project={project} ar={ar}/>
  </figure>
 }
+const released=p=>p.percent===100&&!!p.launch;
+export function Releases({lang}){
+ const items=previews.filter(released);
+ return items.length?<div className="previews10">{items.map(p=><Preview key={p.id} project={p} lang={lang}/>)}</div>:null
+}
 export default function Progress({lang,title}){
+ const pending=previews.filter(p=>!released(p));
+ if(!pending.length)return null;
  return <section id="in-progress" aria-labelledby="progress-heading" className="scroll-mt-[90px] mb-8">
   <h2 id="progress-heading" className="text-[24px] lg:text-[30px] font-bold mb-5">{title}</h2>
-  <div className="previews10">{previews.map(p=><Preview key={p.src} project={p} lang={lang}/>)}</div>
+  <div className="previews10">{pending.map(p=><Preview key={p.src} project={p} lang={lang}/>)}</div>
  </section>
 }

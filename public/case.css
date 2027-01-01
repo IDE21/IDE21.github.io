@@ -16,3 +16,5 @@ button{flex:1;cursor:pointer;background:none;font-family:inherit;min-width:106px
 small,a{color:var(--key);font-weight:700}
 [data-step]{min-height:3em;overflow-wrap:anywhere}
 @media(prefers-reduced-motion:no-preference){[data-step]{animation:enter .2s ease-out}@keyframes enter{from{opacity:.4;translate:0 6px}}}
+@view-transition{navigation:auto}
+@media(prefers-reduced-motion:reduce){::view-transition-group(*){animation:none!important}}

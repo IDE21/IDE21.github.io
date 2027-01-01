@@ -1,4 +1,4 @@
-import Progress from "./Progress.jsx";
+import Progress,{Releases} from "./Progress.jsx";
 import {Brief,Current,Share,switchLang} from "./V8.jsx";
 import {Bridge,Motion} from "./Motion.jsx";
 import Story from "./Story.jsx";
@@ -448,15 +448,16 @@ export function Portfolio({ initialLang }) {
             <Cell className="lg:col-span-2" kind={A[0][0]} title={A[0][1]} text={A[0][2]}>
               <div className="flex flex-col gap-3">
                 <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">
-                  {S.publications.map(p => (
+                  {S.publications.map(p => {const doi=p.cite.match(/doi: (10\.\S+)\.$/)?.[1];return (
                     <div key={p.url} className="paper flex flex-col gap-3 p-4 rounded-[14px] border border-[var(--border)] bg-[var(--bg)]">
                       <a href={p.url} {...ext} title={t.readPaper} className="ix flex flex-col gap-1" dir="ltr">
                         <span className="text-[15px] font-semibold leading-[1.6]" style={{ fontFamily: "Inter, sans-serif" }}>{p.title}</span>
                         <span className="text-[14px] text-[var(--muted)]">IEEE, {p.venue}</span>
                       </a>
+                      {doi&&<a className="ulink text-sm break-all" dir="ltr" href={'https://doi.org/'+doi} {...ext}>DOI {doi} ↗</a>}
                       <button type="button" onClick={() => copyCite(p)} aria-live="polite" className="ix btn mt-auto self-start inline-flex items-center gap-2 min-h-[40px] px-4 rounded-[10px] border border-[var(--border)] bg-[var(--surf)] text-[14px] font-semibold text-[var(--navy)] cursor-pointer hover:border-[var(--navy)]">{cited === p.url ? <>{t.copied}<Tick /></> : t.copyCite}</button>
                     </div>
-                  ))}
+                  )})}
                 </div>
                 <a href={L.orcid} {...ext} className="ix ulink self-start text-[15px] font-semibold text-[var(--navy)]">{t.orcidLabel}</a>
               </div>
@@ -497,7 +498,7 @@ export function Portfolio({ initialLang }) {
         {/* The other projects */}
         <Section id="projects">
           <Heading title={t.projectsTitle} sub={t.projectsText} />
-          <ProjectList t={t} lang={lang} />
+          <Releases lang={lang}/><div className="stats11"><a href={L.github} {...ext}>GitHub ↗</a><span><b>{S.projects.length}</b> {lang==='ar'?'مشروعًا':'projects'}</span>{S.github?.length>0&&<><span>★ {S.github.reduce((n,r)=>n+r.stars,0)}</span><span>{lang==='ar'?'آخر تحديث للمستودعات':'Latest push'} <bdi>{S.github.map(r=>r.updated).sort().at(-1).slice(0,10)}</bdi></span></>}</div><ProjectList t={t} lang={lang} />
         </Section>
 
         {/* Articles: the newest one large, the rest as lines */}
@@ -519,6 +520,7 @@ export function Portfolio({ initialLang }) {
                 ))}
               </ul>
             </div>
+            <a className="ulink font-bold" href={lang==='ar'?'/reading/':'/en/reading/'}>{lang==='ar'?'مكتبة المقالات':'Article library'} ↗</a>
             <MoreButton href={L.medium} {...ext}>{t.allArticlesBtn}</MoreButton>
           </Section>
         )}
@@ -531,6 +533,8 @@ export function Portfolio({ initialLang }) {
               <p className="text-[17px] lg:text-[19px] leading-[1.8] text-[#C9D6E8] max-w-[520px]">{t.contactText}</p>
               <a href={"mailto:" + L.email} aria-label={t.emailLabel} className="ix ulink text-[20px] sm:text-[26px] font-bold" dir="ltr">{L.email}</a>
               <div className="flex flex-wrap justify-center gap-3 pt-2">
+                <a className="ix ulink self-center" href={lang==='ar'?'/resume/':'/en/resume/'}>{lang==='ar'?'السيرة التفاعلية':'Interactive CV'} ↗</a>
+                <a className="ix ulink self-center" download href="/enad.vcf">{lang==='ar'?'حفظ جهة الاتصال':'Save contact'}</a>
                 <Button {...cv} kind="light">{down}{t.cvRequest}</Button>
                 <button type="button" onClick={copyEmail} aria-live="polite" className="ix btn inline-flex items-center gap-2 min-h-[44px] px-5 rounded-[12px] border border-white/30 text-[15px] font-semibold cursor-pointer hover:bg-white/10 hover:border-white">{copied ? <>{t.copied}<Tick /></> : t.copyEmail}</button>
               </div>
