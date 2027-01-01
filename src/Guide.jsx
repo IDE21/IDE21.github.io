@@ -48,6 +48,12 @@ export const cue=detail=>window.dispatchEvent(new CustomEvent('enad-cue',{detail
 export function useGuide(ar,dialog){
  const [section,mark]=useState('top'),[tour,set]=useState(null),[menu,show]=useState(false),[saved,save]=useState(null),[focus,quiet]=useState(false);
  const [progress,percent]=useState(0),[target,link]=useState('');
+ const [compact,compactMode]=useState(false);
+ useEffect(()=>{try{compactMode(localStorage.getItem('compact9')==='1')}catch{}},[]);
+ function toggleCompact(){
+   compactMode(!compact);
+   try{localStorage.setItem('compact9',compact?'0':'1')}catch{}
+ }
  const l=ar?0:1;
  const label=id=>chapters[id]?.[l];
  const jumps=id=>{const e=document.getElementById(id);if(!e)return;
@@ -97,7 +103,7 @@ export function useGuide(ar,dialog){
  <div className="progress7" aria-hidden="true"><span>{label(section)}</span><b dir="ltr">{progress}%</b></div>}</>;
  const panel=menu?<div className="routes7"><h3>{ar?'وش حاب تعرف عن عناد؟':'What brings you here?'}</h3>
  {routes.map(([a,b,ids],i)=><button key={i} onClick={()=>start(i)}><b>{ar?a:b}</b><small>{ids.split(' ').map(label).join(' · ')}</small></button>)}<button onClick={()=>show(false)}>{ar?'رجوع للأسئلة':'Back to questions'}</button></div>:
- <div className="options7"><button className="take7" onClick={()=>show(true)}>{ar?'خذني بجولة':'Take a tour'} ↗</button><button onClick={()=>reading(true)}>{ar?'وضع التركيز':'Focus mode'}</button>{saved&&saved!==section&&<button onClick={()=>{jumps(saved);save(null)}}>{ar?'أكمل من':'Resume'} · {label(saved)}</button>}</div>;
+ <div className="options7"><button className="take7" onClick={()=>show(true)}>{ar?'خذني بجولة':'Take a tour'} ↗</button><button onClick={()=>reading(true)}>{ar?'وضع التركيز':'Focus mode'}</button><button className="compact9" aria-pressed={compact} onClick={toggleCompact}>{compact?(ar?'إظهار الاسم':'Show name'):(ar?'تصغير المساعد':'Compact assistant')}</button>{saved&&saved!==section&&<button onClick={()=>{jumps(saved);save(null)}}>{ar?'أكمل من':'Resume'} · {label(saved)}</button>}</div>;
  const companions={
  top:['projects','achievements'],about:['experience','education'],journey:['experience','about'],
  intro:['lab','work1'],lab:['intro','tiktok'],experience:['education','work0'],work0:['bayan','projects'],
@@ -108,5 +114,5 @@ export function useGuide(ar,dialog){
  const questions=[section,...companions[section]].map(id=>[chapters[id][2+l],id]);
  const related=target&&chapters[target]&&<button className="go7" onClick={()=>jumps(target)}>{ar?'انتقل إلى':'Go to'} {label(target)} ↓</button>;
  const prompts=Object.entries(chapters).map(([id,entry])=>[entry[2+l],id]);
- return {prompts,section,bar,panel,menu,show,questions,related,link,label};
+ return {compact,prompts,section,bar,panel,menu,show,questions,related,link,label};
 }

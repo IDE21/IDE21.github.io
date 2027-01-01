@@ -1063,3 +1063,22 @@ html[lang=ar] :is(h1,h2,h3,h4,.brand-name,.proj-name){letter-spacing:normal}
 .preview8 progress::-webkit-progress-bar{background:#373531}
 .preview8 progress::-webkit-progress-value{background:#efc653;border-radius:5px}
 .preview8 progress::-moz-progress-bar{background:#efc653;border-radius:5px}
+
+.art9{position:relative;display:block;width:100%;overflow:hidden;cursor:pointer;background:#101014;isolation:isolate}
+.art9:focus-visible{outline:2px solid #efc653;outline-offset:-4px}
+.art9 img{
+ opacity:min(1,calc(var(--reveal,1)*5));
+ --edge:calc(72% - var(--reveal,1)*32%);
+ mask-image:linear-gradient(to bottom,transparent calc(var(--edge) - 5%),black calc(var(--edge) + 3%)),linear-gradient(to right,black 17%,transparent 28%,transparent 80%,black 86%);
+}
+.art9 i{position:absolute;inset:0;opacity:0;pointer-events:none;background:linear-gradient(105deg,transparent 42%,#ffda733b 50%,transparent 58%);mix-blend-mode:screen;mask-image:linear-gradient(transparent 38%,black 56%,transparent 67%)}
+.running9 .art9 i{animation:shine9 1.85s ease-in-out}
+@keyframes shine9{0%,12%{opacity:0;translate:-55% 0}45%,70%{opacity:1}100%{opacity:0;translate:55% 0}}
+@media(prefers-reduced-motion:reduce){.art9{cursor:default}.running9 .art9 i{animation:none}}
+.ask.mini9{width:52px;min-height:48px;justify-content:center;padding:0}
+.ask.mini9 span{display:none}
+.ask.mini9 .companion{width:55px;margin:-10px 0 0}
+.running9 .art9::before,.running9 .art9::after{content:"";position:absolute;z-index:2;inset:0 auto 0 0;width:26%;background:radial-gradient(ellipse 15% 58% at 50% 50%,#ffe37e,transparent);mix-blend-mode:color-dodge;animation:trace9 1.55s ease-in-out both;pointer-events:none}
+.running9 .art9::after{left:auto;right:0;animation-name:trace9back}
+@keyframes trace9{0%,9%{opacity:0;translate:-50% 0}45%{opacity:.8}100%{opacity:0;translate:52% 0}}
+@keyframes trace9back{0%,9%{opacity:0;translate:50% 0}45%{opacity:.8}100%{opacity:0;translate:-52% 0}}

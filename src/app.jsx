@@ -1,3 +1,4 @@
+import Progress from "./Progress.jsx";
 import {Brief,Current,Share,switchLang} from "./V8.jsx";
 import {Bridge,Motion} from "./Motion.jsx";
 import Story from "./Story.jsx";
@@ -429,17 +430,7 @@ export function Portfolio({ initialLang }) {
           <Timeline t={t} lang={lang} items={S.experience} />
         </Section>
 <Bridge kind={2}/><div className="portfolio-wrap">            <div id="top-projects" className="flex flex-col gap-5 scroll-mt-[90px]">
-              <section id="in-progress" aria-labelledby="progress-heading" className="scroll-mt-[90px] mb-8" data-reveal>
-                <h2 id="progress-heading" className="text-[24px] lg:text-[30px] font-bold mb-5">{progressTitle}</h2>
-                <figure className="preview8">
-                  <img loading="lazy" decoding="async" width="2172" height="724" src="/projects/preview-30.webp" alt={lang==="ar"?"جزء من شعار ذهبي يتكشّف من الأسفل":"A gold logo partially revealed from below"}/>
-                  <figcaption>
-                    <span>{lang==="ar"?"مشروع جديد":"New project"}</span>
-                    <bdi>{lang==="ar"?"اكتمل ٣٠٪":"30% complete"}</bdi>
-                    <progress max="100" value="30" aria-label={lang==="ar"?"نسبة الإنجاز":"Project progress"}/>
-                  </figcaption>
-                </figure>
-              </section>
+              <Progress lang={lang} title={progressTitle}/>
               <div className="flex flex-wrap items-end justify-between gap-3">
                 <h2 className="text-[24px] lg:text-[30px] font-bold">{t.topProjects}</h2>
                 <MoreButton href="#projects">{t.allProjectsBtn}</MoreButton>

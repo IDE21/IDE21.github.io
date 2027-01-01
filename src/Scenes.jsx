@@ -141,7 +141,7 @@ export function Ask({lang,t}){
  if(hit?.[2]?.startsWith("#")){context.current=hit[2].slice(1);guide.link(context.current)}
  finish(!!hit);set(hit||[null,ar?'ما لقيت إجابة موثّقة. جرّب اسم مشروع أو جهة عمل.':'No matching source. Try a project name.']);
  }
- return <><Selection ar={ar} onAsk={text=>{guide.show(false);dialog.current.showModal();ask(text,null,true)}}/><Demo RobotPreview={Companion}/>{guide.bar}<button className="ask" aria-haspopup="dialog" onClick={()=>{guide.show(false);dialog.current.showModal();dialog.current.scrollTop=0}}><Companion id="dock"/><span>{ar?'اسأل عناد':'Ask Enad'}</span></button>
+ return <><Selection ar={ar} onAsk={text=>{guide.show(false);dialog.current.showModal();ask(text,null,true)}}/><Demo RobotPreview={Companion}/>{guide.bar}<button className={guide.compact?"ask mini9":"ask"} aria-label={ar?"اسأل عناد":"Ask Enad"} aria-haspopup="dialog" onClick={()=>{guide.show(false);dialog.current.showModal();dialog.current.scrollTop=0}}><Companion id="dock"/><span>{ar?'اسأل عناد':'Ask Enad'}</span></button>
  <dialog ref={dialog} className="qa" aria-labelledby="ask-title" onClick={greet} onClose={()=>{request.current++;busy(false);reading("");guide.show(false)}}><div className="ask-header"><button style={{float:ar?'left':'right'}} aria-label={ar?'إغلاق':'Close'} onClick={()=>dialog.current.close()}>✕</button>
  <h2 id="ask-title" className="bot-title"><Companion id="chat" mode={pending?"typing":mood!=="idle"?mood:writing?"reading":"idle"}/>{ar?'اسأل عناد':'Ask Enad'}</h2></div>{guide.panel}{!guide.menu&&<>
  <p className="local7">{ar?"إجابات محلية من الموقع والسيرة. راجع المصادر.":"Local answers from this site and CV. Check the sources."}</p>
