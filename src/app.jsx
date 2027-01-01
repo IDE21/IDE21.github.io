@@ -170,7 +170,7 @@ function ProjectList({ t, lang }) {
           <li key={p.repo} hidden={!all && i >= FIRST} className="border-b border-[var(--border)]">
             <details id={"repo-"+p.repo} className="proj">
               <summary className="ix">
-                <span className="proj-name">{p[lang][0]}<span className="block text-[14px] font-medium text-[var(--muted)]">{S.categories[p.cat][lang]}</span></span>
+                <span className="proj-name">{p[lang][0]}<span aria-hidden="true" className="hidden snippet10">{p[lang][1]}</span><span className="block text-[14px] font-medium text-[var(--muted)]">{S.categories[p.cat][lang]}</span></span>
                 <span className="proj-result"><b dir="ltr">{p.result.value}</b><span>{p.result[lang]}</span></span>
                 <svg className="proj-sign" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="M5 12h14"/><path className="v" d="M12 5v14"/></svg>
               </summary>
@@ -552,7 +552,7 @@ export function Portfolio({ initialLang }) {
             </div>
             <nav className="flex flex-wrap gap-x-6 gap-y-2 text-[15px] text-[var(--muted)]">{Object.entries(t.nav).map(([k, v]) => <a key={k} href={"#" + k} className="ix hover:text-[var(--text)]">{v}</a>)}</nav>
           </div>
-          <div className="flex flex-wrap justify-between gap-3 pt-5 border-t border-[var(--border)] text-[14px] text-[var(--muted)]"><p>{t.footer}</p><a href="#top" className="ix ulink">{t.backTop}</a></div>
+          <div className="flex flex-wrap justify-between gap-3 pt-5 border-t border-[var(--border)] text-[14px] text-[var(--muted)]"><details className="install10"><summary>{lang==='ar'?'تثبيت الموقع':'Install site'}</summary><p>{lang==='ar'?'على آيفون، افتح الموقع في سفاري واختر مشاركة ثم إضافة إلى الشاشة الرئيسية. على ماك اختر إضافة إلى شريط الأيقونات من قائمة ملف في سفاري. تُحفظ الصفحة الأساسية للقراءة دون اتصال بعد الزيارة الأولى.':'In Safari on iPhone use Share → Add to Home Screen. On Mac use File → Add to Dock. The main page is saved for offline reading after the first visit.'}</p></details><p>{t.footer}</p><a href="#top" className="ix ulink">{t.backTop}</a></div>
         </div>
       </footer><Ask key={lang} t={t} lang={lang}/>
     </div>

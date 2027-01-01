@@ -16,3 +16,5 @@ export function volume(root){
  stop(){mesh.geometry.dispose();mesh.material.dispose();mesh.dispose();renderer.dispose();canvas.remove()}
  }
 }
+
+export const engine={WebGLRenderer:T.WebGLRenderer,Scene:T.Scene,PerspectiveCamera:T.PerspectiveCamera,Group:T.Group,DirectionalLight:T.DirectionalLight,AmbientLight:T.AmbientLight,SphereGeometry:T.SphereGeometry,Mesh:T.Mesh,MeshPhongMaterial:T.MeshPhongMaterial,MeshBasicMaterial:T.MeshBasicMaterial};

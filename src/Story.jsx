@@ -1,31 +1,50 @@
 import React,{useRef,useEffect,useState} from 'react';
-import {volume} from './volume';
+
 const clamp=x=>Math.max(0,Math.min(1,x)),smooth=x=>{x=clamp(x);return x*x*(3-2*x)};
 const rows=window.SITE.showcase[1].chart.rows;
 export default function Story({lang,t}){
  const ar=lang==='ar',root=useRef(),model=useRef(0),[choice,choose]=useState(0),[step,set]=useState(0);
  const wrong=i=>Math.round((100-rows[i][1])*10);
 
+ const current=useRef(0),touch=useRef(null);
  function go(i){
-   const el=root.current,range=el.offsetHeight-el.firstChild.offsetHeight;
-   const target=[0,.445,.87][i];
+   current.current=i;
    set(i);
-   window.scrollTo({top:scrollY+el.getBoundingClientRect().top+range*target,behavior:'instant'});
-   el.redraw?.(i);
+   root.current.redraw?.(i);
+ }
+ function begin(e){
+   touch.current=e.touches.length===1?{clientX:e.touches[0].clientX,clientY:e.touches[0].clientY}:null;
+ }
+ function end(e){
+   const start=touch.current;
+   touch.current=null;
+   if(!start||!e.changedTouches.length)return;
+   const dx=e.changedTouches[0].clientX-start.clientX,dy=e.changedTouches[0].clientY-start.clientY;
+   if(Math.abs(dx)>48&&Math.abs(dx)>Math.abs(dy)*1.7)
+     go(Math.max(0,Math.min(2,current.current+Math.sign(dx)*(ar?1:-1))));
  }
  useEffect(()=>{
  const el=root.current,host=el.querySelector('.galaxy'),canvas=host.firstChild,ctx=canvas.getContext('2d'),reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
  const mobile=matchMedia("(pointer:coarse), (max-width:930px)").matches;
  let lite=document.documentElement.classList.contains('lite');
- let mesh=lite||reduce||mobile ? null : volume(host);
+ let mesh=null,disposed=false,loading=false;
+ const connected=()=>!navigator.connection?.saveData&&!['slow-2g','2g','3g'].includes(navigator.connection?.effectiveType);
+ function enhance(){
+   if(disposed||loading||!visible||lite||mesh||reduce||mobile||!connected())return;
+   loading=true;
+   import('./volume').then(({volume})=>{
+     if(!disposed&&visible&&!lite){
+       mesh=volume(host);mesh?.resize(w,h);wake();
+     }
+   }).catch(()=>{}).finally(()=>{loading=false});
+ }
  function mode(){
    lite=document.documentElement.classList.contains('lite');
    if(lite&&mesh){mesh.stop();mesh=null}
-   if(!lite&&!mesh&&!reduce&&!mobile){mesh=volume(host);mesh?.resize(w,h)}
-   wake();
+   enhance();wake();
  }
  let cost=0,limited=false;
- let w,h,frame,old=0,targets=[],mx=-999,my=-999,prev=-1;
+ let w,h,frame,old=0,targets=[],mx=-999,my=-999,assembled=0;
  const image=new Image();
  image.onload=()=>{
  const temp=document.createElement('canvas');temp.width=214;temp.height=186;const g=temp.getContext('2d');g.drawImage(image,0,0,214,186);
@@ -35,24 +54,22 @@ export default function Story({lang,t}){
  const TAU=2*Math.PI;
  function wake(){if(!frame)frame=requestAnimationFrame(paint)}
  function resize(){if(w===host.clientWidth&&h===host.clientHeight){wake();return}w=host.clientWidth;h=host.clientHeight;const d=Math.min(devicePixelRatio,2);canvas.width=w*d;canvas.height=h*d;ctx.setTransform(d,0,0,d,0,0);mesh?.resize(w,h);wake()}
- function move(e){if(e.pointerType==="touch")return;const b=host.getBoundingClientRect();mx=e.clientX-b.left;my=e.clientY-b.top;wake()}
- function leave(){mx=my=-999}
- // Direct navigation paints the destination immediately, even when an idle
- // frame was already scheduled. Only a physical scroll morphs the points.
+ function move(e){const b=host.getBoundingClientRect();mx=e.clientX-b.left;my=e.clientY-b.top;wake()}
+ function leave(){mx=my=-999;wake()}
  function redraw(index){
    cancelAnimationFrame(frame);
    paint(performance.now(),index);
  }
  function paint(now,index){
  frame=0;const b=el.getBoundingClientRect();if(b.bottom<=0||b.top>=innerHeight)return;
- const p=clamp(-b.top/Math.max(1,b.height-el.firstChild.offsetHeight));
- const idx=index ?? (p < (prev===0 ? .26 : .23) ? 0 : p < (prev===2 ? .65 : .69) ? 1 : 2);
- if(idx!==prev){prev=idx;set(idx)}
- const q=reduce||index!==undefined?idx/2:p;
- const A=smooth((q-.15)/.16),B=smooth((q-.59)/.16),grid=A-B;
+ const idx=index??current.current,grid=idx===1?1:0;
+ const quiet=reduce||lite||document.documentElement.classList.contains('reading7');
+ if(targets.length&&!assembled)assembled=now;
+ const B=idx===2?1:quiet?1:smooth((now-assembled)/900);
+
  if(index===undefined&&!reduce&&grid!==1&&now-old<(lite?55:mobile?30:22)){wake();return}
  old=now;
- const quiet=document.documentElement.classList.contains("reading7");if(!reduce&&!quiet&&!lite&&grid<1)wake();
+ if(!quiet&&idx===0&&B<1)wake();
  const t=reduce||quiet?0:now*.00032,s=Math.min(w*.88,h*.97),cx=w*.5,cy=h*.5,err=wrong(model.current);
  ctx.clearRect(0,0,w,h);
  const dark=document.documentElement.classList.contains('dark');
@@ -73,24 +90,25 @@ export default function Story({lang,t}){
    return;
  }
  const start=performance.now();
- const n=grid>.999||lite?1000:mobile?1500:limited?2400:5000;
+ const n=lite||limited&&mobile?1000:mobile?1500:limited?2400:3600;
  let count=0;
  for(let i=0;i<n;i++){
  const j=i%1000,phi=(j*.61803398875%1)*TAU+t,band=i%5,v=TAU*(i/n)+t*.25;
  const a=phi+.4*Math.sin(v*3),r=.31+.095*Math.cos(v*3+2*a)+.035*Math.cos(4*phi+v);
  const z=.155*Math.sin(2*a+v*3)+.035*Math.sin(7*a+t);
  let x=cx+s*(r*Math.cos(a)*.89-z*.4),y=cy+s*(r*Math.sin(a)*.74+z*.62+.13*Math.cos(a));
- const error=j>=1000-err;
- const pitch=s/40;
- x+=(cx+((j%40)-19.5)*pitch-x)*A;y+=(cy+(Math.floor(j/40)-12)*pitch-y)*A;
+
  const target=targets[(i*2089)%targets.length];
- if(target){x+=(cx+target[0]*s*.87-x)*B;y+=(cy+target[1]*s*.87-y)*B}
+ if(target){
+   const scale=idx===2 ? .77 : .9;
+   x+=(cx+target[0]*s*scale-x)*B;y+=(cy+target[1]*s*scale-y)*B
+ }
  const dx=x-mx,dy=y-my,force=reduce||quiet?0:clamp(1-Math.hypot(dx,dy)/95)*(1-grid);
  x+=dx*force*1.6;y+=dy*force*1.6;
 
- const size=Math.max(.68,s*(.0022+.0022*(i%23/23)+.001*Math.sin(a)))*(1-grid)+(i<1000?pitch*(error?.435:.302)*grid:0);
- const color=grid>.52?(error?(dark?'#ffad4b':'#c54408'):(dark?'#508fc7':'#4986bb')):band===0?'#ffb359':band===1?(dark?'#edfaff':'#0055bb'):band===2?'#19b9e4':band===3?(dark?'#61e9ff':'#013a87'):'#1879ff';
- if(mesh)mesh.add(count++,x,y,z*.69*(1-A)+.012*B*Math.sin(phi),size,color);
+ const size=Math.max(.68,s*(.0022+.0022*(i%23/23)+.001*Math.sin(a)));
+ const color=band===0?'#ffb359':band===1?(dark?'#edfaff':'#0055bb'):band===2?'#19b9e4':band===3?(dark?'#61e9ff':'#013a87'):'#1879ff';
+ if(mesh)mesh.add(count++,x,y,z*.69*(1-B)+.012*B*Math.sin(phi),size,color);
  else{ctx.fillStyle=color;ctx.beginPath();ctx.arc(x,y,size,0,TAU);ctx.fill()}
  }
  if(mesh)mesh.paint(count,t*(1-grid),0,cx,cy);
@@ -100,16 +118,19 @@ export default function Story({lang,t}){
  const schedule=()=>{if(visible)wake()};
  const viewport=new IntersectionObserver(([entry])=>{
    visible=entry.isIntersecting;
-   if(visible)wake();
+   if(visible){wake();if(assembled)enhance()}
  });
  viewport.observe(el);
+ const enhancement=setTimeout(enhance,1600);
+ host.addEventListener('pointerup',leave);
+ host.addEventListener('pointercancel',leave);
  const obs=new MutationObserver(schedule);obs.observe(document.documentElement,{attributes:true,attributeFilter:['class']});
- el.addEventListener('pointermove',move);el.addEventListener('pointerleave',leave);el.addEventListener('change',wake);
+ host.addEventListener('pointermove',move,{passive:true});host.addEventListener('pointerdown',move,{passive:true});host.addEventListener('pointerleave',leave);el.addEventListener('change',wake);
  window.addEventListener('motionchange',mode);window.addEventListener('resize',resize);window.addEventListener('scroll',schedule,{passive:true});resize();el.redraw=redraw;
- return ()=>{cancelAnimationFrame(frame);obs.disconnect();viewport.disconnect();mesh?.stop();image.onload=null;el.removeEventListener('pointermove',move);el.removeEventListener('pointerleave',leave);el.removeEventListener('change',wake);window.removeEventListener('motionchange',mode);window.removeEventListener('resize',resize);window.removeEventListener('scroll',schedule)}
+ return ()=>{disposed=true;clearTimeout(enhancement);cancelAnimationFrame(frame);obs.disconnect();viewport.disconnect();mesh?.stop();image.onload=null;host.removeEventListener('pointermove',move);host.removeEventListener('pointerdown',move);host.removeEventListener('pointerleave',leave);host.removeEventListener('pointerup',leave);host.removeEventListener('pointercancel',leave);el.removeEventListener('change',wake);window.removeEventListener('motionchange',mode);window.removeEventListener('resize',resize);window.removeEventListener('scroll',schedule)}
  },[]);
  const names=ar?['السؤال','التجربة','عناد']:['Question','Explore','Enad'];
- return <div className="story" ref={root}><div className="frame4">
+ return <div className="story" ref={root}><div className="frame4" onTouchStart={begin} onTouchEnd={end} onTouchCancel={()=>touch.current=null}>
  <div className="galaxy" aria-hidden="true"><canvas/></div>
  <div className="words4" key={step}>
  {step===0?<><p className="who4">{t.name}　·　{ar?'علم البيانات والذكاء الاصطناعي':'Data science & AI'}</p>

@@ -6,3 +6,5 @@ import { Portfolio } from "./app.jsx";
 export function render(lang) {
   return renderToString(<Portfolio initialLang={lang} />);
 }
+import {ToolLogo} from './logos.jsx';
+export const logo=name=>renderToString(<ToolLogo name={name} size={20}/>);

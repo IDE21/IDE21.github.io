@@ -1,6 +1,7 @@
+import {ExtraLab} from "./Lab10.jsx";
 import {Trial} from "./V8.jsx";
 import React,{useState,useEffect,useRef} from 'react';
-import * as T from 'three';
+
 import shape from './sa.json';
 const cities=[[39.2,21.49,'جدة','Jeddah','جامعة جدة','University of Jeddah','2018 – 2023','uj.png'],[46.7,24.7,'الرياض','Riyadh','مدينة الملك فهد الطبية','King Fahad Medical City','2022'],[40.42,21.27,'الطائف','Taif','جامعة الطائف','Taif University','2023 – 2025','tu.png'],[39.83,21.43,'مكة','Makkah','جامعة أم القرى','Umm Al-Qura University','2026','uqu.svg']];
 export function Journey({ar}){
@@ -16,34 +17,40 @@ export function Journey({ar}){
  <circle key={k} className="pulse5" cx={point(c)[0]} cy={point(c)[1]} r="7" fill="none" stroke="#ffbd59"/><text x={point(c)[0]} y={point(c)[1]+29} textAnchor="middle" fill="white" fontSize="15">{c[ar?2:3]}</text></svg></section>
 }
 export function Lab({ar}){
- const [pts,set]=useState([1,3,2,5,4,7,6]),[nodes,change]=useState(4),[value,input]=useState(.65),[active,toggle]=useState(false);
+ const [pts,set]=useState([1,3,2,5,4,7,6]),[nodes,change]=useState(4),[value,input]=useState(.65),[mode,toggle]=useState(0),[depth,stack]=useState(1);
+ const active=mode===1;
  const avg=pts.reduce((a,b)=>a+b)/7,m=pts.reduce((a,b,i)=>a+(i-3)*b,0)/28;
- const layers=[[value,1-value],Array.from({length:nodes},(_,i)=>Math.max(0,(i+1)*value/nodes-.1)),[1]];
- const result=1/(1+Math.exp(2-layers[1].reduce((a,b)=>a+b)));
- const xy=(l,i)=>[40+160*l,240*(i+1)/(layers[l].length+1)];
- return <section className="duo" id="lab"><div><small>01　/　LAB</small><h2>{ar?'جرّب بنفسك':'Try it yourself'}</h2>
- <div className="choices"><button onClick={()=>toggle(false)} aria-pressed={!active}>{ar?'الانحدار':'Regression'}</button><button onClick={()=>toggle(true)} aria-pressed={active}>{ar?'شبكة عصبية':'Neural net'}</button><a href="#intro">KNN ↑</a></div>
- <p>{active?(ar?'غيّر المدخل وعدد العصبونات وراقب ناتج شبكة تجريبية بأوزان ثابتة.':'Adjust inputs and units in this fixed-weight demo.'):(ar?'اسحب النقاط رأسيًا وشاهد كيف يتغيّر خط الانحدار.':'Drag points vertically to refit the line.')}</p>
- <div className="lab-controls">{active?<><label>{ar?'العصبونات':'Units'} {nodes}<input type="range" min="2" max="8" value={nodes} onChange={e=>change(+e.target.value)}/></label><label>{ar?'المدخل':'Input'} {value}<input type="range" min="0" max="1" step=".01" value={value} onChange={e=>input(+e.target.value)}/></label></>:<button onClick={()=>set([1,3,2,5,4,7,6])}>{ar?'إعادة ضبط':'Reset'} ↺</button>}</div></div>
- <div className="labview" dir="ltr"><svg key={String(active)} viewBox="0 0 400 240">{active?layers.map((col,l)=>col.map((v,i)=>{const [x,y]=xy(l,i);return <g key={i}>{layers[l+1]?.map((_,j)=><line className="fly" key={j} strokeDasharray="6 5" stroke="#61e9ff" opacity={.2+.8*v} x1={x} y1={y} x2={xy(l+1,j)[0]} y2={xy(l+1,j)[1]}/>)}<circle cx={x} cy={y} r="10" fill={l===2?'#ffaa48':'#61e9ff'}/></g>})):<>
+ const layers=[[value,1-value]];
+ for(let d=0;d<depth;d++){
+   const prev=layers[d];
+   layers.push(Array.from({length:nodes},(_,i)=>Math.max(0,prev.reduce((acc,x,j)=>acc+x*Math.cos(i+j*1.7+d),0)/Math.sqrt(prev.length)+.19)));
+ }
+ const result=1/(1+Math.exp(2-layers[depth].reduce((a,b)=>a+b,0)));
+ layers.push([result]);
+ const xy=(l,i)=>[40+320*l/(depth+1),240*(i+1)/(layers[l].length+1)];
+ return <section className="duo" id="lab"><div><small dir="ltr">ENAD LAB　/　0{mode+1}</small><h2>{ar?'مختبر عناد':'Enad Lab'}</h2>
+ <div className="choices">{(ar?['الانحدار','شبكة عصبية','شجرة القرار','فرط التعلّم','التجميع','تقسيم النص']:['Regression','Neural net','Decision tree','Overfitting','K-Means','Tokens']).map((n,i)=><button key={i} onClick={()=>toggle(i)} aria-pressed={mode===i}>{n}</button>)}<a href="#intro">KNN ↑</a></div>
+ {mode<2&&<><p>{active?(ar?'غيّر المدخل وعدد العصبونات وراقب ناتج شبكة تجريبية بأوزان ثابتة.':'Adjust inputs and units in this fixed-weight demo.'):(ar?'اسحب النقاط رأسيًا وشاهد كيف يتغيّر خط الانحدار.':'Drag points vertically to refit the line.')}</p>
+ <div className="lab-controls">{active?<><label>{ar?'الطبقات المخفية':'Hidden layers'} {depth}<input type="range" min="1" max="4" value={depth} onChange={e=>stack(+e.target.value)}/></label><label>{ar?'العصبونات':'Units'} {nodes}<input type="range" min="2" max="8" value={nodes} onChange={e=>change(+e.target.value)}/></label><label>{ar?'المدخل':'Input'} {value}<input type="range" min="0" max="1" step=".01" value={value} onChange={e=>input(+e.target.value)}/></label></>:<button onClick={()=>set([1,3,2,5,4,7,6])}>{ar?'إعادة ضبط':'Reset'} ↺</button>}</div></>}</div>
+ {mode>=2?<ExtraLab ar={ar} mode={mode}/>:<div className="labview" dir="ltr"><svg key={String(active)} viewBox="0 0 400 240">{active?layers.map((col,l)=>col.map((v,i)=>{const [x,y]=xy(l,i);return <g key={i}>{layers[l+1]?.map((_,j)=><line className="fly" key={j} strokeDasharray="6 5" stroke="#61e9ff" opacity={.2+.8*v} x1={x} y1={y} x2={xy(l+1,j)[0]} y2={xy(l+1,j)[1]}/>)}<circle cx={x} cy={y} r="10" fill={l===depth+1?'#ffaa48':'#61e9ff'}/></g>})):<>
  <line x1="32" x2="368" y1={216-24*(avg-3*m)} y2={216-24*(avg+3*m)} stroke="#ffb553" strokeWidth="3"/>
  {pts.map((v,i)=><circle key={i} cx={32+i*56} cy={216-v*24} r="11" fill="#61e9ff" style={{touchAction:'none',cursor:'grab'}} onPointerDown={e=>{e.target.dataset.y=e.clientY;e.target.setPointerCapture(e.pointerId)}} onPointerUp={e=>{if(Math.abs(e.clientY-e.target.dataset.y)>14)window.dispatchEvent(new CustomEvent("enad-cue",{detail:"thumb"}))}} onPointerMove={e=>{if(!e.target.hasPointerCapture(e.pointerId))return;const y=new DOMPoint(e.clientX,e.clientY).matrixTransform(e.target.getScreenCTM().inverse()).y;set(pts.map((p,j)=>i===j?Math.max(0,Math.min(8,(216-y)/24)):p))}}/>)}</>}</svg>
- <b>{active?'σ = '+result.toFixed(3):'ŷ = '+m.toFixed(2)+'x + '+(avg-3*m).toFixed(2)}</b></div></section>
+ <b>{active?'σ = '+result.toFixed(3):'ŷ = '+m.toFixed(2)+'x + '+(avg-3*m).toFixed(2)}</b></div>}</section>
 }
 export function Brain({level}){
  const ref=useRef(),val=useRef(level);val.current=level;
  useEffect(()=>{
  if(matchMedia('(pointer:coarse), (prefers-reduced-motion:reduce)').matches||document.documentElement.classList.contains('lite'))return;
  const canvas=ref.current;
- let dispose;
+ let dispose,cancelled=false;
  const preload=new IntersectionObserver(([entry])=>{
  if(!entry.isIntersecting)return;
  preload.disconnect();
- dispose=initialize();
+ import('./volume').then(({engine})=>{if(!cancelled)dispose=initialize(engine)}).catch(()=>{});
  },{rootMargin:'600px 0px'});
  preload.observe(canvas);
- return ()=>{preload.disconnect();dispose?.()};
- function initialize(){
+ return ()=>{cancelled=true;preload.disconnect();dispose?.()};
+ function initialize(T){
  const gl=canvas.getContext('webgl2',{alpha:true,antialias:true});
  if(!gl)return;
  const renderer=new T.WebGLRenderer({canvas,context:gl,alpha:true}),scene=new T.Scene(),cam=new T.PerspectiveCamera(40,1,.1,50);

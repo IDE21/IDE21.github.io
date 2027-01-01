@@ -88,6 +88,13 @@ const entries=[
 ];
 export function Motion({lang}){
  useEffect(()=>{
+  const io=new IntersectionObserver(entries=>{
+   for(const e of entries)e.target.classList.toggle('paused10',!e.isIntersecting)
+  },{rootMargin:'100px'});
+  document.querySelectorAll('main section,.work,.story,.bridge').forEach(el=>io.observe(el));
+  return ()=>io.disconnect()
+ },[lang]);
+ useEffect(()=>{
  const media=matchMedia('(prefers-reduced-motion: reduce)');
  // Touch scroll runs independently of JS. Keep layout still and animate accents once.
  const phone=matchMedia('(pointer:coarse), (max-width:930px)');

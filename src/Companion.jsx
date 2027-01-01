@@ -68,7 +68,7 @@ export function Companion({id,mode}){
    <clipPath id={id+'head'}><path d="M769 186V178H765L761 174V160L766 156H782L787 160V174L782 178H778V186H814Q837 191 843 211V220Q854 222 854 232V251L842 262Q834 287 807 294H735Q709 290 701 260Q690 258 690 249V231Q691 222 702 220V211Q708 190 732 186Z"/></clipPath>
   </defs>
   <image width="1500" height="500" href="/enad-header.png" clipPath={'url(#'+id+'desk)'}/>
-  {mode==="typing"&&<g className="keywork">
+  {action==="typing"&&<g className="keywork">
    <defs>
     <linearGradient id={id+"hand-blue"} x2="0" y2="1"><stop stopColor="#92c7ed"/><stop offset=".45" stopColor="#306697"/><stop offset="1" stopColor="#082b51"/></linearGradient>
     <clipPath id={id+"lid"}><path d="M633 296L708 293Q716 293 718 302L734 357H656Z"/></clipPath>
@@ -88,7 +88,7 @@ export function Companion({id,mode}){
    <g className="bot-gaze" fill="#f6fdff">
     <g className="bot-eyes">{[732,775].map(x=><g key={x}><rect x={x} y="234" width="19" height="19" rx="2"/><rect className="bot-pupil" x={x+4} y="238" width="11" height="11" fill="#031c38"/></g>)}</g>
    </g>
-   <path className="bot-mouth" d={["smile","wave","shy","welcome","thumb"].includes(action)?"M750 257Q763 274 778 257":action==="confused"?"M755 266L770 261":"M758 259h10v9h-10Z"} stroke="white" strokeWidth="3" fill="none"/>
+   {action==='yawn'?<ellipse cx="764" cy="264" rx="8" ry="10" fill="#61e9ff"/>:<path className="bot-mouth"  d={["smile","wave","shy","welcome","thumb"].includes(action)?"M750 257Q763 274 778 257":action==="confused"?"M755 266L770 261":"M758 259h10v9h-10Z"} stroke="white" strokeWidth="3" fill="none"/>}
    <circle className="bot-signal" cx="774" cy="166" r="7" fill="#61e9ff"/>
   </g>
   <Pose id={id} action={action}/>

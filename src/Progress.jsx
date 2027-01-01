@@ -1,8 +1,10 @@
+import {Milestone} from "./Milestone.jsx";
 import React,{useEffect,useRef} from 'react';
 import {cue} from './Guide.jsx';
 
 // Only ship artwork approved for the current milestone.
-const previews=[{src:'/projects/preview-30.webp',percent:30,ar:'مشروع جديد',en:'New project'}];
+const previews=[{id:'preview-01',history:[['2027-01-01',30]],src:'/projects/preview-30.webp',percent:30,ar:'مشروع ٠١',en:'Project 01'},
+ {id:'preview-02',history:[['2027-01-01',70]],src:'/projects/preview-70.webp',percent:70,portrait:true,ar:'مشروع ٠٢',en:'Project 02'}];
 
 function Preview({project,lang}){
  const card=useRef(null),image=useRef(null),number=useRef(null),meter=useRef(null),replay=useRef(null);
@@ -31,7 +33,7 @@ function Preview({project,lang}){
    if(frame||!active||!loaded||document.hidden||quiet())return;
    paint(0);
    root.classList.add('running9');
-   cue('glasses');
+   cue('typing');
    let start;
    const draw=now=>{
     start??=now;
@@ -50,7 +52,7 @@ function Preview({project,lang}){
   reset();
   const observer=new IntersectionObserver(([entry])=>{
    if(!entry.isIntersecting||entry.intersectionRatio<.01){active=false;reset()}
-   else if(!active&&entry.intersectionRatio>=.28){active=true;play()}
+   else if(!active&&entry.intersectionRatio>=.28){active=true;img.loading="eager";play()}
   },{threshold:[0,.01,.28]});
   observer.observe(root);
   const modes=new MutationObserver(()=>{if(quiet())reset();else if(!active)reset()});
@@ -66,20 +68,20 @@ function Preview({project,lang}){
    replay.current=null;
   }
  },[lang,target]);
- return <figure className="preview8" ref={card} onPointerEnter={e=>{if(e.pointerType==='mouse')replay.current?.()}}>
-  <button className="art9" type="button" onClick={()=>replay.current?.()} aria-label={ar?'إعادة عرض تقدّم المشروع':'Replay project progress'}>
-   <img ref={image} loading="lazy" decoding="async" width="2172" height="724" src={project.src} alt=""/>
+ return <figure id={project.id} data-preview={project.id} className={target===100?"preview8 launched10":"preview8"} ref={card} onPointerEnter={e=>{if(e.pointerType==='mouse')replay.current?.()}}>
+  <button className="art9" type="button" onClick={()=>replay.current?.()} aria-label={(ar?"إعادة عرض تقدّم ":"Replay progress for ")+project[lang]}>
+   <img ref={image} loading="lazy" decoding="async" width={project.portrait?1051:2172} height={project.portrait?1496:724} src={project.src} alt={project.portrait?(ar?"روبوت أزرق وسط غلاف مموّه":"Blue robot on a blurred cover"):""}/>
    <i aria-hidden="true"/>
   </button>
   <figcaption><span>{project[lang]}</span>
    <bdi ref={number}>{format(target)}</bdi>
    <progress ref={meter} max="100" value={target} aria-label={ar?'نسبة الإنجاز':'Project progress'}/>
-  </figcaption>
+  </figcaption><Milestone project={project} ar={ar}/>
  </figure>
 }
 export default function Progress({lang,title}){
  return <section id="in-progress" aria-labelledby="progress-heading" className="scroll-mt-[90px] mb-8">
   <h2 id="progress-heading" className="text-[24px] lg:text-[30px] font-bold mb-5">{title}</h2>
-  {previews.map(p=><Preview key={p.src} project={p} lang={lang}/>)}
+  <div className="previews10">{previews.map(p=><Preview key={p.src} project={p} lang={lang}/>)}</div>
  </section>
 }

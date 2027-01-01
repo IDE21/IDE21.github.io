@@ -91,3 +91,8 @@ document.addEventListener('click',e=>{
  if(e.target.closest('a[href="#top"]')&&!html.classList.contains('lite')&&!matchMedia('(prefers-reduced-motion:reduce)').matches)
  document.querySelector('.brand-mark')?.animate([{scale:1},{scale:.84,rotate:'-8deg'},{scale:1}],{duration:520});
 });
+
+if('serviceWorker' in navigator && window.isSecureContext){
+ const offline=()=>navigator.serviceWorker.register('/sw.js').catch(()=>{});
+ if(document.readyState==='complete')offline();else window.addEventListener('load',offline,{once:true});
+}

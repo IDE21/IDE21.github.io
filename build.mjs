@@ -1,7 +1,7 @@
 // Builds the static site into dist/: compiled JS and CSS, one ready-rendered page per language, and the SEO files.
 import { build } from "esbuild";
 import { execFileSync } from "node:child_process";
-import { cpSync, mkdirSync, rmSync, readFileSync, writeFileSync } from "node:fs";
+import { readdirSync, cpSync, mkdirSync, rmSync, readFileSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { createHash } from "node:crypto";
 import vm from "node:vm";
@@ -22,7 +22,7 @@ mkdirSync("dist/en", { recursive: true });
 
 // Browser bundle.
 await build({
-  entryPoints: ["src/client.jsx"], bundle: true, minify: true, outfile: "dist/app.js",
+  entryPoints: {app:"src/client.jsx"}, bundle:true, minify:true, outdir:"dist", format:"esm", splitting:true, chunkNames:"chunks/[name]-[hash]",
   jsx: "transform", define: { "process.env.NODE_ENV": '"production"' }, target: ["es2019"], logLevel: "info",
 });
 execFileSync("npx", ["@tailwindcss/cli", "-i", "src/input.css", "-o", "dist/styles.css", "--minify"], { stdio: "inherit" });
@@ -48,7 +48,7 @@ await build({
   entryPoints: ["src/prerender.jsx"], bundle: true, outfile: ".prerender.cjs", platform: "node", format: "cjs",
   jsx: "transform", define: { "process.env.NODE_ENV": '"production"' }, logLevel: "warning",
 });
-const { render } = createRequire(import.meta.url)("./.prerender.cjs");
+const { render,logo } = createRequire(import.meta.url)("./.prerender.cjs");
 rmSync(".prerender.cjs");
 
 // Email as HTML character codes in the static page, so simple harvesters don't read it.
@@ -73,10 +73,12 @@ const person = {
       sameAs: [L.orcid, L.github, L.linkedin, L.x, L.medium, L.telegram, L.tiktok],
     },
     ...S.publications.map(p => ({
-      "@type": "ScholarlyArticle", headline: p.title, url: p.url,
+      "@type": "ScholarlyArticle", headline: p.title, url: p.url, citation:p.cite,
+      identifier:p.cite.match(/10\.\d+\/[A-Za-z0-9.]+/)?.[0].replace(/\.$/,''),
       publisher: { "@type": "Organization", name: "IEEE" },
       author: { "@id": SITE_URL + "/#person" },
     })),
+    ...S.projects.map(p=>({"@type":"SoftwareSourceCode",name:p.en[0],alternateName:p.ar[0],url:SITE_URL+'/p/'+p.repo+'/',codeRepository:'https://github.com/IDE21/'+p.repo,author:{"@id":SITE_URL+"/#person"}})),
     ...(S.articles || []).map(a => ({
       "@type": "BlogPosting", headline: a.title, url: a.url, datePublished: a.date, inLanguage: a.lang,
       author: { "@id": SITE_URL + "/#person" },
@@ -98,6 +100,7 @@ const template = lang => {
 <link rel="alternate" hreflang="ar" href="${SITE_URL}/">
 <link rel="alternate" hreflang="en" href="${SITE_URL}/en/">
 <link rel="alternate" hreflang="x-default" href="${SITE_URL}/">
+<link rel="manifest" href="/${lang==='ar'?'':'en/'}manifest.webmanifest">
 <link rel="icon" href="/favicon.ico" sizes="32x32">
 <link rel="icon" href="/icon-192.png" type="image/png" sizes="192x192">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
@@ -117,7 +120,7 @@ const template = lang => {
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:site" content="@ID_E21">
 <meta name="twitter:image" content="${SITE_URL}${asset("enad-profile.jpg")}">
-<script type="application/ld+json">${JSON.stringify(person)}</script>
+<script type="application/ld+json">${JSON.stringify(person).replaceAll("<","\\u003c")}</script>
 ${(lang === "en" ? ["inter-latin"] : ["Enad-Display-03", "Enad-Text-03", "Enad-UI-03", "inter-latin"]).map(f => `<link rel="preload" href="/fonts/${f}.woff2" as="font" type="font/woff2" crossorigin>`).join("")}
 <link rel="stylesheet" href="${asset('styles.css')}">
 <script defer src="${asset('content.js')}"></script>
@@ -161,7 +164,7 @@ ${(lang === "en" ? ["inter-latin"] : ["Enad-Display-03", "Enad-Text-03", "Enad-U
 </head>
 <body>
 <div id="root">${hide(render(lang))}</div>
-<script defer src="${asset('app.js')}"></script>
+<script type="module" src="${asset('app.js')}"></script>
 </body>
 </html>
 `;
@@ -178,9 +181,21 @@ ${["/", "/en/"].map(p => `  <url>
     <xhtml:link rel="alternate" hreflang="ar" href="${SITE_URL}/"/>
     <xhtml:link rel="alternate" hreflang="en" href="${SITE_URL}/en/"/>
   </url>`).join("\n")}
+${S.projects.flatMap(p=>['','en/'].map(prefix=>'<url><loc>'+SITE_URL+'/'+prefix+'p/'+p.repo+'/</loc></url>')).join('\n')}
 </urlset>
 `);
 writeFileSync("dist/robots.txt", `User-agent: *\nAllow: /\n\nSitemap: ${SITE_URL}/sitemap.xml\n`);
 console.log("Built dist/ (ar + en pages, sitemap, robots)");
 
-cards(S,esc,(route,html)=>{mkdirSync('dist/'+route,{recursive:true});writeFileSync('dist/'+route+'index.html',html)});
+cards(S,esc,(route,html)=>{mkdirSync('dist/'+route,{recursive:true});writeFileSync('dist/'+route+'index.html',html)},logo);
+
+for(const lang of ['ar','en']){
+ const prefix=lang==='en'?'en/':'', name=prefix?'Enad Alruqi':'عناد الروقي';
+ writeFileSync('dist/'+prefix+'manifest.webmanifest', JSON.stringify({
+  id:'/',name,short_name:name,lang,dir:prefix?'ltr':'rtl',start_url:'/'+prefix,scope:'/',display:'standalone',background_color:'#031630',theme_color:'#031630',
+  icons:[192,512].map(n=>({src:'/icon-'+n+'.png',sizes:n+'x'+n,type:'image/png'}))
+ }));
+}
+const shell=['/','/en/','/projects/preview-30.webp','/projects/preview-70.webp',...readdirSync('dist/chunks').filter(x=>x.startsWith('chunk-')).map(x=>'/chunks/'+x),...['app.js','content.js','styles.css','tiktok.js','articles.js'].map(asset),'/logo-e.png','/icon-192.png','/icon-512.png','/fonts/Enad-Display-03.woff2','/fonts/Enad-Text-03.woff2','/fonts/Enad-UI-03.woff2','/fonts/inter-latin.woff2'];
+const revision=createHash('sha256').update(readFileSync('dist/index.html')).update(readFileSync('dist/en/index.html')).digest('hex').slice(0,16);
+writeFileSync('dist/sw.js','const CACHE="enad-portfolio-'+revision+'",SHELL='+JSON.stringify(shell)+';\n'+readFileSync('scripts/offline.js','utf8'));

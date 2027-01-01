@@ -6,12 +6,13 @@ const projects=featured.map(repo=>S.projects.find(p=>p.repo===repo));
 const ids=['work0','work1','work2','work3','mateen'];
 export function Share({p,ar}){
  const [copied,set]=useState(false);
- const url='https://enadalruqi.sa/'+(ar?'':'en/')+'p/'+p.repo+'/';
- return <button className="sub8" onClick={async()=>{
+ const path=(ar?'/':'/en/')+'p/'+p.repo+'/';
+ const url='https://enadalruqi.sa'+path;
+ return <><a className="study10" href={path}>{ar?'دراسة المشروع':'Case study'} ↗</a><button className="sub8" onClick={async()=>{
  try{if(navigator.share)await navigator.share({title:p[ar?'ar':'en'][0],url});
  else{await navigator.clipboard.writeText(url);set(true)}}
  catch(e){if(e.name!=='AbortError')prompt(ar?'انسخ الرابط':'Copy link',url)}
- }}>{copied?(ar?'نُسخ الرابط':'Copied'):(ar?'مشاركة':'Share')} ↗</button>
+ }}>{copied?(ar?'نُسخ الرابط':'Copied'):(ar?'مشاركة':'Share')} ↗</button></>
 }
 function Course({ar}){
  const [result,set]=useState(null);

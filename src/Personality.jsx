@@ -1,5 +1,5 @@
 import React,{useEffect,useState} from 'react';
-const scenes={story:'wave',intro:'points',lab:'graph',about:'heart',journey:'pin',experience:'case',work0:'calc',work1:'lens',work2:'focus',work3:'nodes',mateen:'glasses',tiktok:'play',achievements:'medal',education:'cap',bayan:'calc',projects:'code',articles:'glasses',finale:'smile',contact:'mail',footer:'wave'};
+const scenes={story:'wave',intro:'points',lab:'graph',about:'heart',journey:'pin',experience:'case',work0:'calc',work1:'lens',work2:'focus',work3:'nodes',mateen:'glasses',tiktok:'play',achievements:'lens','in-progress':'typing',education:'cap',bayan:'calc',projects:'code',articles:'glasses',finale:'smile',contact:'mail',footer:'wave'};
 const events=['pointermove','pointerdown','keydown','scroll','touchstart'];
 export function usePersonality(id,mode){
  const [action,set]=useState('idle');
@@ -8,7 +8,7 @@ export function usePersonality(id,mode){
  const media=matchMedia('(prefers-reduced-motion: reduce)');
  const menus=[...document.querySelectorAll('.story,main section[id],.work,.finale,footer')];
  const shown=new Set();
- let rest,settle,sleep,asleep=false,previous='',last=-Infinity;
+ let rest,settle,sleep,yawn,asleep=false,previous='',last=-Infinity;
  const allowed=()=>!document.hidden&&!document.documentElement.classList.contains('reading7')&&!media.matches&&!document.documentElement.classList.contains('lite')&&!document.querySelector('dialog[open]');
  function act(name){
   clearTimeout(rest);set(name);
@@ -32,10 +32,10 @@ export function usePersonality(id,mode){
   shown.add(key);last=performance.now();act(scenes[key]);
  }
  function activity(e){
-  clearTimeout(sleep);
+  clearTimeout(sleep);clearTimeout(yawn);
   if(asleep){asleep=false;set('idle')}
   if(!allowed()){clearTimeout(rest);set('idle');return}
-  sleep=setTimeout(()=>{if(allowed()){clearTimeout(rest);asleep=true;set('sleep')}},45000);
+  sleep=setTimeout(()=>{if(allowed()){clearTimeout(rest);asleep=true;set('yawn');yawn=setTimeout(()=>{if(asleep)set('sleep')},1800)}},45000);
   if(!e||e.type==='scroll'||e.type==='resize'||e.type==='close'){
    clearTimeout(settle);settle=setTimeout(scene,650)
   }
@@ -56,9 +56,16 @@ export function usePersonality(id,mode){
   hover=setTimeout(()=>{
    if(!target.matches(':hover')||!allowed())return;
    visited.add(target);
-   signal({detail:target.matches('.ask')?'shy':target.matches('a[download]')?'file':target.closest('#articles')?'glasses':'interest'})
+   signal({detail:target.matches('.ask')?'shy':target.matches('a[download]')?'point':target.closest('#articles')?'glasses':'interest'})
   },target.matches('.ask')?1750:750)
  }
+ const downloads=new IntersectionObserver(items=>{
+  for(const e of items)if(e.isIntersecting&&allowed()&&!visited.has(e.target)){
+    visited.add(e.target);signal({detail:'point'});
+    if(!e.target.closest('dialog'))e.target.animate([{backgroundColor:'transparent'},{backgroundColor:'#61e9ff44'},{backgroundColor:'transparent'}],{duration:1250});
+  }
+ },{threshold:.9});
+ document.querySelectorAll('main a[download]').forEach(a=>downloads.observe(a));
  window.addEventListener('enad-cue',signal);
  document.addEventListener('pointerover',over);
  function change(){previous='';activity()}
@@ -66,12 +73,13 @@ export function usePersonality(id,mode){
  window.addEventListener('resize',activity);document.addEventListener('visibilitychange',change);
  document.addEventListener('close',activity,true);media.addEventListener('change',change);
  activity();
- return ()=>{window.removeEventListener('enad-cue',signal);document.removeEventListener('pointerover',over);[hover,sleep,rest,settle].forEach(clearTimeout);for(const type of events)window.removeEventListener(type,activity);
+ return ()=>{downloads.disconnect();window.removeEventListener('enad-cue',signal);document.removeEventListener('pointerover',over);[hover,sleep,yawn,rest,settle].forEach(clearTimeout);for(const type of events)window.removeEventListener(type,activity);
  window.removeEventListener('resize',activity);document.removeEventListener('visibilitychange',change);document.removeEventListener('close',activity,true);media.removeEventListener('change',change)}
  },[id]);
  return id==='dock'?action:mode;
 }
 const drawings={
+ point:<path d="M-22 -16H8V-30L34 -5 8 20V6H-22Z" fill="#ffbe54"/>,
  thumb:<path d="M-23 2H-13L-3 -10L1 -28Q14 -31 10 -6H25L19 21H-12L-23 19ZM-13 3V20" fill="#61e9ff"/>,
  file:<><path d="M-23 -12V-24H-4L3 -15H25V21H-23Z"/><path d="M-12 -3H12M-12 8H5"/></>,
  switch:<><path d="M0 -31V8"/><circle cy="14" r="9" fill="#ffbe55" stroke="white"/></>,
@@ -93,6 +101,7 @@ const drawings={
 };
 export function Pose({action,id}){
  const scratch=action==='confused',wave=action==='wave',icon=drawings[action];
+ if(action==='cap')return <g stroke="#6feeff" strokeWidth="3" strokeLinejoin="round" fill="#062247"><path d="M716 179v18q46 22 94 0v-18Z"/><path d="M688 174l75-26 75 26-75 23Z"/><path d="M823 178v34" stroke="#ffc557"/><circle cx="823" cy="214" r="5" fill="#ffc557"/></g>;
  if(action==='glasses')return <g className="glasses7" stroke="#ffcc70" strokeWidth="4" fill="none"><rect x="721" y="224" width="38" height="36" rx="11"/><rect x="767" y="224" width="38" height="36" rx="11"/><path d="M759 237h8M710 231h11M805 231h11"/></g>
  if(action==='typing')return <g className="dots6">{[0,1,2].map(i=><circle fill="currentColor" key={i} cx={642+i*21} cy="191" r="7" style={{animationDelay:i*.16+'s'}}/>)}</g>
  if(!wave&&!scratch&&!icon)return null;
