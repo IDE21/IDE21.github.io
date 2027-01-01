@@ -5,15 +5,13 @@ const rows=window.SITE.showcase[1].chart.rows;
 export default function Story({lang,t}){
  const ar=lang==='ar',root=useRef(),model=useRef(0),[choice,choose]=useState(0),[step,set]=useState(0);
  const wrong=i=>Math.round((100-rows[i][1])*10);
- const transition=useRef(null),position=useRef(0);
+
  function go(i){
    const el=root.current,range=el.offsetHeight-el.firstChild.offsetHeight;
    const target=[0,.445,.87][i];
-   // The chosen panel is immediate. Only the illustration interpolates.
-   transition.current={from:position.current,target,start:performance.now()};
    set(i);
    window.scrollTo({top:scrollY+el.getBoundingClientRect().top+range*target,behavior:'instant'});
-   el.redraw?.();
+   el.redraw?.(i);
  }
  useEffect(()=>{
  const el=root.current,host=el.querySelector('.galaxy'),canvas=host.firstChild,ctx=canvas.getContext('2d'),reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -39,25 +37,41 @@ export default function Story({lang,t}){
  function resize(){if(w===host.clientWidth&&h===host.clientHeight){wake();return}w=host.clientWidth;h=host.clientHeight;const d=Math.min(devicePixelRatio,2);canvas.width=w*d;canvas.height=h*d;ctx.setTransform(d,0,0,d,0,0);mesh?.resize(w,h);wake()}
  function move(e){if(e.pointerType==="touch")return;const b=host.getBoundingClientRect();mx=e.clientX-b.left;my=e.clientY-b.top;wake()}
  function leave(){mx=my=-999}
- function paint(now){
- frame=0;const b=el.getBoundingClientRect();if(b.bottom<=0||b.top>=innerHeight)return;
- if(!transition.current&&!reduce&&now-old<(lite?55:mobile?30:22)){wake();return}old=now;
- const p=clamp(-b.top/Math.max(1,b.height-el.firstChild.offsetHeight));
- const idx=p<(prev === 0 ? .26 : .23)?0:p<(prev === 2 ? .65 : .69)?1:2;
- if(prev!==idx||transition.current) {prev=idx;set(idx)}
- const motion=transition.current;
- let visual=p;
- if(motion){
-   const elapsed=clamp((now-motion.start)/235);
-   if(reduce||lite||elapsed>=1||Math.abs(p-motion.target)>.01)transition.current=null;
-   else{visual=motion.from+(p-motion.from)*smooth(elapsed);wake()}
+ // Direct navigation paints the destination immediately, even when an idle
+ // frame was already scheduled. Only a physical scroll morphs the points.
+ function redraw(index){
+   cancelAnimationFrame(frame);
+   paint(performance.now(),index);
  }
- position.current=visual;
- const q=reduce?idx/2:visual,A=smooth((q-.07)/.27),B=smooth((q-.56)/.23),grid=A-B;
+ function paint(now,index){
+ frame=0;const b=el.getBoundingClientRect();if(b.bottom<=0||b.top>=innerHeight)return;
+ const p=clamp(-b.top/Math.max(1,b.height-el.firstChild.offsetHeight));
+ const idx=index ?? (p < (prev===0 ? .26 : .23) ? 0 : p < (prev===2 ? .65 : .69) ? 1 : 2);
+ if(idx!==prev){prev=idx;set(idx)}
+ const q=reduce||index!==undefined?idx/2:p;
+ const A=smooth((q-.15)/.16),B=smooth((q-.59)/.16),grid=A-B;
+ if(index===undefined&&!reduce&&grid!==1&&now-old<(lite?55:mobile?30:22)){wake();return}
+ old=now;
  const quiet=document.documentElement.classList.contains("reading7");if(!reduce&&!quiet&&!lite&&grid<1)wake();
  const t=reduce||quiet?0:now*.00032,s=Math.min(w*.88,h*.97),cx=w*.5,cy=h*.5,err=wrong(model.current);
  ctx.clearRect(0,0,w,h);
  const dark=document.documentElement.classList.contains('dark');
+ if(grid===1){
+   const pitch=s/40;
+   for(const error of [false,true]){
+     const color=error?(dark?'#ffad4b':'#c54408'):(dark?'#508fc7':'#4986bb');
+     const radius=pitch*(error?.435:.302);
+     if(!mesh){ctx.fillStyle=color;ctx.beginPath()}
+     for(let j=error?1000-err:0;j<(error?1000:1000-err);j++){
+       const x=cx+(j%40-19.5)*pitch,y=cy+(Math.floor(j/40)-12)*pitch;
+       if(mesh)mesh.add(j,x,y,0,radius,color);
+       else{ctx.moveTo(x+radius,y);ctx.arc(x,y,radius,0,TAU)}
+     }
+     if(!mesh)ctx.fill();
+   }
+   mesh?.paint(1000,0,0,cx,cy);
+   return;
+ }
  const start=performance.now();
  const n=grid>.999||lite?1000:mobile?1500:limited?2400:5000;
  let count=0;
@@ -86,12 +100,12 @@ export default function Story({lang,t}){
  const schedule=()=>{if(visible)wake()};
  const viewport=new IntersectionObserver(([entry])=>{
    visible=entry.isIntersecting;
-   if(visible)wake();else transition.current=null;
+   if(visible)wake();
  });
  viewport.observe(el);
  const obs=new MutationObserver(schedule);obs.observe(document.documentElement,{attributes:true,attributeFilter:['class']});
  el.addEventListener('pointermove',move);el.addEventListener('pointerleave',leave);el.addEventListener('change',wake);
- window.addEventListener('motionchange',mode);window.addEventListener('resize',resize);window.addEventListener('scroll',schedule,{passive:true});resize();el.redraw=wake;
+ window.addEventListener('motionchange',mode);window.addEventListener('resize',resize);window.addEventListener('scroll',schedule,{passive:true});resize();el.redraw=redraw;
  return ()=>{cancelAnimationFrame(frame);obs.disconnect();viewport.disconnect();mesh?.stop();image.onload=null;el.removeEventListener('pointermove',move);el.removeEventListener('pointerleave',leave);el.removeEventListener('change',wake);window.removeEventListener('motionchange',mode);window.removeEventListener('resize',resize);window.removeEventListener('scroll',schedule)}
  },[]);
  const names=ar?['السؤال','التجربة','عناد']:['Question','Explore','Enad'];
@@ -104,7 +118,7 @@ export default function Story({lang,t}){
  <button className="enter4" onClick={()=>go(1)}>{ar?'شوفها بالنقاط':'See the dots'}　↓</button>
  <a href="#top-projects">{ar?'مشاريعي':'Projects'} ↗</a></>:step===1?<><p className="who4" dir="ltr">ADNI　/　IEEE FICAC 2025</p>
  <h2 aria-live="polite"><span>{wrong(choice)}</span> {ar?(wrong(choice)===9?'أخطاء تقريبًا':'خطأ تقريبًا'):'est. errors'}</h2><p>{ar?'كل نقطة صورة. البرتقالي أخطاء متوقعة لكل ألف صورة، بحساب تقريبي من دقة البحث.':'Each dot is one image. Orange dots estimate errors per 1,000 using the reported accuracy.'}</p>
- <div className="models4">{rows.map(([name,val],i)=><button key={i} dir="ltr" aria-pressed={choice===i} onClick={()=>{choose(i);model.current=i;root.current.redraw?.()}}>{name} <b>{val}%</b></button>)}</div>
+ <div className="models4">{rows.map(([name,val],i)=><button key={i} dir="ltr" aria-pressed={choice===i} onClick={()=>{choose(i);model.current=i;root.current.redraw?.(1)}}>{name} <b>{val}%</b></button>)}</div>
  <a href={window.SITE.publications[1].url} target="_blank" rel="noopener">{ar?'الورقة العلمية':'Read the paper'} ↗</a></>:<><p className="who4">{ar?'وراء الأرقام':'Behind the numbers'}</p><h2>{t.name}</h2><p>{t.role}</p><div className="choices">{['lab','journey'].map((id,i)=><a key={id} href={'#'+id}>{(ar?['المختبر','رحلتي']:['Lab','Journey'])[i]} ↓</a>)}</div></>}
  </div>
  <div className="rail4">{names.map((n,i)=><button key={i} aria-pressed={step===i} onClick={()=>go(i)}>0{i+1}　{n}</button>)}</div>
